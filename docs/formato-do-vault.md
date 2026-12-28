@@ -159,11 +159,11 @@ comprehension: 3
 
 ## Histórico
 
-Uma linha JSON por evento. A pasta é o mês do evento, e o arquivo é o id da instalação do app (`device`).
+Uma linha JSON por evento. A pasta é o mês do evento, no fuso escrito nele, e o arquivo é o id da instalação do app (`device`).
 
 ```json
-{"id":"e1...","type":"review","card":"c5d6e7f8g9h0","rating":3,"at":"2026-12-28T10:33:05-03:00"}
-{"id":"e2...","type":"undo","target":"e1...","at":"2026-12-28T10:33:09-03:00"}
+{"id":"e1...","type":"review","card":"c5d6e7f8g9h0","rating":3,"at":"2026-12-28T10:33:05.120-03:00"}
+{"id":"e2...","type":"undo","target":"e1...","at":"2026-12-28T10:33:09.480-03:00"}
 {"id":"e3...","type":"part_read","story":"k3f9a1b2c3d4","part":"p7x2m4k8q1za","at":"..."}
 ```
 
@@ -174,7 +174,14 @@ Uma linha JSON por evento. A pasta é o mês do evento, e o arquivo é o id da i
 | `part_read`, `part_unread` | `story`, `part` |
 | `story_started`, `story_finished`, `story_reopened`, `story_reread` | `story` |
 
-**Leitura:** juntar todos os arquivos, descartar ids repetidos, remover as revisões desfeitas e ordenar por instante, com desempate por `id`. Eventos de itens que não existem mais são ignorados. Uma última linha incompleta é ignorada, e uma quebra de linha é gravada antes do próximo acréscimo.
+**Leitura:** juntar todos os arquivos, descartar ids repetidos, remover as revisões desfeitas e ordenar por instante, com desempate por `id`. Eventos de itens que não existem mais são ignorados.
+
+- O app grava `at` com milissegundos, para dois eventos do mesmo segundo ficarem na ordem certa. Sem eles, o evento também é válido.
+- `undo` só anula revisões, esteja em que arquivo estiver. Não anula outro `undo`.
+- Se um id repetido tiver conteúdos diferentes, vale o de menor instante e, no empate, o de menor texto.
+- Se a última linha não terminar em quebra, ela conta se o JSON estiver completo e é ignorada se estiver cortado. O próximo acréscimo grava antes uma quebra de linha.
+- Uma linha inválida vai para a lista de problemas, com o seu número, e as outras contam. Isso inclui a linha cortada que ficou no meio do arquivo.
+- Um arquivo com conflito do git ou que não é UTF-8 é ignorado por inteiro e não recebe acréscimos.
 
 **O que é calculado**
 

@@ -60,6 +60,23 @@ export async function writeSafely(
   }
 }
 
+/**
+ * Acrescenta ao fim do arquivo, sem tocar no que já existe, e só termina com os dados no disco. Só a
+ * abertura é repetida: repetir a escrita poderia gravar duas vezes.
+ */
+export async function appendSafely(path: string, bytes: Uint8Array): Promise<void> {
+  const folder = dirname(path)
+  await mkdir(folder, { recursive: true })
+  const file = await retryWhileBusy(() => open(path, 'a'))
+  try {
+    await file.writeFile(bytes)
+    await file.sync()
+  } finally {
+    await file.close()
+  }
+  await syncFolder(folder)
+}
+
 async function retryWhileBusy<T>(action: () => Promise<T>): Promise<T> {
   for (const delay of RETRY_DELAYS) {
     try {

@@ -1,5 +1,6 @@
 import type { Card } from '../domain/decks/card'
 import type { Deck } from '../domain/decks/deck'
+import type { HistoryEvent } from '../domain/history/history-event'
 import type { ListeningSession } from '../domain/listening/listening-session'
 import type { Note } from '../domain/notes/note'
 import type { Story } from '../domain/stories/story'
@@ -54,6 +55,8 @@ export interface VaultProblem {
   reason: ProblemReason
   /** Campo, id ou código do erro, quando ajuda a achar o problema. */
   detail: string | null
+  /** Só no histórico: a linha com problema, a partir de 1. */
+  line?: number
 }
 
 export type VaultContents =
@@ -87,4 +90,29 @@ export interface VaultFilesPort {
   saveVault(revision: string, vault: Vault): Promise<WriteResult<StoredVault>>
   create(item: NewItem): Promise<WriteResult<StoredItem>>
   save(version: FileVersion, item: VaultItem): Promise<WriteResult<StoredItem>>
+}
+
+/** Um arquivo do histórico. As linhas válidas contam mesmo que outras tenham problema. */
+export interface HistoryFileContents {
+  /** Relativo ao vault e separado por `/`. */
+  path: string
+  events: HistoryEvent[]
+  problems: VaultProblem[]
+}
+
+/** Só `saved` tocou no disco. Falhas do sistema, como disco cheio, são lançadas como erro. */
+export type AppendResult =
+  | { status: 'saved'; path: string }
+  /** O arquivo desta instalação, ou o vault, tem um problema (RN-52, RN-54). */
+  | { status: 'problem'; problem: VaultProblem }
+  /** O evento tem um campo inválido. */
+  | { status: 'rejected'; problem: VaultProblem }
+
+/** O histórico do vault aberto. Ele só recebe acréscimos (RN-49). */
+export interface HistoryPort {
+  /** Os eventos como estão nos arquivos. Use `mergeHistory` para juntá-los. */
+  readAll(): Promise<HistoryFileContents[]>
+  read(path: string): Promise<HistoryFileContents>
+  /** Grava no arquivo desta instalação, no mês do evento. */
+  append(event: HistoryEvent): Promise<AppendResult>
 }

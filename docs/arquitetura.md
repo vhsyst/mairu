@@ -67,7 +67,7 @@ Crie portas só para o que está fora do código: arquivos, índice, relógio e 
 | 3 | `main/ipc/review.ts` | Confere os dados recebidos e chama a ação |
 | 4 | `application/review/answer-card.ts` | Coordena: grava a resposta, recalcula e atualiza o índice |
 | 5 | `domain/review/schedule.ts` | Calcula o novo vencimento (RN-16, RN-27) |
-| 6 | `infrastructure/vault/history-file.ts` | Acrescenta a linha no arquivo do histórico |
+| 6 | `infrastructure/vault/history-files.ts` | Acrescenta a linha no arquivo do histórico |
 | 7 | `infrastructure/index/card-index.ts` | Atualiza o SQLite |
 | 8 | `ReviewScreen.tsx` | Recebe o próximo card e o mostra |
 
@@ -76,30 +76,34 @@ O passo 4, em código:
 ```ts
 // application/ports.ts: do que a aplicação precisa
 export interface HistoryPort {
-  append(event: ReviewEvent): Promise<void>
-  reviewsOf(cardId: string): Promise<ReviewEvent[]>
+  append(event: HistoryEvent): Promise<AppendResult>
 }
 
 export interface CardIndexPort {
+  addEvent(event: HistoryEvent): void
+  reviewsOf(cardId: string): ReviewEvent[]
   updateSchedule(cardId: string, schedule: Schedule): void
 }
 
 // application/review/answer-card.ts: a ação
 export async function answerCard(
-  deps: { history: HistoryPort; index: CardIndexPort; now: () => Date; newId: () => string },
+  deps: { history: HistoryPort; index: CardIndexPort; now: () => string; newId: () => string },
   input: { cardId: string; rating: Rating },
 ) {
-  await deps.history.append({
+  const event: ReviewEvent = {
     id: deps.newId(),
     type: 'review',
     card: input.cardId,
     rating: input.rating,
     at: deps.now(),
-  })
-  const reviews = await deps.history.reviewsOf(input.cardId)
+  }
+  const result = await deps.history.append(event)
+  if (result.status !== 'saved') return result
+  deps.index.addEvent(event)
+  const reviews = deps.index.reviewsOf(input.cardId)
   const schedule = await calculateSchedule(reviews)
   deps.index.updateSchedule(input.cardId, schedule)
-  return schedule
+  return { status: 'saved', schedule }
 }
 ```
 
