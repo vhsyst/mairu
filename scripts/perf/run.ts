@@ -134,11 +134,19 @@ function measureRebuild(): void {
 }
 
 function measureOpen(): void {
-  // A execução descartada também cria ou atualiza o índice.
+  // Nas duas medições, a execução descartada também cria ou atualiza o índice.
+  const userData = prepareUserData()
+  const dashboards = Array.from({ length: RUNS + 1 }, () => {
+    const startedAt = Date.now()
+    const shownAt = runApp<number>({ userData, showDashboard: true })
+    process.stdout.write('.')
+    return shownAt - startedAt
+  }).slice(1)
+  report('Abrir o app até o painel, com índice pronto', 3_000, dashboards)
+
   const opens = measure(RUNS)
-  report('Abrir o app, com índice pronto', 3_000, opens.map((l) => l.vaultOpenedAt - l.startedAt))
-  console.log(`  até a janela carregar, em mediana: ${Math.round(median(opens.map((l) => l.windowLoadedAt - l.startedAt)))} ms`)
   report('Só o vault, com índice pronto', 2_000, vaultTime(opens))
+  console.log(`  até a janela carregar, em mediana: ${Math.round(median(opens.map((l) => l.windowLoadedAt - l.startedAt)))} ms`)
   reportPhases(opens)
   const { dueToday, reviewAgain, newCards } = opens[0]!.vault
   console.log(`  vault: ${dueToday} cards vencidos, ${reviewAgain} em "Rever hoje", ${newCards} novos`)

@@ -23,7 +23,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 `npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
-- "Abrir o app" vai do início do processo até a janela carregar e o vault ser lido. Não inclui desenhar o painel, que ainda não existe.
+- "Abrir o app" vai do início do processo até o painel ser desenhado, com o deck do dia e o MAR. Até a T-15, ia só até a janela carregar e o vault ser lido.
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
 - O resumo de MAR é medido com um mês cheio: a medição copia para o mês atual as revisões do último mês gerado e as apaga no fim.
 - Com 10 execuções, o p95 é a mais lenta delas.
@@ -53,3 +53,9 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-14 | a mesma | Virar um card (50 vezes) | 27 ms | 39 ms | sim | Primeira medição. Do clique até o verso ser desenhado |
 | 2026-12-28 | T-14 | a mesma | Responder um card e ver o próximo (50 vezes) | 80 ms | 83 ms | sim | Primeira medição. Do clique até o próximo card ser desenhado, com a gravação no histórico |
 | 2026-12-28 | T-15 | a mesma | Abrir o resumo de MAR (50 vezes) | 107 ms | 109 ms | sim | Primeira medição. Do clique até o resumo e a lista serem desenhados, com 400 sessões e 15.632 revisões no mês |
+| 2026-12-28 | T-16 | a mesma | Abrir o app até o painel, com índice pronto (10 vezes) | 1.108 ms | 1.141 ms | sim | Primeira medição até o painel ser desenhado |
+| 2026-12-28 | T-16 | a mesma | Só o vault, com índice pronto (10 vezes) | 777 ms | 842 ms | sim |  |
+| 2026-12-28 | T-16 | a mesma | Refazer o índice do zero (3 vezes) | 9.993 ms | 10.874 ms | sim |  |
+| 2026-12-28 | T-16 | a mesma | Criar um card, sem áudio (50 vezes) | 63 ms | 73 ms | sim | Era 50 ms (p95) na T-12. A criação não mudou |
+| 2026-12-28 | T-16 | a mesma | Responder um card e ver o próximo (50 vezes) | 93 ms | 120 ms | sim | Era 83 ms (p95) na T-14. A revisão não mudou |
+| 2026-12-28 | T-16 | a mesma | Abrir o resumo de MAR (50 vezes) | 107 ms | 147 ms | sim | Mesma mediana da T-15 |

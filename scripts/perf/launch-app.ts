@@ -19,6 +19,8 @@ export interface LaunchRequest {
   answerCards?: number
   /** Quantas vezes abrir a tela do MAR. Vale o mesmo do `createCards`. */
   openListening?: number
+  /** Espera o painel ser desenhado, em vez de medir só o vault. Vale o mesmo do `createCards`. */
+  showDashboard?: boolean
 }
 
 export interface AnswerResult {
@@ -141,9 +143,31 @@ async function openListening(count: number): Promise<number[]> {
     // O quadro seguinte só começa depois de este ser desenhado.
     await frame()
     if (run > 0) result.push(performance.now() - start)
-    ;(await waitFor('button', '← Decks')).click()
+    ;(await waitFor('button', '← Painel')).click()
   }
   return result
+}
+
+/** Roda dentro da página. Devolve o instante em que o painel ficou completo na tela. */
+async function showDashboard(): Promise<number> {
+  // Os scripts são compilados sem os tipos do navegador.
+  const page = globalThis as unknown as {
+    document: { querySelectorAll(selector: string): Iterable<{ textContent: string }> }
+    requestAnimationFrame(callback: () => void): void
+  }
+  const frame = () => new Promise<void>((resolve) => page.requestAnimationFrame(resolve))
+  const limit = performance.now() + 120_000
+  while (performance.now() < limit) {
+    const titles = [...page.document.querySelectorAll('h2')].map(({ textContent }) => textContent)
+    // São os dois blocos que esperam dados do vault.
+    if (titles.includes('Deck do dia') && titles.includes('MAR')) {
+      // O quadro seguinte só começa depois de este ser desenhado.
+      await frame()
+      return Date.now()
+    }
+    await frame()
+  }
+  throw new Error('O painel não apareceu')
 }
 
 /** Roda dentro da página e usa os botões de verdade. */
@@ -205,6 +229,11 @@ app.once('browser-window-created', (_event, window) => {
       }
       if (request.openListening) {
         const script = `(${openListening.toString()})(${request.openListening})`
+        writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
+        return app.exit(0)
+      }
+      if (request.showDashboard) {
+        const script = `(${showDashboard.toString()})()`
         writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
         return app.exit(0)
       }
