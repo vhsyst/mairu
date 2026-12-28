@@ -10,9 +10,9 @@ As metas e o histórico ficam em `docs/performance.md`. Se o usuário passar uma
 
 ## 1. Medir antes de mexer
 
-1. Rode `npm run perf`. Ele usa o app compilado e um vault gerado com 500 histórias, 20 mil cards e 200 mil revisões, nunca o vault real.
+1. Rode `npm run perf`. Ele usa o app compilado e um vault gerado com 500 histórias, 20 mil cards e 200 mil revisões, nunca o vault real. Para uma operação só, use `npm run perf -- open` (ou `rebuild`, `pull`).
 2. Se a operação ainda não é medida, crie a medição primeiro.
-3. Descarte a primeira execução e faça pelo menos 10. Registre a **mediana** e o **p95**. Para abertura, separe a primeira vez (sem índice) das seguintes.
+3. Descarte a primeira execução e faça pelo menos 10 (em `rebuild`, use `--full`). Registre a **mediana** e o **p95**. Para abertura, separe a primeira vez (sem índice) das seguintes.
 4. Anote máquina, sistema e commit. Só compare números da mesma máquina.
 
 A meta vale para o p95. Se tudo já está dentro da meta, registre e pare: não otimize sem necessidade.

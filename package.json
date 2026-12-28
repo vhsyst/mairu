@@ -17,6 +17,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "lint": "eslint . --max-warnings 0",
     "test": "vitest run",
+    "perf": "electron-vite build && node scripts/perf/run.ts",
     "validate": "node .ai/check.mjs && npm run typecheck && npm run lint && npm run test"
   },
   "dependencies": {

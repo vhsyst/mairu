@@ -1,0 +1,160 @@
+import { spawnSync } from 'node:child_process'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { createRequire } from 'node:module'
+import { cpus, release, tmpdir, type } from 'node:os'
+import { join } from 'node:path'
+import {
+  createRandom,
+  FULL_SIZE,
+  generateVault,
+  GENERATOR_VERSION,
+  PULLED_HISTORY,
+  type PulledCard,
+  simulatePull,
+  VAULT_END,
+} from './generate-vault.ts'
+import type { LaunchRequest, LaunchResult } from './launch-app.ts'
+import { median, percentile } from './stats.ts'
+
+// Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
+//      npm run perf -- open              só uma: rebuild, open ou pull
+//      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
+
+const OPERATIONS = ['rebuild', 'open', 'pull']
+const RUNS = 10
+const QUICK_REBUILD_RUNS = 3
+const CHANGED_CARDS = 200
+
+const args = process.argv.slice(2)
+const full = args.includes('--full')
+const requested = args.filter((arg) => arg !== '--full')
+const unknown = requested.find((arg) => !OPERATIONS.includes(arg))
+if (unknown) throw new Error(`Operação desconhecida: ${unknown}. Use ${OPERATIONS.join(', ')}.`)
+const shouldRun = (operation: string) => requested.length === 0 || requested.includes(operation)
+
+const folder = join(tmpdir(), 'mairu-perf')
+const vault = join(folder, 'vault')
+const index = join(folder, 'index.sqlite')
+const output = join(folder, 'result.json')
+// Só existe enquanto o vault está íntegro. Uma medição interrompida faz o vault ser gerado de novo.
+const marker = join(folder, 'vault-ready.json')
+const signature = JSON.stringify({ version: GENERATOR_VERSION, ...FULL_SIZE })
+const electron = createRequire(import.meta.url)('electron') as unknown as string
+
+type Launch = LaunchResult & { startedAt: number }
+
+function launch(): Launch {
+  rmSync(output, { force: true })
+  const request: LaunchRequest = { vault, index, output, userData: join(folder, 'user-data'), now: VAULT_END }
+  const env: Record<string, string | undefined> = { ...process.env, MAIRU_PERF_REQUEST: JSON.stringify(request) }
+  delete env['ELECTRON_RENDERER_URL']
+  delete env['ELECTRON_RUN_AS_NODE']
+  const startedAt = Date.now()
+  const child = spawnSync(electron, [join(import.meta.dirname, 'launch-app.ts')], {
+    env,
+    encoding: 'utf8',
+    timeout: 300_000,
+  })
+  if (child.status !== 0 || !existsSync(output))
+    throw new Error(`O app não concluiu a medição (código ${child.status}).\n${child.stderr}`)
+  const result = { startedAt, ...(JSON.parse(readFileSync(output, 'utf8')) as LaunchResult) }
+  if (result.vault.problems > 0) throw new Error(`O índice tem ${result.vault.problems} arquivos com problema.`)
+  return result
+}
+
+/** Mede `runs` vezes, depois de uma execução descartada. Uma por vez: em paralelo, uma atrasaria a outra. */
+function measure(runs: number, before?: (run: number) => void): Launch[] {
+  return Array.from({ length: runs + 1 }, (_, run) => {
+    before?.(run)
+    const result = launch()
+    process.stdout.write('.')
+    return result
+  }).slice(1)
+}
+
+function removeIndex(): void {
+  for (const suffix of ['', '-wal', '-shm']) rmSync(index + suffix, { force: true })
+}
+
+function report(name: string, target: number | null, values: number[]): void {
+  const p95 = percentile(values, 95)
+  const verdict = target === null ? 'sem meta' : p95 <= target ? `na meta de ${target}` : `FORA da meta de ${target}`
+  console.log(`\n${name}: ${values.length} execuções, mediana ${Math.round(median(values))} ms, p95 ${Math.round(p95)} ms (${verdict})`)
+}
+
+function reportPhases(launches: Launch[]): void {
+  const phases = ['scan', 'read', 'index', 'schedule', 'queue'] as const
+  const text = phases.map((phase) => `${phase} ${Math.round(median(launches.map((l) => l.vault.ms[phase])))}`)
+  console.log(`  etapas, em mediana (ms): ${text.join(', ')}`)
+}
+
+const vaultTime = (launches: Launch[]) => launches.map((l) => l.vault.ms.total)
+
+function listCards(): PulledCard[] {
+  return readdirSync(join(vault, 'decks')).flatMap((deck) =>
+    readdirSync(join(vault, 'decks', deck, 'cards')).map((file) => ({
+      path: `decks/${deck}/cards/${file}`,
+      id: file.replace(/\.md$/, ''),
+    })),
+  )
+}
+
+mkdirSync(folder, { recursive: true })
+if (!existsSync(marker) || readFileSync(marker, 'utf8') !== signature) {
+  console.log(`Gerando o vault de teste em ${vault}`)
+  rmSync(marker, { force: true })
+  rmSync(vault, { recursive: true, force: true })
+  generateVault(vault, FULL_SIZE)
+  writeFileSync(marker, signature)
+}
+
+console.log(`Máquina: ${cpus()[0]?.model.trim()}, ${type()} ${release()}`)
+console.log('A primeira execução de cada operação é descartada')
+
+if (shouldRun('rebuild')) measureRebuild()
+if (shouldRun('open')) measureOpen()
+if (shouldRun('pull')) measurePull()
+
+function measureRebuild(): void {
+  const rebuilds = measure(full ? RUNS : QUICK_REBUILD_RUNS, removeIndex)
+  report('Refazer o índice do zero', 15_000, vaultTime(rebuilds))
+  reportPhases(rebuilds)
+}
+
+function measureOpen(): void {
+  // A execução descartada também cria ou atualiza o índice.
+  const opens = measure(RUNS)
+  report('Abrir o app, com índice pronto', 3_000, opens.map((l) => l.vaultOpenedAt - l.startedAt))
+  console.log(`  até a janela carregar, em mediana: ${Math.round(median(opens.map((l) => l.windowLoadedAt - l.startedAt)))} ms`)
+  report('Só o vault, com índice pronto', 2_000, vaultTime(opens))
+  reportPhases(opens)
+  const { files, dueToday, reviewAgain, newCards } = opens[0]!.vault
+  console.log(`  vault: ${files} arquivos, ${dueToday} cards vencidos, ${reviewAgain} em "Rever hoje", ${newCards} novos`)
+}
+
+function measurePull(): void {
+  const cards = listCards()
+  const random = createRandom(2)
+  const pulls: PulledCard[][] = Array.from({ length: RUNS + 1 }, () => {
+    const picked = new Set<PulledCard>()
+    while (picked.size < CHANGED_CARDS) picked.add(cards[Math.floor(random() * cards.length)] as PulledCard)
+    return [...picked]
+  })
+  const originals = new Map(
+    [PULLED_HISTORY, ...pulls.flat().map((card) => card.path)].map((path) => [path, readFileSync(join(vault, path))]),
+  )
+  rmSync(marker)
+  try {
+    const updates = measure(RUNS, (run) => simulatePull(vault, pulls[run] ?? [], random))
+    const wrong = updates.find(
+      (l) => l.vault.changedFiles !== CHANGED_CARDS + 1 || l.vault.scheduledCards !== CHANGED_CARDS,
+    )
+    if (wrong)
+      throw new Error(`O índice releu ${wrong.vault.changedFiles} arquivos e ${wrong.vault.scheduledCards} cards.`)
+    report(`Abrir o vault com ${CHANGED_CARDS} cards alterados e revisados`, null, vaultTime(updates))
+    reportPhases(updates)
+  } finally {
+    for (const [path, content] of originals) writeFileSync(join(vault, path), content)
+  }
+  writeFileSync(marker, signature)
+}

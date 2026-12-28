@@ -12,14 +12,28 @@ Usado pela skill `performance`. As metas valem para o p95, com o vault de teste 
 | Criar um card, sem áudio | 200 ms | proposta |
 | Abrir uma história | 300 ms | proposta |
 | Começar a tocar um áudio | 300 ms | proposta |
-| Trocar de vault, com índice pronto | 2.000 ms | proposta |
+| Trocar de vault, com índice pronto | 2.000 ms | proposta, viável na T-04 |
 | Abrir o resumo de MAR | 200 ms | proposta |
-| Refazer o índice do zero | 15.000 ms | proposta |
+| Refazer o índice do zero | 15.000 ms | proposta, viável na T-04, com pouca folga |
 
-As metas marcadas como "proposta" são um ponto de partida. Revise depois da T-04, com os números do seu computador.
+As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: nenhuma mudou. As que dependem de telas serão revistas quando elas existirem.
+
+## Como medir
+
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+
+- O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
+- "Abrir o app" vai do início do processo até a janela carregar e o vault ser lido. Não inclui desenhar o painel, que ainda não existe.
+- O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
+- Com 10 execuções, o p95 é a mais lenta delas.
+- A leitura e o índice medidos são um protótipo (`scripts/perf/open-vault.ts`), até as T-06 a T-09.
 
 ## Histórico
 
 | Data | Commit | Máquina | Operação | Mediana | p95 | Na meta? | O que mudou |
 |---|---|---|---|---|---|---|---|
 | 2026-12-28 | T-02 | Windows 11 | Começar a tocar um áudio (MP3 de 12 min, 20 vezes, build) | 7 ms | 8 ms | sim | Primeira medição, com o arquivo já em cache |
+| 2026-12-28 | T-04 | Windows 11, i7-1165G7, 32 GB | Abrir o app, com índice pronto (10 vezes) | 1.017 ms | 1.185 ms | sim | Protótipo do índice |
+| 2026-12-28 | T-04 | a mesma | Só o vault, com índice pronto (10 vezes) | 621 ms | 757 ms | sim | Quase tudo é conferir os 23 mil arquivos |
+| 2026-12-28 | T-04 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 805 ms | 1.056 ms | sem meta | Simula um `git pull` |
+| 2026-12-28 | T-04 | a mesma | Refazer o índice do zero (10 vezes) | 12.845 ms | 14.595 ms | sim | FSRS 5,9 s, interpretar e gravar 4,7 s, ler 1,8 s |
