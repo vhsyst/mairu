@@ -37,3 +37,4 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-04 | a mesma | Só o vault, com índice pronto (10 vezes) | 621 ms | 757 ms | sim | Quase tudo é conferir os 23 mil arquivos |
 | 2026-12-28 | T-04 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 805 ms | 1.056 ms | sem meta | Simula um `git pull` |
 | 2026-12-28 | T-04 | a mesma | Refazer o índice do zero (10 vezes) | 12.845 ms | 14.595 ms | sim | FSRS 5,9 s, interpretar e gravar 4,7 s, ler 1,8 s |
+| 2026-12-28 | T-06 | a mesma | Ler e validar os 23.400 itens do vault, sem histórico nem índice (6 vezes, em Node) | 2.835 ms | 3.583 ms | sem meta | Leitor definitivo. Só ocorre ao refazer o índice |

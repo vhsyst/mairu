@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-06, leitura e escrita do vault
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-06 ainda não tem plano: comece lendo-a em `docs/tarefas.md` e o `docs/formato-do-vault.md`.
+- **Próxima tarefa:** T-07, histórico
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-07 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, a seção "Histórico" de `docs/formato-do-vault.md` e `src/application/ports.ts`.
 
 ## Tarefas
 
@@ -23,7 +23,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 
 **Etapa 1: vault, flashcards e MAR**
 
-- [ ] T-06 Leitura e escrita do vault
+- [x] T-06 Leitura e escrita do vault
 - [ ] T-07 Histórico
 - [ ] T-08 Domínio da revisão
 - [ ] T-09 Índice
@@ -58,6 +58,8 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: o AppImage usa o runtime 1.0.3 (`toolsets`), ainda beta no electron-builder. O padrão exige `libfuse2`, que falta no Fedora 45, e o app não abria.
 - 2026-12-28: o `appId` é `dev.vhsyst.mairu`, do domínio do usuário (vhsyst.dev), e aparece em `electron-builder.yml` e `src/main/index.ts`. Mudá-lo depois faz o Windows tratar o app como outro.
 - 2026-12-28: `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
+- 2026-12-28: `VaultFiles` (`infrastructure/vault`) cumpre a `VaultFilesPort`. Antes de cada gravação, ele relê o arquivo e o `mairu.json`, porque um `git pull` pode trazer um formato mais novo com o app aberto.
+- 2026-12-28: a T-09 precisa guardar os ids repetidos no índice: só `readAll` os detecta, e `save` não.
 
 ## Problemas conhecidos
 
@@ -72,11 +74,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-06 concluída e testada no Windows: leitura e gravação de todos os tipos de arquivo, menos o histórico. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-05 concluída. Windows: instalado, testado com SQLite, ícones conferidos e desinstalado, sem apagar os dados. Linux: AppImage gerado e aberto com janela no Fedora do WSL. Pendente: CachyOS.
 - 2026-12-28: T-04 concluída no Windows: com o vault grande, o app abre em 1,0 s (p95 1,2 s, meta 3 s). Números em `docs/performance.md`.
 - 2026-12-28: T-03 concluída e verificada no Windows, em dev e no build: negrito no meio, texto inserido antes, trecho repetido e trecho apagado. Testada também pelo usuário. T-04 planejada, sem código. Pendente: Linux.
 - 2026-12-28: T-02 concluída e verificada no Windows, em dev e no build: saltos, 0,5x a 2x e recusa fora da pasta. Tom conferido de ouvido pelo usuário. Pendente: Linux.
-- 2026-12-28: T-01 concluída e verificada no Windows: janela, SQLite, `validate`, lint das camadas e hook de commit.
 
 ---
 

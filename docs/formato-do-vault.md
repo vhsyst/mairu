@@ -31,13 +31,14 @@ O git não guarda pastas vazias. O app trata pasta ausente como vazia e a cria q
 
 ## Regras gerais
 
-- **Codificação:** UTF-8 sem BOM, quebras de linha LF.
+- **Codificação:** UTF-8 sem BOM, quebras de linha LF. Um arquivo com CRLF ou BOM é lido normalmente e só é convertido quando for editado no app.
 - **Ids:** 12 caracteres aleatórios em `a-z` e `0-9`. Nunca mudam nem são reutilizados.
-- **Slug:** até 40 caracteres em `a-z`, `0-9` e `-`, sem acento. É definido na criação e **não muda** se o título mudar. O id sempre vem do frontmatter, não do nome do arquivo.
+- **Slug:** até 40 caracteres em `a-z`, `0-9` e `-`, sem acento. É definido na criação e **não muda** se o título mudar. O id sempre vem do frontmatter, não do nome do arquivo. Se o título não tiver letras de `a-z` nem números, como em japonês, o nome da pasta é só o id.
 - **Datas com hora:** ISO 8601 com fuso, como `2026-12-28T10:33:05-03:00`. Compare sempre como instante, nunca como texto.
-- **Frontmatter:** YAML. Campos desconhecidos são preservados ao salvar.
+- **Frontmatter:** YAML. Campos desconhecidos são preservados ao salvar. Valores simples são lidos como texto, para um id só com números não perder zeros.
 - **Gravação:** escrever em arquivo temporário na mesma pasta e renomear. O histórico usa acréscimo ao fim do arquivo, com `fsync`.
-- **Antes de sobrescrever:** conferir se o arquivo ainda é o que foi lido. Se mudou por fora, avisar e não gravar.
+- **Antes de sobrescrever:** conferir se o arquivo ainda é o que foi lido. Se mudou por fora, avisar e não gravar. A comparação é pelo conteúdo, não pela data.
+- **Marcadores no texto:** um texto que seria lido de volta diferente, como uma frente de card com `<!-- back -->` sozinho em uma linha, é recusado ao salvar.
 
 ## mairu.json
 
@@ -137,7 +138,7 @@ Ele subiu as escadas.
 
 - O deck de um card é a pasta em que ele está.
 - Ids em `stories` que não existem mais são ignorados.
-- O primeiro `<!-- back -->` sozinho em uma linha separa frente e verso.
+- O primeiro `<!-- back -->` sozinho em uma linha separa frente e verso. Sem ele, o card é válido e tem o verso vazio.
 
 ## Sessão de MAR
 
@@ -223,4 +224,6 @@ Fica em `<dados do app>/indexes/<hash do caminho do vault>.sqlite`, fora do vaul
 
 ## Problemas
 
-Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter inválido, id repetido e grifo sem lugar.
+Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter, campo ou marcador inválido, texto que não é UTF-8, id repetido (todos os arquivos envolvidos) e grifo sem lugar.
+
+Se o problema for no `mairu.json`, o vault não abre: sem ele, não dá para saber a versão do formato (RN-54).
