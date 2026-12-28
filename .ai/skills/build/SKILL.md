@@ -20,14 +20,14 @@ Só existe versão se todas as etapas passarem. Pare na primeira falha.
 |---|---|---|
 | 1 | `npm run validate` | Estrutura, tipos, lint e testes de unidade |
 | 2 | `npm run build` | O código compila para produção |
-| 3 | `npm run test:e2e` | O app compilado abre e o SQLite carrega. O fluxo principal entra na T-17 |
+| 3 | `npm run test:e2e` | O app compilado abre, o SQLite carrega e o fluxo principal funciona: criar vault, deck e cards, revisar, registrar MAR e reabrir |
 
 Se um desses scripts não existir, a versão não pode ser validada. Diga qual falta e pare.
 
 ## 3. Empacotar e provar
 
 1. Apague só a pasta de saída do electron-builder (`dist/`) e rode `npm run dist`. Ele gera o instalador do sistema atual.
-2. Rode `npm run test:package`, que abre o app **empacotado**, confere se o SQLite carrega e fecha. A partir da T-17, ele também cria um vault temporário e revisa um card. Um app pode passar em tudo e falhar só depois de empacotado, sobretudo por causa do SQLite nativo.
+2. Rode `npm run test:package`, que repete os mesmos testes no app **empacotado**, em vaults temporários. Um app pode passar em tudo e falhar só depois de empacotado, sobretudo por causa do SQLite nativo.
 
 ## Se algo falhar
 

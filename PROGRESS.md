@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-17, teste de ponta a ponta
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-17 ainda não tem plano: comece lendo-a em `docs/tarefas.md` e os testes de `tests/e2e/`, que já cobrem cada parte em separado. Depois dela, gere a primeira versão com a skill `build`.
+- **Próxima tarefa:** gerar a primeira versão (0.1.0) com a skill `build`
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Faça o commit da T-17 antes de gerar a versão, para ela corresponder a um commit. Depois, o usuário usa o app por uma semana e anota o que incomodar, e só então as tarefas da etapa 2 são escritas.
 
 ## Tarefas
 
@@ -34,7 +34,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-14 Revisão
 - [x] T-15 MAR
 - [x] T-16 Painel
-- [ ] T-17 Teste de ponta a ponta
+- [x] T-17 Teste de ponta a ponta
 
 **Próximas etapas:** 2 histórias, 3 anotações, 4 acabamento. As tarefas serão escritas ao fim da etapa 1.
 
@@ -88,14 +88,14 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: cards excluídos contam no resumo de MAR, aprovado pelo usuário, porque o estudo aconteceu. O resumo mostra só a semana e o mês atuais.
 - 2026-12-28: `reviewsWithin`, no índice, lê só as pastas dos meses do período e pode trazer revisões a mais: quem chama confere o dia de estudo de cada uma.
 - 2026-12-28: `findItem` e os resultados comuns de salvar e excluir ficam em `application/vaults`. No `main`, ações que salvam ou excluem passam por `runItemAction`.
+- 2026-12-28: `tests/e2e/main-flow.spec.ts` percorre a etapa 1 inteira sem preparar arquivos no vault. `press` e `screenshot`, comuns aos testes, ficam em `tests/e2e/window-actions.ts`.
 
 ## Problemas conhecidos
 
 - Dois computadores com o mesmo nome e a pasta de dados copiada de um para o outro ainda teriam o mesmo id de instalação.
 - O AppImage só foi testado no Fedora do WSL. Falta um Linux comum: o usuário testará no CachyOS.
 - `npm audit` acusa 8 falhas (1 alta, no `tar`), todas nas dependências do electron-builder, que não vão para o app. Sem correção na versão 26 atual.
-- O áudio por `media://` ainda não foi verificado no Linux.
-- O grifo ainda não foi verificado no Linux.
+- O áudio por `media://` e o grifo ainda não foram verificados no Linux.
 - A lixeira do sistema só foi verificada no Windows. Onde não houver lixeira, como em alguns discos de rede, o app avisa e não exclui.
 - Uma palavra comum grifada e apagada ainda pode pular para outra igual que tenha a mesma vizinha, como "in the".
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
-- 2026-12-28: T-16 concluída e testada no Windows: painel com "Rever hoje", deck do dia em destaque, lugar da história atual, MAR e acesso aos decks, também a 480 px. Abrir o app até o painel leva 1.141 ms (p95, meta 3.000 ms). Corrigido o foco do teclado, que às vezes se perdia após excluir um card ou uma sessão. Pendente: testar no app empacotado e no Linux.
-- 2026-12-28: T-15 concluída e testada no Windows: registrar, editar, excluir e listar sessões de MAR, com o resumo da semana e do mês, só pelo teclado e a 480 px. Links abrem no navegador, também nos cards. Abrir o resumo leva 109 ms (p95, meta 200 ms). Corrigida uma tecla que se perdia logo após o card aparecer na revisão. Pendente: testar no app empacotado e no Linux.
-- 2026-12-28: T-14 concluída e testada no Windows: revisar o deck do dia e "Rever hoje" com quatro notas, progresso, teclado e desfazer, também a 480 px. Virar leva 39 ms e responder, 83 ms (p95, metas 100 e 150 ms). Pendente: testar no app empacotado e no Linux.
-- 2026-12-28: T-13 concluída e testada no Windows: player nos cards com barra de tempo, velocidade e um som por vez, só pelo teclado e a 480 px. Começar a tocar leva 3 ms (p95, meta 300 ms). A página de teste da T-02 saiu. O usuário conferiu a voz de ouvido. Pendente: testar no app empacotado e no Linux.
-- 2026-12-28: T-12 concluída e testada no Windows: criar, editar, excluir e ver decks e cards, com áudio, só pelo teclado e a 480 px. Criar um card leva 50 ms (p95, meta 200 ms). Pendente: testar no app empacotado e no Linux, inclusive a lixeira.
+- 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: gerar a primeira versão e testar no Linux.
+- 2026-12-28: T-16 concluída e testada no Windows: painel com "Rever hoje", deck do dia em destaque, lugar da história atual, MAR e acesso aos decks, também a 480 px. Abrir o app até o painel leva 1.141 ms (p95, meta 3.000 ms). Corrigido o foco do teclado, que às vezes se perdia após excluir um card ou uma sessão. Pendente: testar no Linux.
+- 2026-12-28: T-15 concluída e testada no Windows: registrar, editar, excluir e listar sessões de MAR, com o resumo da semana e do mês, só pelo teclado e a 480 px. Links abrem no navegador, também nos cards. Abrir o resumo leva 109 ms (p95, meta 200 ms). Corrigida uma tecla que se perdia logo após o card aparecer na revisão. Pendente: testar no Linux.
+- 2026-12-28: T-14 concluída e testada no Windows: revisar o deck do dia e "Rever hoje" com quatro notas, progresso, teclado e desfazer, também a 480 px. Virar leva 39 ms e responder, 83 ms (p95, metas 100 e 150 ms). Pendente: testar no Linux.
+- 2026-12-28: T-13 concluída e testada no Windows: player nos cards com barra de tempo, velocidade e um som por vez, só pelo teclado e a 480 px. Começar a tocar leva 3 ms (p95, meta 300 ms). A página de teste da T-02 saiu. O usuário conferiu a voz de ouvido. Pendente: testar no Linux.
 
 ---
 
