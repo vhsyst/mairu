@@ -17,6 +17,8 @@ export interface LaunchRequest {
   createCards?: number
   /** Quantos cards virar e responder pela tela. Vale o mesmo do `createCards`. */
   answerCards?: number
+  /** Quantas vezes abrir a tela do MAR. Vale o mesmo do `createCards`. */
+  openListening?: number
 }
 
 export interface AnswerResult {
@@ -110,6 +112,40 @@ async function createCards(count: number): Promise<CreateResult> {
   return result
 }
 
+/** Roda dentro da página. Do clique em “Ver sessões” até o resumo e a lista serem desenhados. */
+async function openListening(count: number): Promise<number[]> {
+  // Os scripts são compilados sem os tipos do navegador.
+  type Element = { textContent: string; click(): void }
+  const page = globalThis as unknown as {
+    document: { querySelectorAll(selector: string): Iterable<Element> }
+    requestAnimationFrame(callback: () => void): void
+  }
+  const frame = () => new Promise<void>((resolve) => page.requestAnimationFrame(resolve))
+  const waitFor = async (selector: string, text: string): Promise<Element> => {
+    const limit = performance.now() + 30_000
+    while (performance.now() < limit) {
+      for (const element of page.document.querySelectorAll(selector))
+        if (element.textContent.startsWith(text)) return element
+      await frame()
+    }
+    throw new Error(`“${text}” não apareceu`)
+  }
+  const result: number[] = []
+  // O primeiro é descartado, como nas outras operações.
+  for (let run = 0; run <= count; run++) {
+    const button = await waitFor('button', 'Ver sessões')
+    for (let settled = 0; settled < 5; settled++) await frame()
+    const start = performance.now()
+    button.click()
+    await waitFor('h2', 'Este mês')
+    // O quadro seguinte só começa depois de este ser desenhado.
+    await frame()
+    if (run > 0) result.push(performance.now() - start)
+    ;(await waitFor('button', '← Decks')).click()
+  }
+  return result
+}
+
 /** Roda dentro da página e usa os botões de verdade. */
 async function answerCards(count: number): Promise<AnswerResult> {
   // Os scripts são compilados sem os tipos do navegador.
@@ -164,6 +200,11 @@ app.once('browser-window-created', (_event, window) => {
       }
       if (request.answerCards) {
         const script = `(${answerCards.toString()})(${request.answerCards})`
+        writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
+        return app.exit(0)
+      }
+      if (request.openListening) {
+        const script = `(${openListening.toString()})(${request.openListening})`
         writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
         return app.exit(0)
       }

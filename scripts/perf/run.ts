@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { cpus, release, tmpdir, type } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import {
   createRandom,
   FULL_SIZE,
@@ -18,15 +18,16 @@ import type { AnswerResult, CreateResult, LaunchRequest, LaunchResult } from './
 import { median, percentile } from './stats.ts'
 
 // Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
-//      npm run perf -- open              só uma: rebuild, open, pull, create ou answer
+//      npm run perf -- open              só uma: rebuild, open, pull, create, answer ou listening
 //      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
 
-const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer']
+const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening']
 const RUNS = 10
 const QUICK_REBUILD_RUNS = 3
 const CHANGED_CARDS = 200
 const CREATED_CARDS = 50
 const ANSWERED_CARDS = 50
+const LISTENING_RUNS = 50
 
 const args = process.argv.slice(2)
 const full = args.includes('--full')
@@ -124,6 +125,7 @@ if (shouldRun('open')) measureOpen()
 if (shouldRun('pull')) measurePull()
 if (shouldRun('create')) measureCreate()
 if (shouldRun('answer')) measureAnswer()
+if (shouldRun('listening')) measureListening()
 
 function measureRebuild(): void {
   const rebuilds = measure(full ? RUNS : QUICK_REBUILD_RUNS, removeIndex)
@@ -199,6 +201,36 @@ function measureAnswer(): void {
     for (const path of listHistory()) if (!before.has(path)) rmSync(join(history, path))
   }
   writeFileSync(marker, signature)
+}
+
+function measureListening(): void {
+  // O vault gerado termina antes de hoje: sem isto, o resumo leria um mês vazio.
+  const path = join(vault, 'history', new Date().toISOString().slice(0, 7), 'perflistenin.jsonl')
+  rmSync(marker)
+  try {
+    mkdirSync(dirname(path), { recursive: true })
+    writeFileSync(path, copyLastMonth())
+    const ms = runApp<number[]>({ userData: prepareUserData(), openListening: LISTENING_RUNS })
+    report('Abrir o resumo de MAR', 200, ms)
+  } finally {
+    rmSync(path, { force: true })
+  }
+  writeFileSync(marker, signature)
+}
+
+/** As revisões do último mês gerado, como se fossem do mês atual. */
+function copyLastMonth(): string {
+  const month = new Date().toISOString().slice(0, 7)
+  const source = join(vault, dirname(PULLED_HISTORY))
+  const lines = readdirSync(source).flatMap((file) => readFileSync(join(source, file), 'utf8').trimEnd().split('\n'))
+  const copies = lines.map((line, index) => {
+    const event = JSON.parse(line) as { at: string }
+    // Todo mês tem pelo menos 28 dias.
+    const day = String(Math.min(Number(event.at.slice(8, 10)), 28)).padStart(2, '0')
+    const id = `perf${String(index).padStart(8, '0')}`
+    return JSON.stringify({ ...event, id, at: `${month}-${day}${event.at.slice(10)}` })
+  })
+  return `${copies.join('\n')}\n`
 }
 
 function measureCreate(): void {

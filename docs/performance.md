@@ -20,11 +20,12 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 
 ## Como medir
 
-`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até a janela carregar e o vault ser lido. Não inclui desenhar o painel, que ainda não existe.
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
+- O resumo de MAR é medido com um mês cheio: a medição copia para o mês atual as revisões do último mês gerado e as apaga no fim.
 - Com 10 execuções, o p95 é a mais lenta delas.
 - O índice é atualizado em um worker. "blocked" é a maior pausa do processo principal nesse tempo, que travaria a janela.
 
@@ -51,3 +52,4 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-13 | a mesma | Começar a tocar um áudio (20 arquivos WAV de 12 min, build) | 2 ms | 3 ms | sim | Player definitivo. Do clique ao evento `playing`, com a duração já lida e os arquivos em cache |
 | 2026-12-28 | T-14 | a mesma | Virar um card (50 vezes) | 27 ms | 39 ms | sim | Primeira medição. Do clique até o verso ser desenhado |
 | 2026-12-28 | T-14 | a mesma | Responder um card e ver o próximo (50 vezes) | 80 ms | 83 ms | sim | Primeira medição. Do clique até o próximo card ser desenhado, com a gravação no histórico |
+| 2026-12-28 | T-15 | a mesma | Abrir o resumo de MAR (50 vezes) | 107 ms | 109 ms | sim | Primeira medição. Do clique até o resumo e a lista serem desenhados, com 400 sessões e 15.632 revisões no mês |
