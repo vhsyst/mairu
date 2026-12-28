@@ -103,8 +103,10 @@ created: 2026-12-28T10:12:00-03:00
 
 - `type`: `highlight` (grifo) ou `sticky` (post-it geral). O post-it geral não tem `part`, `quote`, `before`, `after`, `position` nem `color`.
 - Corpo vazio em um grifo significa grifo sem nota.
-- `quote`, `before`, `after` e `position` se referem ao texto já renderizado, sem símbolos de Markdown. `before` e `after` têm até 32 caracteres.
-- Para localizar: procurar o trecho e desempatar pelo contexto, depois pela posição. Se não achar, com nota vira `sticky` com o trecho citado; sem nota, vai para a lista de problemas (RN-32).
+- `quote`, `before`, `after` e `position` se referem ao texto já renderizado, sem símbolos de Markdown. `before` e `after` têm até 32 caracteres. Espaços e quebras de linha seguidos contam como um espaço.
+- Para localizar: procurar o trecho onde a palavra vizinha, antes ou depois, continua a mesma, e desempatar pelo contexto mais parecido, depois pela posição. Um trecho de palavras inteiras não casa com parte de outra palavra.
+- Se nenhuma vizinha combinar, vale só uma frase, de duas ou mais palavras, que apareça uma única vez. Nos outros casos, o trecho conta como apagado: um "the" grifado não pode pular para outra frase.
+- Se não achar, com nota vira `sticky` com o trecho citado; sem nota, vai para a lista de problemas (RN-32).
 
 ## Deck e card
 

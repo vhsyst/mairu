@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { AudioTestPage } from './features/audio-test/AudioTestPage'
+import { HighlightTestPage } from './features/highlight-test/HighlightTestPage'
 
 export function App() {
   const [status, setStatus] = useState('Verificando o banco local…')
   const [testAudioUrl, setTestAudioUrl] = useState<string | null>(null)
+  const [highlightTest, setHighlightTest] = useState(false)
 
   useEffect(() => {
     let active = true
@@ -12,11 +14,13 @@ export function App() {
       () => active && setStatus('Não foi possível abrir o banco local.'),
     )
     void window.mairu.audioTest.getUrl().then((url) => active && setTestAudioUrl(url))
+    void window.mairu.highlightTest.isEnabled().then((enabled) => active && setHighlightTest(enabled))
     return () => {
       active = false
     }
   }, [])
 
+  if (highlightTest) return <HighlightTestPage />
   if (testAudioUrl) return <AudioTestPage url={testAudioUrl} />
 
   return (

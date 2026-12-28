@@ -1,1 +1,5 @@
 @import 'tailwindcss';
+
+::highlight(note) {
+  background-color: #fde047;
+}
