@@ -5,6 +5,7 @@ import type { ListeningSession } from '../domain/listening/listening-session'
 import type { Note } from '../domain/notes/note'
 import type { Schedule } from '../domain/review/schedule'
 import type { Story } from '../domain/stories/story'
+import type { RecentVault } from '../domain/vaults/recent-vaults'
 import type { Vault } from '../domain/vaults/vault'
 
 export interface ItemByKind {
@@ -171,4 +172,24 @@ export interface VaultIndexPort {
   /** Um evento que `HistoryPort` acabou de gravar em `path`. Recalcula os cards afetados. */
   addEvent(path: string, event: HistoryEvent): Promise<void>
   close(): Promise<void>
+}
+
+/**
+ * `free`: vazia, ou só com arquivos ocultos, README e LICENSE, como um repositório recém-clonado.
+ * `occupied`: tem outros arquivos e não é um vault.
+ */
+export type VaultFolderState = 'missing' | 'free' | 'vault' | 'occupied'
+
+/** A pasta escolhida para um vault, que ainda pode não ser um. */
+export interface VaultFolderPort {
+  state(): Promise<VaultFolderState>
+}
+
+/** Os vaults recentes, guardados nesta máquina e fora dos vaults. O primeiro é o último usado. */
+export interface RecentVaultsPort {
+  list(): Promise<RecentVault[]>
+  /** Põe no topo da lista. */
+  add(vault: RecentVault): Promise<void>
+  /** Não toca na pasta do vault (RN-53). */
+  remove(path: string): Promise<void>
 }

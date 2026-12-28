@@ -1,0 +1,56 @@
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { loadInstallationId } from './installation-id'
+import { RecentVaultsFile } from './recent-vaults-file'
+
+let folder: string
+beforeEach(() => {
+  folder = mkdtempSync(join(tmpdir(), 'mairu-app-data-'))
+})
+afterEach(() => rmSync(folder, { recursive: true, force: true }))
+
+describe('installation id', () => {
+  it('stays the same on one computer', async () => {
+    const id = await loadInstallationId(folder, 'DESKTOP')
+    expect(id).toMatch(/^[a-z0-9]{12}$/)
+    expect(await loadInstallationId(folder, 'DESKTOP')).toBe(id)
+  })
+
+  it('RNF-15: is another one when the data folder is copied to another computer', async () => {
+    const desktop = await loadInstallationId(folder, 'DESKTOP')
+    const laptop = await loadInstallationId(folder, 'LAPTOP')
+    expect(laptop).not.toBe(desktop)
+    expect(await loadInstallationId(folder, 'DESKTOP')).toBe(desktop)
+  })
+
+  it.each(['{"ids":', '{"ids":{"DESKTOP":"../x"}}', '[]'])('keeps a copy of a damaged file: %s', async (text) => {
+    const path = join(folder, 'installation.json')
+    writeFileSync(path, text)
+    const id = await loadInstallationId(folder, 'DESKTOP')
+    expect(id).toMatch(/^[a-z0-9]{12}$/)
+    expect(readFileSync(`${path}.damaged`, 'utf8')).toBe(text)
+    expect(await loadInstallationId(folder, 'DESKTOP')).toBe(id)
+  })
+})
+
+describe('recent vaults', () => {
+  const english = () => ({ path: join(folder, 'english'), name: 'Inglês' })
+  const french = () => ({ path: join(folder, 'french'), name: 'Francês' })
+
+  it('RN-46: remembers the last used vault after a restart', async () => {
+    const recent = new RecentVaultsFile(folder)
+    await Promise.all([recent.add(english()), recent.add(french())])
+    expect(await new RecentVaultsFile(folder).list()).toEqual([french(), english()])
+    await recent.remove(french().path)
+    expect(await new RecentVaultsFile(folder).list()).toEqual([english()])
+  })
+
+  it('starts an empty list and keeps a copy when the file is damaged', async () => {
+    const path = join(folder, 'recent-vaults.json')
+    writeFileSync(path, '[{"path":"relative","name":"x"}]')
+    expect(await new RecentVaultsFile(folder).list()).toEqual([])
+    expect(existsSync(`${path}.damaged`)).toBe(true)
+  })
+})

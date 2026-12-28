@@ -59,7 +59,12 @@ O git não guarda pastas vazias. O app trata pasta ausente como vazia e a cria q
 
 `weights: null` usa os valores padrão da biblioteca. Se preenchido, precisa ter 34 números. Como uma atualização pode mudar esses valores, a versão do `ts-fsrs` fica fixa no `package.json`.
 
-Tema, tamanho da fonte, vaults recentes e id da instalação são da máquina, não do vault. Ficam na pasta de dados do app.
+Tema, tamanho da fonte, vaults recentes e id da instalação são da máquina, não do vault. Ficam na pasta de dados do app:
+
+- `recent-vaults.json`: pasta e nome de cada vault recente, com o último usado primeiro.
+- `installation.json`: o id da instalação para cada nome de computador. Em um computador com outro nome, o app cria outro id, para duas máquinas não escreverem no mesmo arquivo do histórico.
+
+Se um deles estiver danificado, o app o guarda com o fim `.damaged` e começa outro.
 
 ## História
 
