@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import type { VaultSummary } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { Dialog } from '../../components/Dialog'
 import { CreateVaultForm } from './CreateVaultForm'
 import { RecentVaultList } from './RecentVaultList'
 
@@ -9,14 +10,12 @@ const MENU_ID = 'vault-menu'
 /** O nome do vault aberto, que abre a lista para trocar (RF-50). */
 export function VaultSwitcher({ current, recent }: { current: VaultSummary; recent: VaultSummary[] }) {
   const menuRef = useRef<HTMLDivElement>(null)
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const [creating, setCreating] = useState(false)
   const others = recent.filter(({ path }) => path !== current.path)
 
   function startCreating() {
     menuRef.current?.hidePopover()
     setCreating(true)
-    dialogRef.current?.showModal()
   }
 
   return (
@@ -44,14 +43,11 @@ export function VaultSwitcher({ current, recent }: { current: VaultSummary; rece
           <Button onClick={() => window.mairu.vaults.openFolder()}>Abrir pasta</Button>
         </div>
       </div>
-      <dialog
-        ref={dialogRef}
-        onClose={() => setCreating(false)}
-        aria-labelledby="create-vault-title"
-        className="m-auto w-lg max-w-[calc(100vw-2rem)] rounded bg-stone-50 p-6 text-stone-900 backdrop:bg-black/40"
-      >
-        {creating && <CreateVaultForm onCancel={() => dialogRef.current?.close()} />}
-      </dialog>
+      {creating && (
+        <Dialog labelledBy="create-vault-title" onClose={() => setCreating(false)}>
+          <CreateVaultForm onCancel={() => setCreating(false)} />
+        </Dialog>
+      )}
     </>
   )
 }
