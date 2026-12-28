@@ -1,0 +1,14 @@
+node_modules/
+dist/
+out/
+coverage/
+test-results/
+playwright-report/
+*.sqlite
+*.log
+.env
+.env.*
+.DS_Store
+Thumbs.db
+.claude/settings.local.json
+*.tsbuildinfo
