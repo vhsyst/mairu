@@ -59,3 +59,11 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-16 | a mesma | Criar um card, sem áudio (50 vezes) | 63 ms | 73 ms | sim | Era 50 ms (p95) na T-12. A criação não mudou |
 | 2026-12-28 | T-16 | a mesma | Responder um card e ver o próximo (50 vezes) | 93 ms | 120 ms | sim | Era 83 ms (p95) na T-14. A revisão não mudou |
 | 2026-12-28 | T-16 | a mesma | Abrir o resumo de MAR (50 vezes) | 107 ms | 147 ms | sim | Mesma mediana da T-15 |
+| 2026-12-28 | T-18 | a mesma | Abrir o app até o painel, com índice pronto (10 vezes) | 1.265 ms | 1.316 ms | sim | Com o design novo |
+| 2026-12-28 | T-18 | a mesma | Só o vault, com índice pronto (10 vezes) | 1.009 ms | 1.206 ms | sim | O índice não mudou |
+| 2026-12-28 | T-18 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 1.398 ms | 1.552 ms | sem meta |  |
+| 2026-12-28 | T-18 | a mesma | Refazer o índice do zero (3 vezes) | 11.073 ms | 11.143 ms | sim | O índice não mudou |
+| 2026-12-28 | T-18 | a mesma | Criar um card, sem áudio (50 vezes) | 74 ms | 89 ms | sim |  |
+| 2026-12-28 | T-18 | a mesma | Virar um card (50 vezes) | 27 ms | 27 ms | sim | Com o giro do card |
+| 2026-12-28 | T-18 | a mesma | Responder um card e ver o próximo (50 vezes) | 94 ms | 94 ms | sim | Com a animação de saída |
+| 2026-12-28 | T-18 | a mesma | Abrir o resumo de MAR (50 vezes) | 127 ms | 155 ms | sim | Outra medição no mesmo dia deu 172 ms |

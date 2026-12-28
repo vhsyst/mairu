@@ -5,9 +5,9 @@ Atualizado em: 2026-12-28
 ## Agora
 
 - **Etapa:** 1, vault, flashcards e MAR
-- **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-18, design e logo novos
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Leia a T-18 em `docs/tarefas.md` e o `docs/design.md` inteiro. Comece pela etapa 1, o diagnóstico: copie o material de origem, que ainda não está no repositório, e mostre o plano antes de escrever código. A versão 0.1.0 só é gerada depois da T-18.
+- **Tarefa em construção:** nenhuma. A T-18 foi concluída
+- **Próxima tarefa:** gerar a versão 0.1.0 com a skill `build`. Depois, usar o app por uma semana antes de começar as histórias
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. O instalador do Windows em `dist/` já tem o design novo, e o AppImage que está lá é anterior a ele.
 
 ## Tarefas
 
@@ -35,7 +35,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-15 MAR
 - [x] T-16 Painel
 - [x] T-17 Teste de ponta a ponta
-- [ ] T-18 Design e logo novos
+- [x] T-18 Design e logo novos
 
 **Próximas etapas:** 2 histórias, 3 anotações, 4 acabamento. As tarefas serão escritas ao fim da etapa 1.
 
@@ -83,11 +83,12 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/review`), que cuida da ordem arquivo e depois índice. As histórias devem usá-lo também.
 - 2026-12-28: `parts.reviewLimits` traz o limite de novos e a virada do dia, relidos do `mairu.json` a cada atualização.
 - 2026-12-28: `useVaultData` agora fica em `features/vaults`. `useFocusCount` faz buscar de novo quando a janela recebe o foco, porque "hoje" muda sem nenhum arquivo mudar.
-- 2026-12-28: `DashboardScreen` (`features/dashboard`) é a tela inicial do vault e abre a revisão, o MAR e os decks. `StoryPlaceholder` guarda o lugar da história atual até a etapa 2. O progresso e o desfazer da revisão valem só para a sessão aberta.
+- 2026-12-28: `DashboardScreen` (`features/dashboard`) é a tela inicial do vault e abre a revisão, o MAR e os decks. O progresso e o desfazer da revisão valem só para a sessão aberta.
 - 2026-12-28: cards excluídos contam no resumo de MAR, aprovado pelo usuário, porque o estudo aconteceu. O resumo mostra só a semana e o mês atuais.
 - 2026-12-28: `reviewsWithin`, no índice, lê só as pastas dos meses do período e pode trazer revisões a mais: quem chama confere o dia de estudo de cada uma.
 - 2026-12-28: `findItem` e os resultados comuns de salvar e excluir ficam em `application/vaults`. No `main`, ações que salvam ou excluem passam por `runItemAction`.
 - 2026-12-28: `tests/e2e/main-flow.spec.ts` percorre a etapa 1 inteira sem preparar arquivos no vault. `press` e `screenshot`, comuns aos testes, ficam em `tests/e2e/window-actions.ts`. `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
+- 2026-12-28: T-18, aprovado pelo usuário: o painel diz "Bom estudo!", sem nome; sem a etiqueta "6 novos", que o IPC não informa; o gráfico da semana soma os minutos na tela, a partir de `listening.list`; "História atual" sai até a etapa 2, e o MAR fica ao lado do deck do dia. Onde o design contraria uma regra, vale a regra: só Pular antes de virar (RN-18) e "Rever hoje" acima do deck do dia (RN-29). Na revisão, o verso só entra na página ao virar, e o card que sai é uma cópia inerte (`card-exit.ts`), para a animação nunca atrasar a resposta. `VaultScreens` guarda a tela aberta e a navegação. Os pontos de quebra `sm` e `lg` do Tailwind agora são 680 e 1080 px, e os outros não existem. `assetsInlineLimit: 0`, porque a CSP bloqueia `data:`.
 
 ## Problemas conhecidos
 
@@ -102,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-18 concluída no Windows: design e logo novos em todas as telas, com o material em `docs/design/`. As metas do `perf` continuam cumpridas (resumo de MAR: 155 ms, p95, meta 200 ms). `validate`, `test:e2e` e `test:package` passam, e os ícones novos aparecem no app e no instalador. `README.md` criado, com fotos em `docs/imagens/`. Pendente: testar no Linux.
 - 2026-12-28: T-18 especificada, sem código: `docs/design.md` entrou no repositório, e a tarefa registra as etapas, os limites, a origem da logo e os pontos em que as imagens divergem do app. A primeira versão passou para depois dela. Pendente: tudo da T-18, a começar por copiar as imagens e a marca.
 - 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: testar no Linux.
 - 2026-12-28: T-16 concluída e testada no Windows: painel com "Rever hoje", deck do dia em destaque, lugar da história atual, MAR e acesso aos decks, também a 480 px. Abrir o app até o painel leva 1.141 ms (p95, meta 3.000 ms). Corrigido o foco do teclado, que às vezes se perdia após excluir um card ou uma sessão. Pendente: testar no Linux.
 - 2026-12-28: T-15 concluída e testada no Windows: registrar, editar, excluir e listar sessões de MAR, com o resumo da semana e do mês, só pelo teclado e a 480 px. Links abrem no navegador, também nos cards. Abrir o resumo leva 109 ms (p95, meta 200 ms). Corrigida uma tecla que se perdia logo após o card aparecer na revisão. Pendente: testar no Linux.
-- 2026-12-28: T-14 concluída e testada no Windows: revisar o deck do dia e "Rever hoje" com quatro notas, progresso, teclado e desfazer, também a 480 px. Virar leva 39 ms e responder, 83 ms (p95, metas 100 e 150 ms). Pendente: testar no Linux.
 
 ---
 
