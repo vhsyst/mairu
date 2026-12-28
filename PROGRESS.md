@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-10, prova de sincronismo
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-10 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/infrastructure/index/vault-index.ts`, `tests/vault-index.test.ts` e a decisão abaixo sobre `buildDailyQueue`.
+- **Próxima tarefa:** T-11, início e vaults
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-11 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/main/index.ts`, `src/main/vault-index.ts`, `src/shared/ipc.ts` e as decisões abaixo que citam a T-11.
 
 ## Tarefas
 
@@ -27,7 +27,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-07 Histórico
 - [x] T-08 Domínio da revisão
 - [x] T-09 Índice
-- [ ] T-10 Prova de sincronismo
+- [x] T-10 Prova de sincronismo
 - [ ] T-11 Início e vaults
 - [ ] T-12 Decks e cards
 - [ ] T-13 Player
@@ -67,6 +67,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: a atualização do índice roda em um worker (`main/vault-index.ts`), e as consultas, no processo principal. O WAL deixa consultar o índice anterior enquanto o novo é gravado.
 - 2026-12-28: excluir um item não tem método no índice: o próximo `sync` percebe. Rever na T-12.
 - 2026-12-28: `vault-index` é uma segunda entrada do build, para o `perf` e o `test:e2e` abrirem o índice sem tela. Ao mudar as tabelas, aumente `INDEX_VERSION` em `index-database.ts`.
+- 2026-12-28: `tests/vault-sync.test.ts` executa o git de verdade, então o `npm test` exige o git instalado. O app continua sem executá-lo.
 
 ## Problemas conhecidos
 
@@ -80,11 +81,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-10 concluída e testada no Windows: dois clones alterados em paralelo se juntam sem conflito e calculam o mesmo deck do dia. Nenhuma mudança no app foi necessária. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-09 concluída e testada no Windows, também no app empacotado: montar, atualizar e refazer o índice em um worker. Refazer leva 9,6 s (p95 10,3 s, meta 15 s). Ainda não está ligada à tela. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-08 concluída e testada no Windows: vencimento, dia de estudo, deck do dia, limite de novos e "Rever hoje". Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-07 concluída e testada no Windows: acréscimo, leitura e junção do histórico, e desfazer. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-06 concluída e testada no Windows: leitura e gravação de todos os tipos de arquivo, menos o histórico. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
-- 2026-12-28: T-05 concluída. Windows: instalado, testado com SQLite, ícones conferidos e desinstalado, sem apagar os dados. Linux: AppImage gerado e aberto com janela no Fedora do WSL. Pendente: CachyOS.
 
 ---
 
