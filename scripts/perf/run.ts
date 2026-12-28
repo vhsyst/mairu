@@ -14,18 +14,19 @@ import {
   VAULT_END,
 } from './generate-vault.ts'
 import { indexPathOf } from '../../src/infrastructure/index/index-path.ts'
-import type { CreateResult, LaunchRequest, LaunchResult } from './launch-app.ts'
+import type { AnswerResult, CreateResult, LaunchRequest, LaunchResult } from './launch-app.ts'
 import { median, percentile } from './stats.ts'
 
 // Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
-//      npm run perf -- open              só uma: rebuild, open, pull ou create
+//      npm run perf -- open              só uma: rebuild, open, pull, create ou answer
 //      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
 
-const OPERATIONS = ['rebuild', 'open', 'pull', 'create']
+const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer']
 const RUNS = 10
 const QUICK_REBUILD_RUNS = 3
 const CHANGED_CARDS = 200
 const CREATED_CARDS = 50
+const ANSWERED_CARDS = 50
 
 const args = process.argv.slice(2)
 const full = args.includes('--full')
@@ -122,6 +123,7 @@ if (shouldRun('rebuild')) measureRebuild()
 if (shouldRun('open')) measureOpen()
 if (shouldRun('pull')) measurePull()
 if (shouldRun('create')) measureCreate()
+if (shouldRun('answer')) measureAnswer()
 
 function measureRebuild(): void {
   const rebuilds = measure(full ? RUNS : QUICK_REBUILD_RUNS, removeIndex)
@@ -174,10 +176,33 @@ function measurePull(): void {
 }
 
 /** Aqui o app abre o vault sozinho, em outra pasta de dados, para não mudar as outras medições. */
-function measureCreate(): void {
+function prepareUserData(): string {
   const userData = join(folder, 'user-data-create')
   mkdirSync(userData, { recursive: true })
   writeFileSync(join(userData, 'recent-vaults.json'), JSON.stringify([{ path: vault, name: 'Vault de teste' }]))
+  return userData
+}
+
+function measureAnswer(): void {
+  const userData = prepareUserData()
+  const history = join(vault, 'history')
+  const listHistory = () =>
+    readdirSync(history, { recursive: true, encoding: 'utf8' }).filter((path) => path.endsWith('.jsonl'))
+  const before = new Set(listHistory())
+  rmSync(marker)
+  try {
+    const { flip, answer } = runApp<AnswerResult>({ userData, answerCards: ANSWERED_CARDS })
+    report('Virar um card', 100, flip)
+    report('Responder um card e ver o próximo', 150, answer)
+  } finally {
+    // As respostas vão para o arquivo de uma instalação nova, que não faz parte do vault gerado.
+    for (const path of listHistory()) if (!before.has(path)) rmSync(join(history, path))
+  }
+  writeFileSync(marker, signature)
+}
+
+function measureCreate(): void {
+  const userData = prepareUserData()
   const before = new Set(listCards().map(({ path }) => path))
   rmSync(marker)
   try {

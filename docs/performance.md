@@ -20,7 +20,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 
 ## Como medir
 
-`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até a janela carregar e o vault ser lido. Não inclui desenhar o painel, que ainda não existe.
@@ -49,3 +49,5 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-12 | a mesma | Abrir o app, com índice pronto (10 vezes) | 1.201 ms | 1.251 ms | sim | |
 | 2026-12-28 | T-12 | a mesma | Só o vault, com índice pronto (10 vezes) | 825 ms | 864 ms | sim | |
 | 2026-12-28 | T-13 | a mesma | Começar a tocar um áudio (20 arquivos WAV de 12 min, build) | 2 ms | 3 ms | sim | Player definitivo. Do clique ao evento `playing`, com a duração já lida e os arquivos em cache |
+| 2026-12-28 | T-14 | a mesma | Virar um card (50 vezes) | 27 ms | 39 ms | sim | Primeira medição. Do clique até o verso ser desenhado |
+| 2026-12-28 | T-14 | a mesma | Responder um card e ver o próximo (50 vezes) | 80 ms | 83 ms | sim | Primeira medição. Do clique até o próximo card ser desenhado, com a gravação no histórico |

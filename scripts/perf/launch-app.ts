@@ -15,6 +15,15 @@ export interface LaunchRequest {
   now: number
   /** Quantos cards criar pela ponte da tela, em vez de medir a abertura. O vault precisa ser o último usado. */
   createCards?: number
+  /** Quantos cards virar e responder pela tela. Vale o mesmo do `createCards`. */
+  answerCards?: number
+}
+
+export interface AnswerResult {
+  /** Do clique até o verso ser desenhado. */
+  flip: number[]
+  /** Do clique na nota até o próximo card ser desenhado. */
+  answer: number[]
 }
 
 export interface CreateResult {
@@ -101,6 +110,48 @@ async function createCards(count: number): Promise<CreateResult> {
   return result
 }
 
+/** Roda dentro da página e usa os botões de verdade. */
+async function answerCards(count: number): Promise<AnswerResult> {
+  // Os scripts são compilados sem os tipos do navegador.
+  type Button = { textContent: string; click(): void }
+  const page = globalThis as unknown as {
+    document: { querySelectorAll(selector: string): Iterable<Button> }
+    requestAnimationFrame(callback: () => void): void
+  }
+  const frame = () => new Promise<void>((resolve) => page.requestAnimationFrame(resolve))
+  const waitFor = async (text: string): Promise<Button> => {
+    const limit = performance.now() + 30_000
+    while (performance.now() < limit) {
+      for (const button of page.document.querySelectorAll('button')) if (button.textContent.startsWith(text)) return button
+      await frame()
+    }
+    throw new Error(`O botão “${text}” não apareceu`)
+  }
+  const clickAndWait = async (text: string, next: string): Promise<number> => {
+    const button = await waitFor(text)
+    // Deixa terminar o que ficou da ação anterior.
+    for (let count = 0; count < 5; count++) await frame()
+    const start = performance.now()
+    button.click()
+    await waitFor(next)
+    // O quadro seguinte só começa depois de este ser desenhado.
+    await frame()
+    return performance.now() - start
+  }
+
+  await clickAndWait('Revisar', 'Mostrar verso')
+  const result: AnswerResult = { flip: [], answer: [] }
+  // O primeiro é descartado, como nas outras operações.
+  for (let run = 0; run <= count; run++) {
+    const flip = await clickAndWait('Mostrar verso', 'Moderado')
+    const answer = await clickAndWait('Moderado', 'Mostrar verso')
+    if (run === 0) continue
+    result.flip.push(flip)
+    result.answer.push(answer)
+  }
+  return result
+}
+
 app.once('browser-window-created', (_event, window) => {
   window.webContents.once('did-finish-load', async () => {
     try {
@@ -109,6 +160,11 @@ app.once('browser-window-created', (_event, window) => {
         const script = `(${createCards.toString()})(${request.createCards})`
         const created = (await window.webContents.executeJavaScript(script)) as CreateResult
         writeFileSync(request.output, JSON.stringify(created))
+        return app.exit(0)
+      }
+      if (request.answerCards) {
+        const script = `(${answerCards.toString()})(${request.answerCards})`
+        writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
         return app.exit(0)
       }
       const vault = await openVault()
