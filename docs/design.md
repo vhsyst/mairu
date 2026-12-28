@@ -5,7 +5,7 @@ Fonte única das decisões visuais. Vale para todas as telas, inclusive as que a
 - **Prévia navegável:** `docs/design/previa.html` (abra no navegador)
 - **Imagens das telas:** `docs/design/telas/`
 - **Marca:** `docs/design/marca/`, com a logo, a mascote e os ícones do app
-- **Inspiração:** `docs/design/referencias/`. São de outros apps e em preto e branco: copie as formas e o espaço, não as cores nem o conteúdo.
+- **Inspiração:** `docs/design/referencias/`, só no computador do autor, fora do git. São de outros apps e em preto e branco: copie as formas e o espaço, não as cores nem o conteúdo.
 
 A prévia mostra aparência e movimento com dados de exemplo. Não copie o HTML dela para o app: recrie em React, com componentes. Se a prévia e este arquivo divergirem, vale este arquivo. As regras de `docs/planejamento.md` valem mais que os dois.
 

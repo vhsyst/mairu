@@ -12,3 +12,5 @@ playwright-report/
 Thumbs.db
 .claude/settings.local.json
 *.tsbuildinfo
+# Imagens de outros apps, só para consulta.
+docs/design/referencias/
