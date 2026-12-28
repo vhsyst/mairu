@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { CardDetails, DeckDetails } from '../../../shared/ipc'
 import { pausePlayback } from '../../components/audio-playback'
 import { Button } from '../../components/Button'
@@ -76,9 +77,10 @@ export function DeckScreen({ id, onClose }: { id: string; onClose: () => void })
           description="Ele vai para a lixeira do sistema."
           onConfirm={() => window.mairu.cards.delete(action.card.id, action.card.revision)}
           onDeleted={() => {
-            stop()
+            // Com o diálogo ainda aberto, o botão não aceitaria o foco.
+            flushSync(stop)
             // O botão que tinha o foco sai da tela com o card.
-            requestAnimationFrame(() => newCardRef.current?.focus())
+            newCardRef.current?.focus()
           }}
           onCancel={stop}
         />

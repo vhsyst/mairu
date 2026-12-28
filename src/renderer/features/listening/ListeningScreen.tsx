@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { ListeningSummary, PeriodSummary, SessionDetails } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
@@ -62,9 +63,10 @@ export function ListeningScreen({ onClose }: { onClose: () => void }) {
           description="Ela sai do resumo e vai para a lixeira do sistema."
           onConfirm={() => window.mairu.listening.delete(action.session.id, action.session.revision)}
           onDeleted={() => {
-            stop()
+            // Com o diálogo ainda aberto, o botão não aceitaria o foco.
+            flushSync(stop)
             // O botão que tinha o foco sai da tela com a sessão.
-            requestAnimationFrame(() => registerRef.current?.focus())
+            registerRef.current?.focus()
           }}
           onCancel={stop}
         />
