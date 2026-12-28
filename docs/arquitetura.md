@@ -123,6 +123,7 @@ Agrupe por função do app, com os mesmos nomes em todas as camadas:
 | `stories` | Histórias, partes e progresso |
 | `notes` | Grifos e post-its |
 | `listening` | Sessões de MAR e resumo |
+| `links` | Abrir links no navegador |
 
 No `renderer`, elas ficam em `features/`. O que serve a várias telas, como botão e player, fica em `renderer/components/`. A `infrastructure` é agrupada por tecnologia: `vault/`, `index/`, `audio/` e `app-data/` (o que é da máquina, como os recentes).
 

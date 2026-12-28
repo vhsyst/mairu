@@ -19,6 +19,7 @@ export const IPC_CHANNELS = {
   showReview: 'review:show',
   answerCard: 'review:answer-card',
   undoAnswer: 'review:undo-answer',
+  openLink: 'links:open',
   isHighlightTestEnabled: 'highlight-test:is-enabled',
   createTestHighlight: 'highlight-test:create',
   locateTestHighlight: 'highlight-test:locate',
@@ -210,6 +211,10 @@ export interface MairuApi {
     show(deck: ReviewDeck): Promise<ReviewState>
     answerCard(cardId: string, lastReviewAt: string | null, rating: Rating): Promise<AnswerOutcome>
     undoAnswer(answerId: string): Promise<UndoOutcome>
+  }
+  links: {
+    /** Abre no navegador do sistema, só `http` e `https` (RN-44). */
+    open(link: string): Promise<void>
   }
   /** Descartável: prova técnica da T-03. */
   highlightTest: {

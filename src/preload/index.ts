@@ -36,6 +36,9 @@ const api: MairuApi = {
       ipcRenderer.invoke(IPC_CHANNELS.answerCard, cardId, lastReviewAt, rating),
     undoAnswer: (answerId) => ipcRenderer.invoke(IPC_CHANNELS.undoAnswer, answerId),
   },
+  links: {
+    open: (link) => ipcRenderer.invoke(IPC_CHANNELS.openLink, link),
+  },
   highlightTest: {
     isEnabled: () => ipcRenderer.invoke(IPC_CHANNELS.isHighlightTestEnabled),
     create: (text, range) => ipcRenderer.invoke(IPC_CHANNELS.createTestHighlight, text, range),

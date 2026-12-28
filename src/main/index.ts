@@ -4,6 +4,7 @@ import { app, BrowserWindow, shell } from 'electron'
 import { IPC_CHANNELS } from '../shared/ipc'
 import { registerDecksIpc } from './ipc/decks'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
+import { registerLinksIpc } from './ipc/links'
 import { registerReviewIpc } from './ipc/review'
 import { registerVaultsIpc } from './ipc/vaults'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
@@ -42,6 +43,7 @@ function start(): void {
   registerVaultsIpc(vaults, vaults.start())
   registerDecksIpc(vaults)
   registerReviewIpc(vaults)
+  registerLinksIpc()
   registerHighlightTestIpc()
   handleMediaRequests(() => vaults.parts?.root ?? null)
   createMainWindow()
