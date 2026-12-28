@@ -48,3 +48,4 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-12 | a mesma | Refazer o índice do zero (3 vezes) | 9.701 ms | 10.143 ms | sim | Com mais um índice do SQLite, para listar os cards de um deck |
 | 2026-12-28 | T-12 | a mesma | Abrir o app, com índice pronto (10 vezes) | 1.201 ms | 1.251 ms | sim | |
 | 2026-12-28 | T-12 | a mesma | Só o vault, com índice pronto (10 vezes) | 825 ms | 864 ms | sim | |
+| 2026-12-28 | T-13 | a mesma | Começar a tocar um áudio (20 arquivos WAV de 12 min, build) | 2 ms | 3 ms | sim | Player definitivo. Do clique ao evento `playing`, com a duração já lida e os arquivos em cache |

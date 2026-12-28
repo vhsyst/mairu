@@ -1,0 +1,33 @@
+import { expect, it, vi } from 'vitest'
+import { audioUrl, claimPlayback, formatPlaybackTime, pausePlayback } from './audio-playback'
+
+it('RN-36: pauses the previous audio when another one starts', () => {
+  const [first, second] = [{ pause: vi.fn() }, { pause: vi.fn() }]
+  claimPlayback(first)
+  claimPlayback(first)
+  expect(first.pause).not.toHaveBeenCalled()
+
+  claimPlayback(second)
+  expect(first.pause).toHaveBeenCalledOnce()
+  expect(second.pause).not.toHaveBeenCalled()
+
+  pausePlayback()
+  expect(first.pause).toHaveBeenCalledOnce()
+  expect(second.pause).toHaveBeenCalledOnce()
+})
+
+it('escapes each part of the path, but not the slashes', () => {
+  expect(audioUrl('audio/climb-5a6b7c8d.mp3')).toBe('media://vault/audio/climb-5a6b7c8d.mp3')
+  expect(audioUrl('audio/lição 1#a?.mp3')).toBe('media://vault/audio/li%C3%A7%C3%A3o%201%23a%3F.mp3')
+})
+
+it('formats the time', () => {
+  expect([0, 9.99, 75.8, 600, 3600, 3725].map(formatPlaybackTime)).toEqual([
+    '0:00',
+    '0:09',
+    '1:15',
+    '10:00',
+    '1:00:00',
+    '1:02:05',
+  ])
+})

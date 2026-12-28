@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-13, player
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-13 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/main/media-protocol.ts`, `src/renderer/features/audio-test/AudioTestPage.tsx`, `src/renderer/features/decks/CardItem.tsx` e as decisões abaixo que citam a T-13.
+- **Próxima tarefa:** T-14, revisão
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-14 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/domain/review/`, `src/main/open-vault.ts`, `src/renderer/components/AudioPlayer.tsx`, `src/renderer/features/decks/CardItem.tsx` e as decisões abaixo sobre revisão e histórico.
 
 ## Tarefas
 
@@ -30,7 +30,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-10 Prova de sincronismo
 - [x] T-11 Início e vaults
 - [x] T-12 Decks e cards
-- [ ] T-13 Player
+- [x] T-13 Player
 - [ ] T-14 Revisão
 - [ ] T-15 MAR
 - [ ] T-16 Painel
@@ -47,7 +47,8 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: o `postinstall` roda `install-electron`, porque o Electron 45 não baixa mais o executável sozinho.
 - 2026-12-28: o better-sqlite3 13 já traz o binário pronto, igual para Node e Electron. O script que o recompilaria está recusado em `allowScripts`.
 - 2026-12-28: o preload é gerado em CommonJS (`index.cjs`), exigência do `sandbox`. A CSP só entra no build, porque o Vite usa scripts inline em desenvolvimento.
-- 2026-12-28: a página de teste de áudio (`features/audio-test`, `main/ipc/audio-test.ts`, `audioTest` no IPC e `MAIRU_TEST_AUDIO`) sai na T-13. O protocolo `media://` fica e serve o vault aberto; com `MAIRU_TEST_AUDIO`, serve a pasta do teste.
+- 2026-12-28: `AudioPlayer` (`renderer/components`) recebe o caminho do áudio no vault. `audio-playback.ts` garante um som por vez e guarda a velocidade, que vale para todos os players e volta a 1x ao fechar o app. Quem abrir algo por cima de um player chama `pausePlayback`.
+- 2026-12-28: o Chromium guarda a falha de cada endereço de áudio. Por isso, tentar de novo usa `?retry=`, que o `media://` ignora.
 - 2026-12-28: grifo sem nenhuma palavra vizinha igual só é aceito se for uma frase única no texto. Assim, um "the" apagado não pula para outra frase. Regra em `docs/formato-do-vault.md`.
 - 2026-12-28: a tela extrai o texto renderizado e pede a busca do grifo por IPC, porque o renderer não importa o `domain`.
 - 2026-12-28: a página de teste de grifo (`features/highlight-test`, `main/ipc/highlight-test.ts`, `highlightTest` no IPC e `MAIRU_TEST_HIGHLIGHT=1`) sai na etapa 3. Ficam `domain/notes`, `application/notes` e `features/notes`.
@@ -94,11 +95,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-13 concluída e testada no Windows: player nos cards com barra de tempo, velocidade e um som por vez, só pelo teclado e a 480 px. Começar a tocar leva 3 ms (p95, meta 300 ms). A página de teste da T-02 saiu. O usuário conferiu a voz de ouvido. Pendente: testar no app empacotado e no Linux.
 - 2026-12-28: T-12 concluída e testada no Windows: criar, editar, excluir e ver decks e cards, com áudio, só pelo teclado e a 480 px. Criar um card leva 50 ms (p95, meta 200 ms). Pendente: testar no app empacotado e no Linux, inclusive a lixeira.
 - 2026-12-28: T-11 concluída e testada no Windows, também no app empacotado: criar, abrir, trocar e reabrir o último vault, com aviso de problemas. Pendente: testar no Linux.
 - 2026-12-28: T-10 concluída e testada no Windows: dois clones alterados em paralelo se juntam sem conflito e calculam o mesmo deck do dia. Nenhuma mudança no app foi necessária. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-09 concluída e testada no Windows, também no app empacotado: montar, atualizar e refazer o índice em um worker. Refazer leva 9,6 s (p95 10,3 s, meta 15 s). Ainda não está ligada à tela. Pendente: rodar os testes no Linux.
-- 2026-12-28: T-08 concluída e testada no Windows: vencimento, dia de estudo, deck do dia, limite de novos e "Rever hoje". Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 
 ---
 

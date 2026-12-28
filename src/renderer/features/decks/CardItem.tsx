@@ -1,5 +1,6 @@
 import { memo } from 'react'
 import type { CardDetails } from '../../../shared/ipc'
+import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
 import { MarkdownText } from '../../components/MarkdownText'
 import { audioName } from './messages'
@@ -31,6 +32,7 @@ export const CardItem = memo(
             {card.back ? <MarkdownText>{card.back}</MarkdownText> : <Empty>Sem verso</Empty>}
           </div>
         </div>
+        {card.audio && <AudioPlayer key={card.audio} path={card.audio} label={`áudio do card ${position}`} />}
         <div className="flex flex-wrap items-center gap-2">
           {card.audio && <p className="text-sm break-all text-stone-600">Áudio: {audioName(card.audio)}</p>}
           <div className="ml-auto flex gap-2">

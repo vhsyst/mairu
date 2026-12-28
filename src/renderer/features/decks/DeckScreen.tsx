@@ -1,5 +1,6 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { CardDetails, DeckDetails } from '../../../shared/ipc'
+import { pausePlayback } from '../../components/audio-playback'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { MarkdownText } from '../../components/MarkdownText'
@@ -27,6 +28,11 @@ export function DeckScreen({ id, onClose }: { id: string; onClose: () => void })
   const [action, setAction] = useState<Action | null>(null)
   const newCardRef = useRef<HTMLButtonElement>(null)
   const stop = () => setAction(null)
+
+  // O diálogo cobre a tela, e o botão de pausar ficaria fora de alcance.
+  useEffect(() => {
+    if (action) pausePlayback()
+  }, [action])
 
   return (
     <>
