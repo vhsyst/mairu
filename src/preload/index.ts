@@ -5,6 +5,9 @@ const api: MairuApi = {
   system: {
     getSqliteVersion: () => ipcRenderer.invoke(IPC_CHANNELS.getSqliteVersion),
   },
+  audioTest: {
+    getUrl: () => ipcRenderer.invoke(IPC_CHANNELS.getTestAudioUrl),
+  },
 }
 
 contextBridge.exposeInMainWorld('mairu', api)

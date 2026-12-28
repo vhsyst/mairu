@@ -22,3 +22,4 @@ As metas marcadas como "proposta" são um ponto de partida. Revise depois da T-0
 
 | Data | Commit | Máquina | Operação | Mediana | p95 | Na meta? | O que mudou |
 |---|---|---|---|---|---|---|---|
+| 2026-12-28 | T-02 | Windows 11 | Começar a tocar um áudio (MP3 de 12 min, 20 vezes, build) | 7 ms | 8 ms | sim | Primeira medição, com o arquivo já em cache |

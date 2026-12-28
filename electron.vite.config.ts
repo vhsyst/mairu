@@ -6,6 +6,7 @@ import type { Plugin } from 'vite'
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "style-src 'self' 'unsafe-inline'",
+  'media-src media:',
   "object-src 'none'",
   "base-uri 'none'",
   "form-action 'none'",
