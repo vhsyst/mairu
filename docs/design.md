@@ -1,0 +1,347 @@
+# Design da Mairú
+
+Fonte única das decisões visuais. Vale para todas as telas, inclusive as que ainda serão criadas.
+
+- **Prévia navegável:** `docs/design/previa.html` (abra no navegador)
+- **Imagens das telas:** `docs/design/telas/`
+- **Marca:** `docs/design/marca/`, com a logo, a mascote e os ícones do app
+- **Inspiração:** `docs/design/referencias/`. São de outros apps e em preto e branco: copie as formas e o espaço, não as cores nem o conteúdo.
+
+A prévia mostra aparência e movimento com dados de exemplo. Não copie o HTML dela para o app: recrie em React, com componentes. Se a prévia e este arquivo divergirem, vale este arquivo. As regras de `docs/planejamento.md` valem mais que os dois.
+
+## 1. Direção
+
+Painéis brancos e muito arredondados flutuam sobre um lilás bem claro. Em cada tela, **um único bloco roxo** concentra a atenção. Os números são grandes, os textos são curtos, tudo responde ao toque com movimento e a Mairú, a vaquinha, dá as boas-vindas.
+
+1. **Tudo é redondo.** Botões, campos e etiquetas são pílulas. Cards têm cantos de 32 px.
+2. **Roxo é ação e destaque.** Botão principal, item ativo e o bloco de destaque. Se tudo é roxo, nada se destaca.
+3. **Amarelo é marca-texto.** Só marca um lugar: o grifo e a parte em que você está. Fora disso, aparece apenas na mascote e na logo.
+4. **Tamanho cria hierarquia.** Um número de 88 px ao lado de um texto de 16 px, em vez de muitos tamanhos parecidos.
+5. **Espaço separa.** Use respiro e tom antes de usar linhas e bordas.
+6. **As manchas são a assinatura.** As manchas da vaquinha aparecem, em roxo pouco mais escuro, nos blocos de destaque: painel, verso do card e fim da revisão.
+
+## 2. Cores
+
+**Nenhum componente usa cor fixa**: só os nomes abaixo, definidos em um único arquivo.
+
+| Nome | Uso | Claro | Escuro |
+|---|---|---|---|
+| `canvas` | Fundo da janela | `#F4EFFC` | `#150730` |
+| `surface` | Cards, barra lateral, campos | `#FFFFFF` | `#23104A` |
+| `soft` | Área dentro de um card, item concluído | `#E9DEFB` | `#32196A` |
+| `ink` | Texto e ícones | `#2E0F66` | `#F4EFFC` |
+| `ink-2` | Texto de apoio | `#5E4A8A` | `#C9B1F2` |
+| `line` | Divisória decorativa | `#E9DEFB` | `#32196A` |
+| `line-strong` | Borda de campo, checkbox e trilho | `#8267B8` | `#9A7FD0` |
+| `accent` | Botão principal, item ativo, progresso, títulos em Lemonada | `#6420C4` | `#C9B1F2` |
+| `on-accent` | Texto sobre `accent` | `#FFFFFF` | `#2E0F66` |
+| `inverse` | Bloco de destaque | `#6420C4` | igual |
+| `inverse-2` | Etiqueta dentro do destaque | `#3C1487` | igual |
+| `spot` | Manchas dentro do destaque | `#5719AE` | igual |
+| `on-inverse` | Texto no destaque | `#FFFFFF` | igual |
+| `on-inverse-2` | Texto de apoio no destaque | `#E9DEFB` | igual |
+| `line-inverse` | Trilho e borda no destaque | `#B794F0` | igual |
+| `mark` | Grifo, parte atual | `#FFD21E` | igual |
+| `on-mark` | Texto sobre `mark` | `#2E0F66` | igual |
+| `bar` | Barra de gráfico inativa, cards atrás do flashcard | `#C9B1F2` | `#5E4A8A` |
+
+`accent` e `inverse` são iguais no tema claro, mas têm papéis diferentes: no escuro, `accent` clareia para continuar legível.
+
+### Combinações aprovadas
+
+Contraste calculado. O mínimo é 4,5 para texto e 3 para borda de controle.
+
+| Texto ou borda | Sobre | Claro | Escuro |
+|---|---|---|---|
+| `ink` | `surface` | 15,3 | 14,9 |
+| `ink` | `canvas` | 13,5 | 16,8 |
+| `ink` | `soft` | 11,8 | 12,5 |
+| `ink-2` | `surface` | 7,4 | 8,9 |
+| `ink-2` | `canvas` | 6,6 | 10,0 |
+| `ink-2` | `soft` | 5,8 | 7,5 |
+| `accent` | `surface` | 8,2 | 8,9 |
+| `accent` | `canvas` | 7,3 | 10,0 |
+| `on-accent` | `accent` | 8,2 | 8,0 |
+| `on-inverse` | `inverse` | 8,2 | 8,2 |
+| `on-inverse-2` | `inverse` | 6,4 | 6,4 |
+| `on-inverse` | `inverse-2` | 12,8 | 12,8 |
+| `on-mark` | `mark` | 10,5 | 10,5 |
+| `line-strong` | `surface` | 4,6 | 5,1 |
+| `line-strong` | `canvas` | 4,1 | 5,7 |
+| `line-strong` | `soft` | 3,6 | 4,3 |
+| `line-inverse` | `inverse` | 3,3 | 3,3 |
+
+- **Nunca escreva em amarelo sobre fundo claro**: o contraste é 1,4. Amarelo é fundo, com texto `on-mark`.
+- Não ponha roxo, amarelo e branco em faixas ou blocos do mesmo tamanho lado a lado. O roxo domina e o amarelo é pontual.
+- Não crie um tom mais claro que `ink-2` para texto. Nem para placeholder ou item desativado.
+- `line` não delimita controles: tem pouco contraste. Use `line-strong`.
+- Estado nunca depende só do tom. Junte ícone, texto ou forma.
+- O tema escuro (RF-42) é P3. Deixe os nomes prontos, sem construir o seletor antes da hora.
+
+## 3. Tipografia
+
+Duas fontes, incluídas no app, porque ele não acessa a rede:
+
+- **Lemonada 700**, a letra da logo: só no título da tela e nas frases de boas-vindas, estado vazio e conclusão. Sempre em `accent`, nunca abaixo de 20 px.
+- **Figtree Variable**: todo o resto, inclusive números, botões, flashcards e leitura.
+
+Alternativa nas duas: `system-ui`, que cobre idiomas que elas não têm, como japonês.
+
+| Papel | Tamanho / linha | Peso | Entre letras |
+|---|---|---|---|
+| Número de destaque | 88 / 0,9 | 600 | -0,05em |
+| Número médio | 44 / 1 | 600 | -0,035em |
+| Título da tela (`h1`), em Lemonada | 32 / 1,35 | 700 | 0 |
+| Frase de vazio ou conclusão, em Lemonada | 24 / 1,35 | 700 | 0 |
+| Frase do flashcard | 36 / 1,2 | 600 | -0,025em |
+| Título da história no painel | 28 / 1,25 | 600 | -0,025em |
+| Título de card (`h2`) | 22 / 1,25 | 600 | -0,015em |
+| Subtítulo (`h3`) | 18 / 1,3 | 600 | -0,01em |
+| Leitura da história | 20 / 1,75 | 400 | 0 |
+| Texto comum | 16 / 1,5 | 400 | 0 |
+| Botão | 16 | 600 | 0 |
+| Label | 14 / 1,5 | 600 | 0 |
+| Legenda, data e etiqueta | 13 / 1,5 | 400 a 600 | 0 |
+
+- Nada abaixo de 12 px.
+- Números que mudam usam `tabular-nums`.
+- Só a primeira letra em maiúscula. Nada de texto todo em caixa alta.
+- Texto de leitura com até 62 caracteres por linha. O zoom (RF-14) altera só ele.
+- Abaixo de 680 px: `h1` 23, número de destaque 72, flashcard 28, leitura 18.
+
+## 4. Espaçamento
+
+Escala: **4, 8, 12, 16, 20, 24, 28, 32, 40, 48**. Não use valores fora dela.
+
+| Onde | Valor |
+|---|---|
+| Margem da janela | 20 (16 abaixo de 680) |
+| Entre cards | 20 |
+| Dentro do card | 28 (32 no destaque e na leitura, 22 abaixo de 680) |
+| Cabeçalho da tela até o conteúdo | 28 |
+| Entre seções da tela | 40 |
+| Título do card até o conteúdo | 20 |
+| Título até o texto de apoio | 6 a 8 |
+| Label até o campo | 8 |
+| Entre campos | 20 |
+| Entre botões | 12 |
+| Ícone até o texto | 10 a 12 |
+
+Use `gap` no elemento pai em vez de `margin` nos filhos.
+
+## 5. Bordas, cantos e sombras
+
+| Elemento | Raio |
+|---|---|
+| Botão, campo de uma linha, etiqueta, player, barra de progresso | total (999) |
+| Flashcard | 40 |
+| Janela de diálogo | 36 |
+| Card e barra lateral | 32 |
+| Post-it, popup, área de texto, botão de nota | 24 |
+| Quadro pequeno dentro de um card | 16 a 20 |
+| Barra de gráfico | 12 |
+| Checkbox e grifo | 8 |
+
+- Um elemento interno nunca tem raio maior que o do card que o contém. Pílulas são a exceção.
+- Cards não têm borda: o tom já os separa do fundo.
+- Borda de controle: 1,5 px `line-strong`. Tracejada significa indisponível ou "adicionar".
+- Sombra de repouso: `0 1px 2px rgb(46 15 102 / .05), 0 8px 24px rgb(46 15 102 / .07)`.
+- Sombra elevada (hover, popup, diálogo, flashcard): `0 2px 4px rgb(46 15 102 / .08), 0 20px 48px rgb(46 15 102 / .20)`.
+- Sombras são arroxeadas, não pretas. Sem sombra no bloco `inverse` nem em `soft`, exceto em flashcard e popup.
+
+## 6. Componentes
+
+### Botões
+
+Altura 48, lados 24, pílula, peso 600. Pequeno: altura 40, lados 18, texto 15.
+
+| Tipo | Aparência | Quando |
+|---|---|---|
+| Destaque | `accent`, com círculo claro de 36 px e ícone à esquerda | A ação principal da tela ou do card |
+| Primário | `accent`, sem círculo | Confirmar em formulário e diálogo |
+| Secundário | Sem fundo, texto e borda 1,5 px `accent`. No hover, inverte | Ação alternativa |
+| Discreto | Só texto, em `accent`. No hover, fundo `soft` | Ação de baixa importância |
+| Ícone | Círculo de 48 (40 em espaço pequeno), sempre com nome acessível | Fechar, voltar, editar |
+
+No bloco `inverse`, o botão de destaque inverte: fundo `on-inverse`, texto `inverse`.
+
+| Estado | Efeito |
+|---|---|
+| Hover | Escala 1,03. No botão de destaque, a seta gira 45 graus |
+| Pressionado | Escala 0,96 em 120 ms |
+| Foco pelo teclado | Contorno de 2 px `ink`, afastado 3 px. Dentro do destaque, `on-inverse` |
+| Desativado | Fundo `soft`, texto `ink-2`, borda tracejada. Nunca só opacidade |
+| Carregando | Mantém a largura e troca o ícone por um giro |
+
+Um só botão de destaque por card. Ação destrutiva usa o verbo ("Excluir deck"), pede confirmação e diz o que será perdido.
+
+### Campos
+
+- Altura 52, pílula, lados 22, texto 16, fundo `surface`, borda 1,5 px `line-strong`.
+- Área de texto: altura mínima 108, raio 24, espaço interno 16 e 22.
+- **Label sempre visível acima**, 14/600, a 8 px. O placeholder só dá exemplo.
+- Hover: borda `accent`. Foco: borda `accent` de 2,5 px e halo de 4 px com 22% de `accent`.
+- Erro: borda `ink` de 2 px e, abaixo, ícone com texto que diz como corrigir ("Digite só números, como 45.").
+- Opcional vem escrito no label: "O que ficou na cabeça (opcional)".
+
+### Seleção
+
+- **Controle segmentado:** trilho `soft` em pílula, 4 px de espaço interno, opções com 44 de altura, a ativa em `accent`. Serve para semana e mês e para a compreensão de 1 a 5.
+- **Checkbox:** 26 px, raio 8. Ao marcar, preenche com `accent` e o sinal cresce.
+- **Etiqueta:** altura 30, lados 12, texto 13/600. Em andamento é `accent`, "Você está aqui" é `mark`, não iniciada só tem borda, concluída tem ícone de visto.
+
+### Cards
+
+| Tipo | Fundo | Uso |
+|---|---|---|
+| Padrão | `surface` | Quase tudo |
+| Destaque | `inverse` | Um por tela |
+| Suave | `soft` | Conteúdo concluído ou secundário |
+
+Só cards clicáveis sobem 4 px no hover. Não coloque card dentro de card: use um quadro `soft`.
+
+### Player
+
+Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A trilha tem 8 px e o marcador, 20 px. O player da história inteira usa `inverse`. Os de cada parte usam `soft`. Ao tocar, o ícone vira pausa e a barra avança sem saltos.
+
+### Diálogo, popup e listas
+
+- **Diálogo:** até 480 px de largura, raio 36, espaço interno 32, fundo `rgb(30 8 70 / .55)`. `Esc` fecha e o foco volta para onde estava.
+- **Popup de nota:** 260 px, `inverse`, raio 24, ao lado do trecho grifado e sempre dentro da janela.
+- **Lista:** linhas de pelo menos 56 px, com raio 20 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.
+- **Grifo:** fundo `mark`, texto `on-mark`, raio 8. Com a nota aberta, fica `ink` com texto `surface`.
+- **Vazio:** a mascote, uma frase em Lemonada, uma linha de apoio e um botão para começar.
+
+### Mascote e logo
+
+Arquivos em `docs/design/marca/`. Copie para os recursos do `renderer` os que usar.
+
+| Arquivo | Uso |
+|---|---|
+| `mairu-logo-fundo-claro.svg` e `-escuro.svg` | Barra lateral, com 168 px de largura, e tela inicial |
+| `mairu-cabeca-fundo-claro.svg` | Barra estreita, com 52 px |
+| `mairu-mascote-animada.svg` | Dentro do bloco `inverse` e no tema escuro |
+| `mairu-mascote-animada-clara.svg` | Sobre `surface` ou `canvas`, no tema claro |
+| `build/` | Ícones do instalador, na raiz do projeto |
+
+- A mascote pisca, mexe a cabeça e balança o rabo sozinha. Use com `<img>`: a animação já está no arquivo e respeita o movimento reduzido.
+- No máximo uma mascote por tela, em: painel, tela inicial, estado vazio e fim da revisão. **Nunca** durante a revisão ou a leitura, onde ela distrai.
+- Não recolora, estique, corte ou redesenhe a mascote. Se ela for só decorativa, use `alt=""`.
+- Na interface, o nome é sempre **Mairú**, com acento. Nomes técnicos continuam `mairu`.
+
+### Ícones
+
+Lucide, traço 1,75, tamanho 20. Não misture famílias nem use emoji como ícone.
+
+## 7. Layout e telas
+
+| Largura | Navegação | Conteúdo |
+|---|---|---|
+| Acima de 1080 | Barra lateral flutuante de 232, com ícone e nome | Grade de 12 colunas, até 1440 no total |
+| 680 a 1080 | Barra lateral de 80, só ícones | Blocos principais em largura total |
+| 480 a 680 | Barra em pílula, fixa embaixo | Uma coluna |
+
+A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e os ajustes. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
+
+- **Painel:** o deck do dia é o bloco `inverse`, com número de 88 px, manchas, a mascote lendo à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Abaixo, "Rever hoje" (só se houver cards), o resumo da semana e as demais histórias, com as concluídas no fim em `soft`.
+- **Revisão:** tela limpa, com o progresso no topo e o flashcard no centro, até 760 px. Atrás dele aparecem as bordas dos próximos. A frente é `surface` e o verso, `inverse` com manchas nos cantos. As quatro notas têm o mesmo peso visual e uma legenda: Pular "Não lembrei", Difícil "Lembrei com muito esforço", Moderado "Lembrei com algum esforço", Fácil "Lembrei na hora". Antes de virar, só Pular fica ativo (RN-17 e RN-18).
+- **História:** título, player geral e um card por parte. Lida é `soft` com o checkbox marcado. A atual tem contorno de 2 px `accent` e a etiqueta "Você está aqui". As que faltam ficam em `surface`. As notas ficam em uma coluna de 260 px, que pode ser escondida.
+- **Decks:** grade de cards com nome, quantidade e histórias ligadas. Dentro do deck, lista com frente e verso.
+- **MAR:** resumo no topo e lista de sessões abaixo. O registro é um diálogo de quatro campos, aberto do painel.
+- **Início e vaults:** a primeira tela que se vê. A mascote, a logo, uma frase, criar ou abrir vault, e os recentes.
+
+## 8. Movimento
+
+O app deve parecer vivo, mas nunca fazer você esperar.
+
+| Nome | Valor | Uso |
+|---|---|---|
+| Rápido | 120 ms | Pressionar |
+| Base | 200 ms | Cor, foco, opacidade |
+| Lento | 360 ms | Subir, abrir, crescer |
+| Saída suave | `cubic-bezier(.2, .8, .2, 1)` | Entradas e deslocamentos |
+| Mola | `linear(...)`, na seção 9 | Botões, checkbox e popup |
+
+| Momento | Movimento |
+|---|---|
+| Abrir uma tela | Blocos sobem 18 px e aparecem em 480 ms, com 50 ms entre um e outro, até 8 blocos |
+| Painel | O número conta até o valor em 700 ms, as barras crescem, a mascote pisca e as manchas flutuam devagar |
+| **Virar o card** | Giro 3D em 420 ms, que começa no mesmo quadro do clique |
+| **Responder** | O card sai em 320 ms, para a esquerda se pulado e para a direita se lembrado, e o próximo sobe da pilha |
+| Marcar parte como lida | O sinal cresce, o card muda para `soft` e o segmento preenche |
+| Abrir nota ou diálogo | Cresce de 0,9 ou 0,96 até 1, a partir de onde foi chamado |
+| Terminar a revisão | O bloco roxo cresce, a mascote sobe com efeito de mola e o resumo aparece. Uma vez, até 1,2 s |
+
+O virar e o responder são os momentos mais repetidos do app: capriche neles primeiro.
+
+- **Nunca bloqueie a ação.** Durante qualquer animação, teclado e clique funcionam. Quem responde rápido interrompe a animação anterior.
+- Anime só `transform` e `opacity`. Cor e borda podem ter transição curta.
+- Animações contínuas: só a mascote, as manchas e o player tocando. As manchas param com a janela oculta.
+- Com `prefers-reduced-motion`, sem deslocamento, giro ou repetição.
+- Comece com CSS e a Web Animations API, que o Chromium já traz: `@starting-style`, `linear()` e `element.animate()`. Uma biblioteca só com motivo explicado.
+- As metas de `docs/performance.md` continuam valendo. Meça a virada do card depois de aplicar o design.
+
+## 9. Tokens para o Tailwind 4
+
+```css
+@import "tailwindcss";
+
+:root {
+  --canvas: #F4EFFC;  --surface: #FFFFFF;  --soft: #E9DEFB;
+  --ink: #2E0F66;  --ink-2: #5E4A8A;
+  --line: #E9DEFB;  --line-strong: #8267B8;
+  --accent: #6420C4;  --on-accent: #FFFFFF;
+  --inverse: #6420C4;  --inverse-2: #3C1487;  --spot: #5719AE;
+  --on-inverse: #FFFFFF;  --on-inverse-2: #E9DEFB;  --line-inverse: #B794F0;
+  --mark: #FFD21E;  --on-mark: #2E0F66;  --bar: #C9B1F2;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-inverse: var(--inverse);
+  --color-inverse-2: var(--inverse-2);
+  --color-spot: var(--spot);
+  --color-on-inverse: var(--on-inverse);
+  --color-on-inverse-2: var(--on-inverse-2);
+  --color-line-inverse: var(--line-inverse);
+  --color-mark: var(--mark);
+  --color-on-mark: var(--on-mark);
+  --color-bar: var(--bar);
+}
+
+@theme {
+  --font-display: "Lemonada", "Figtree Variable", system-ui, sans-serif;
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --radius-check: 8px;
+  --radius-bar: 12px;
+  --radius-tile: 20px;
+  --radius-note: 24px;
+  --radius-card: 32px;
+  --radius-dialog: 36px;
+  --radius-flashcard: 40px;
+  --shadow-rest: 0 1px 2px rgb(46 15 102 / .05), 0 8px 24px rgb(46 15 102 / .07);
+  --shadow-raised: 0 2px 4px rgb(46 15 102 / .08), 0 20px 48px rgb(46 15 102 / .20);
+  --ease-smooth: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163, 1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, .991, .977 51%, .974 53.8%, .975 57.1%, .997 69.8%, 1.003 76.9%, 1.004 83.8%, 1);
+}
+```
+
+Uso: `bg-surface text-ink rounded-card shadow-rest p-7`. O tema escuro troca só os valores do `:root`.
+
+## 10. Uma tela está pronta quando
+
+- Só usa os nomes da seção 2, sem cor solta no código.
+- O amarelo só aparece em grifo, parte atual, mascote e logo.
+- Tem um bloco de destaque, no máximo, e a ação principal é óbvia em dois segundos.
+- Funciona em 1360, 900 e 480 px, sem rolagem horizontal.
+- Trata vazio, carregando, erro e texto longo.
+- Funciona só com o teclado, com foco visível.
+- Nenhuma animação atrasa uma ação, e tudo funciona com movimento reduzido.

@@ -16,6 +16,7 @@ Atualize esse arquivo ao iniciar, concluir ou interromper uma tarefa.
 - `docs/tarefas.md`: o que cada tarefa entrega e quando está pronta
 - `docs/planejamento.md`: regras (RN), requisitos (RF, RNF) e etapas
 - `docs/formato-do-vault.md`: tudo o que é gravado em disco
+- `docs/design.md`: especificação visual. Toda tela nova ou alterada deve segui-la
 - `docs/performance.md`: metas e histórico de medições
 
 Leia só o que a tarefa pede. Se um pedido contrariar uma RN, avise antes de implementar.

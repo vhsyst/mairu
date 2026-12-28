@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** gerar a primeira versão (0.1.0) com a skill `build`
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Faça o commit da T-17 antes de gerar a versão, para ela corresponder a um commit. Depois, o usuário usa o app por uma semana e anota o que incomodar, e só então as tarefas da etapa 2 são escritas.
+- **Próxima tarefa:** T-18, design e logo novos
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Leia a T-18 em `docs/tarefas.md` e o `docs/design.md` inteiro. Comece pela etapa 1, o diagnóstico: copie o material de origem, que ainda não está no repositório, e mostre o plano antes de escrever código. A versão 0.1.0 só é gerada depois da T-18.
 
 ## Tarefas
 
@@ -35,6 +35,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-15 MAR
 - [x] T-16 Painel
 - [x] T-17 Teste de ponta a ponta
+- [ ] T-18 Design e logo novos
 
 **Próximas etapas:** 2 histórias, 3 anotações, 4 acabamento. As tarefas serão escritas ao fim da etapa 1.
 
@@ -52,12 +53,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: grifo sem nenhuma palavra vizinha igual só é aceito se for uma frase única no texto. Assim, um "the" apagado não pula para outra frase. Regra em `docs/formato-do-vault.md`.
 - 2026-12-28: a tela extrai o texto renderizado e pede a busca do grifo por IPC, porque o renderer não importa o `domain`.
 - 2026-12-28: a página de teste de grifo (`features/highlight-test`, `main/ipc/highlight-test.ts`, `highlightTest` no IPC e `MAIRU_TEST_HIGHLIGHT=1`) sai na etapa 3. Ficam `domain/notes`, `application/notes` e `features/notes`.
-- 2026-12-28: `yaml` 2.9.1 para ler e gravar o frontmatter, aprovado pelo usuário. Usado na T-04 e na T-06.
+- 2026-12-28: `yaml` 2.9.1 para ler e gravar o frontmatter, aprovado pelo usuário. Usado na T-04 e na T-06. `zustand` 5.1.1, já previsto na stack, guarda o estado dos vaults na tela.
 - 2026-12-28: os scripts de `scripts/perf/` rodam em TypeScript direto, sem build, porque o Node 24 e o Electron 45 aceitam. Por isso importam com `.ts` no fim.
 - 2026-12-28: `electron-builder` 26.18.0 e `@playwright/test` 1.66.1, já previstos na stack. O Playwright abre o Electron do projeto e não baixa navegadores.
 - 2026-12-28: o AppImage usa o runtime 1.0.3 (`toolsets`), ainda beta no electron-builder. O padrão exige `libfuse2`, que falta no Fedora 45, e o app não abria.
 - 2026-12-28: o `appId` é `dev.vhsyst.mairu`, do domínio do usuário (vhsyst.dev), e aparece em `electron-builder.yml` e `src/main/index.ts`. Mudá-lo depois faz o Windows tratar o app como outro.
-- 2026-12-28: `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
 - 2026-12-28: `VaultFiles` (`infrastructure/vault`) cumpre a `VaultFilesPort`. Antes de cada gravação, ele relê o arquivo e o `mairu.json`, porque um `git pull` pode trazer um formato mais novo com o app aberto.
 - 2026-12-28: `HistoryFiles` (`infrastructure/vault`) cumpre a `HistoryPort` e recebe o id da instalação por parâmetro, vindo de `loadInstallationId` (`infrastructure/app-data`).
 - 2026-12-28: `readAll` do histórico devolve os eventos por arquivo, e `mergeHistory` (`domain/history`) os junta. O índice usa a mesma função, em vez de repetir a regra em SQL.
@@ -79,7 +79,6 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: o id da instalação é guardado por nome de computador, porque copiar a pasta de dados para outra máquina repetiria o id e causaria conflito no histórico.
 - 2026-12-28: só uma janela do app por pasta de dados, porque dois processos gravariam no mesmo histórico. O `npm run dev` usa `Mairú Dev`, para rodar junto com o app instalado.
 - 2026-12-28: a tela não envia caminhos livres: só abre pastas dos recentes ou escolhidas na janela do sistema.
-- 2026-12-28: `zustand` 5.1.1, já previsto na stack, guarda o estado dos vaults na tela.
 - 2026-12-28: para responder, a tela devolve o `lastReviewAt` que recebeu com o card. Se ele mudou, a resposta é recusada: um clique duplo ou um `git pull` não conta uma nota a mais.
 - 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/review`), que cuida da ordem arquivo e depois índice. As histórias devem usá-lo também.
 - 2026-12-28: `parts.reviewLimits` traz o limite de novos e a virada do dia, relidos do `mairu.json` a cada atualização.
@@ -88,7 +87,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: cards excluídos contam no resumo de MAR, aprovado pelo usuário, porque o estudo aconteceu. O resumo mostra só a semana e o mês atuais.
 - 2026-12-28: `reviewsWithin`, no índice, lê só as pastas dos meses do período e pode trazer revisões a mais: quem chama confere o dia de estudo de cada uma.
 - 2026-12-28: `findItem` e os resultados comuns de salvar e excluir ficam em `application/vaults`. No `main`, ações que salvam ou excluem passam por `runItemAction`.
-- 2026-12-28: `tests/e2e/main-flow.spec.ts` percorre a etapa 1 inteira sem preparar arquivos no vault. `press` e `screenshot`, comuns aos testes, ficam em `tests/e2e/window-actions.ts`.
+- 2026-12-28: `tests/e2e/main-flow.spec.ts` percorre a etapa 1 inteira sem preparar arquivos no vault. `press` e `screenshot`, comuns aos testes, ficam em `tests/e2e/window-actions.ts`. `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
 
 ## Problemas conhecidos
 
@@ -103,11 +102,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
-- 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: gerar a primeira versão e testar no Linux.
+- 2026-12-28: T-18 especificada, sem código: `docs/design.md` entrou no repositório, e a tarefa registra as etapas, os limites, a origem da logo e os pontos em que as imagens divergem do app. A primeira versão passou para depois dela. Pendente: tudo da T-18, a começar por copiar as imagens e a marca.
+- 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: testar no Linux.
 - 2026-12-28: T-16 concluída e testada no Windows: painel com "Rever hoje", deck do dia em destaque, lugar da história atual, MAR e acesso aos decks, também a 480 px. Abrir o app até o painel leva 1.141 ms (p95, meta 3.000 ms). Corrigido o foco do teclado, que às vezes se perdia após excluir um card ou uma sessão. Pendente: testar no Linux.
 - 2026-12-28: T-15 concluída e testada no Windows: registrar, editar, excluir e listar sessões de MAR, com o resumo da semana e do mês, só pelo teclado e a 480 px. Links abrem no navegador, também nos cards. Abrir o resumo leva 109 ms (p95, meta 200 ms). Corrigida uma tecla que se perdia logo após o card aparecer na revisão. Pendente: testar no Linux.
 - 2026-12-28: T-14 concluída e testada no Windows: revisar o deck do dia e "Rever hoje" com quatro notas, progresso, teclado e desfazer, também a 480 px. Virar leva 39 ms e responder, 83 ms (p95, metas 100 e 150 ms). Pendente: testar no Linux.
-- 2026-12-28: T-13 concluída e testada no Windows: player nos cards com barra de tempo, velocidade e um som por vez, só pelo teclado e a 480 px. Começar a tocar leva 3 ms (p95, meta 300 ms). A página de teste da T-02 saiu. O usuário conferiu a voz de ouvido. Pendente: testar no Linux.
 
 ---
 
