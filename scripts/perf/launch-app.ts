@@ -2,6 +2,7 @@ import { writeFileSync } from 'node:fs'
 import { app } from 'electron'
 import { buildDailyQueue } from '../../src/domain/review/daily-queue.ts'
 import { studyDayOf } from '../../src/domain/review/study-day.ts'
+import type { MairuApi } from '../../src/shared/ipc.ts'
 
 // Entrada do Electron nas medições: abre o app compilado e, com a janela carregada, o vault de teste.
 
@@ -12,6 +13,14 @@ export interface LaunchRequest {
   userData: string
   output: string
   now: number
+  /** Quantos cards criar pela ponte da tela, em vez de medir a abertura. O vault precisa ser o último usado. */
+  createCards?: number
+}
+
+export interface CreateResult {
+  ids: string[]
+  /** Do pedido da tela até o deck chegar de novo, já com o card. */
+  ms: number[]
 }
 
 export interface OpenResult {
@@ -72,10 +81,36 @@ async function openVault(): Promise<OpenResult> {
   }
 }
 
+/** Roda dentro da página, como se o usuário salvasse o formulário. O primeiro deck recebe os cards. */
+async function createCards(count: number): Promise<CreateResult> {
+  const { mairu } = globalThis as unknown as { mairu: MairuApi }
+  while (!(await mairu.vaults.getState()).current) await new Promise((resolve) => setTimeout(resolve, 100))
+  const [deck] = await mairu.decks.list()
+  if (!deck) throw new Error('O vault não tem decks')
+  const result: CreateResult = { ids: [], ms: [] }
+  // O primeiro é descartado, como nas outras operações.
+  for (let run = 0; run <= count; run++) {
+    const start = performance.now()
+    const created = await mairu.cards.create(deck.id, { front: `Card ${run}`, back: 'Verso' }, null)
+    if (created.status !== 'saved') throw new Error(`O card não foi criado: ${created.status}`)
+    const shown = await mairu.decks.show(deck.id)
+    if (!shown?.cards.some(({ id }) => id === created.id)) throw new Error('O card não apareceu no deck')
+    if (run > 0) result.ms.push(performance.now() - start)
+    result.ids.push(created.id)
+  }
+  return result
+}
+
 app.once('browser-window-created', (_event, window) => {
   window.webContents.once('did-finish-load', async () => {
     try {
       const windowLoadedAt = Date.now()
+      if (request.createCards) {
+        const script = `(${createCards.toString()})(${request.createCards})`
+        const created = (await window.webContents.executeJavaScript(script)) as CreateResult
+        writeFileSync(request.output, JSON.stringify(created))
+        return app.exit(0)
+      }
       const vault = await openVault()
       const result: LaunchResult = { windowLoadedAt, vaultOpenedAt: Date.now(), vault }
       writeFileSync(request.output, JSON.stringify(result))

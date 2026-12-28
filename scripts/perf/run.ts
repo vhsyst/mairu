@@ -14,17 +14,18 @@ import {
   VAULT_END,
 } from './generate-vault.ts'
 import { indexPathOf } from '../../src/infrastructure/index/index-path.ts'
-import type { LaunchRequest, LaunchResult } from './launch-app.ts'
+import type { CreateResult, LaunchRequest, LaunchResult } from './launch-app.ts'
 import { median, percentile } from './stats.ts'
 
 // Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
-//      npm run perf -- open              só uma: rebuild, open ou pull
+//      npm run perf -- open              só uma: rebuild, open, pull ou create
 //      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
 
-const OPERATIONS = ['rebuild', 'open', 'pull']
+const OPERATIONS = ['rebuild', 'open', 'pull', 'create']
 const RUNS = 10
 const QUICK_REBUILD_RUNS = 3
 const CHANGED_CARDS = 200
+const CREATED_CARDS = 50
 
 const args = process.argv.slice(2)
 const full = args.includes('--full')
@@ -45,12 +46,19 @@ const electron = createRequire(import.meta.url)('electron') as unknown as string
 type Launch = LaunchResult & { startedAt: number }
 
 function launch(): Launch {
+  const startedAt = Date.now()
+  const result = { startedAt, ...runApp<LaunchResult>() }
+  if (result.vault.problems > 0) throw new Error(`O índice tem ${result.vault.problems} arquivos com problema.`)
+  return result
+}
+
+function runApp<T>(options: Partial<LaunchRequest> = {}): T {
   rmSync(output, { force: true })
-  const request: LaunchRequest = { vault, dataFolder: folder, output, userData: join(folder, 'user-data'), now: VAULT_END }
+  const userData = join(folder, 'user-data')
+  const request: LaunchRequest = { vault, dataFolder: folder, output, userData, now: VAULT_END, ...options }
   const env: Record<string, string | undefined> = { ...process.env, MAIRU_PERF_REQUEST: JSON.stringify(request) }
   delete env['ELECTRON_RENDERER_URL']
   delete env['ELECTRON_RUN_AS_NODE']
-  const startedAt = Date.now()
   const child = spawnSync(electron, [join(import.meta.dirname, 'launch-app.ts')], {
     env,
     encoding: 'utf8',
@@ -58,9 +66,7 @@ function launch(): Launch {
   })
   if (child.status !== 0 || !existsSync(output))
     throw new Error(`O app não concluiu a medição (código ${child.status}).\n${child.stderr}`)
-  const result = { startedAt, ...(JSON.parse(readFileSync(output, 'utf8')) as LaunchResult) }
-  if (result.vault.problems > 0) throw new Error(`O índice tem ${result.vault.problems} arquivos com problema.`)
-  return result
+  return JSON.parse(readFileSync(output, 'utf8')) as T
 }
 
 /** Mede `runs` vezes, depois de uma execução descartada. Uma por vez: em paralelo, uma atrasaria a outra. */
@@ -115,6 +121,7 @@ console.log('A primeira execução de cada operação é descartada')
 if (shouldRun('rebuild')) measureRebuild()
 if (shouldRun('open')) measureOpen()
 if (shouldRun('pull')) measurePull()
+if (shouldRun('create')) measureCreate()
 
 function measureRebuild(): void {
   const rebuilds = measure(full ? RUNS : QUICK_REBUILD_RUNS, removeIndex)
@@ -162,6 +169,22 @@ function measurePull(): void {
     reportPhases(updates)
   } finally {
     for (const [path, content] of originals) writeFileSync(join(vault, path), content)
+  }
+  writeFileSync(marker, signature)
+}
+
+/** Aqui o app abre o vault sozinho, em outra pasta de dados, para não mudar as outras medições. */
+function measureCreate(): void {
+  const userData = join(folder, 'user-data-create')
+  mkdirSync(userData, { recursive: true })
+  writeFileSync(join(userData, 'recent-vaults.json'), JSON.stringify([{ path: vault, name: 'Vault de teste' }]))
+  const before = new Set(listCards().map(({ path }) => path))
+  rmSync(marker)
+  try {
+    const { ms } = runApp<CreateResult>({ userData, createCards: CREATED_CARDS })
+    report('Criar um card, sem áudio', 200, ms)
+  } finally {
+    for (const { path } of listCards()) if (!before.has(path)) rmSync(join(vault, path))
   }
   writeFileSync(marker, signature)
 }

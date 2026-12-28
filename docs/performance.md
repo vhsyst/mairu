@@ -20,7 +20,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 
 ## Como medir
 
-`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até a janela carregar e o vault ser lido. Não inclui desenhar o painel, que ainda não existe.
@@ -44,3 +44,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-09 | a mesma | Refazer o índice do zero (3 vezes) | 9.577 ms | 10.269 ms | sim | Era 14.706 ms antes de criar os índices do SQLite só no fim. Pausa de cerca de 22 ms no processo principal |
 | 2026-12-28 | T-11 | a mesma | Abrir o app, com índice pronto (10 vezes) | 1.275 ms | 1.451 ms | sim | Com a tela Início. O índice não mudou, e a janela leva 382 ms para carregar |
 | 2026-12-28 | T-11 | a mesma | Só o vault, com índice pronto (10 vezes) | 867 ms | 1.067 ms | sim | Mesmo código da T-09 (785 ms) |
+| 2026-12-28 | T-12 | a mesma | Criar um card, sem áudio (50 vezes) | 42 ms | 50 ms | sim | Do pedido da tela até o deck voltar com o card. Não inclui desenhar a lista |
+| 2026-12-28 | T-12 | a mesma | Refazer o índice do zero (3 vezes) | 9.701 ms | 10.143 ms | sim | Com mais um índice do SQLite, para listar os cards de um deck |
+| 2026-12-28 | T-12 | a mesma | Abrir o app, com índice pronto (10 vezes) | 1.201 ms | 1.251 ms | sim | |
+| 2026-12-28 | T-12 | a mesma | Só o vault, com índice pronto (10 vezes) | 825 ms | 864 ms | sim | |
