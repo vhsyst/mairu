@@ -1,5 +1,5 @@
 import { isDeepStrictEqual } from 'node:util'
-import type { Vault } from '../../domain/vaults/vault'
+import { FSRS_WEIGHT_COUNT, type Vault } from '../../domain/vaults/vault'
 import { isId } from './fields'
 import { isObject, parseJson } from './json'
 import { VaultFileError } from './vault-file-error'
@@ -26,7 +26,8 @@ export function parseVault(text: string): Vault {
   check(typeof dayStart === 'string' && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(dayStart), 'review.dayStart')
   check(fsrs === 'FSRS-7', 'review.fsrs')
   check(
-    weights === null || (Array.isArray(weights) && weights.every((weight) => typeof weight === 'number')),
+    weights === null ||
+      (Array.isArray(weights) && weights.length === FSRS_WEIGHT_COUNT && weights.every(Number.isFinite)),
     'review.weights',
   )
   return { id, name, review: { newPerDay, retention, dayStart, fsrs, weights } } as Vault

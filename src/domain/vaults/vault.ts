@@ -14,3 +14,6 @@ export interface Vault {
   name: string
   review: ReviewSettings
 }
+
+/** Quantidade de pesos do FSRS-7. Com outra, o `ts-fsrs` lança um erro. */
+export const FSRS_WEIGHT_COUNT = 34

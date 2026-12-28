@@ -2,6 +2,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import * as fs from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { FSRS7_DEFAULT_WEIGHTS } from 'ts-fsrs/models/fsrs-7'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { StoredItem, VaultItem } from '../../application/ports'
 import type { Card } from '../../domain/decks/card'
@@ -95,6 +96,15 @@ describe('mairu.json', () => {
     const { revision } = (await open()).vault
     const invalid = { ...VAULT, review: { ...VAULT.review, retention: 1 } }
     expect(await vault.saveVault(revision, invalid)).toMatchObject({ status: 'rejected' })
+  })
+
+  it('only accepts the number of weights that FSRS-7 uses', async () => {
+    const withWeights = (weights: number[]) =>
+      write('mairu.json', JSON.stringify({ format: 1, ...VAULT, review: { ...VAULT.review, weights } }))
+    withWeights([...FSRS7_DEFAULT_WEIGHTS])
+    expect((await open()).vault.value.review.weights).toEqual(FSRS7_DEFAULT_WEIGHTS)
+    withWeights(FSRS7_DEFAULT_WEIGHTS.slice(1))
+    expect(await vault.readAll()).toMatchObject({ problem: { reason: 'invalid-field', detail: 'review.weights' } })
   })
 
   it('RN-54: neither reads nor writes a vault from a newer version', async () => {
