@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { useVaults } from '../vaults/vaults-store'
+import { useVaults } from './vaults-store'
 
 export type VaultData<T> = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; data: T }
 

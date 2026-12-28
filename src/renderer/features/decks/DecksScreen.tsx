@@ -4,7 +4,7 @@ import { Dialog } from '../../components/Dialog'
 import { DeckForm } from './DeckForm'
 import { DeckScreen } from './DeckScreen'
 import { countCards, LOAD_ERROR } from './messages'
-import { useVaultData } from './use-vault-data'
+import { useVaultData } from '../vaults/use-vault-data'
 
 const loadDecks = () => window.mairu.decks.list()
 

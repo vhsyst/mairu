@@ -9,7 +9,7 @@ import { CardItem } from './CardItem'
 import { DeckForm } from './DeckForm'
 import { DeleteConfirmation } from './DeleteConfirmation'
 import { countCards, LOAD_ERROR } from './messages'
-import { useVaultData } from './use-vault-data'
+import { useVaultData } from '../vaults/use-vault-data'
 
 /** Um deck com milhares de cards travaria a tela se todos fossem desenhados de uma vez. */
 const PAGE = 100
