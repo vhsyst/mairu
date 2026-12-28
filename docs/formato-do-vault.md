@@ -142,6 +142,7 @@ Ele subiu as escadas.
 ```
 
 - O deck de um card é a pasta em que ele está.
+- Um card precisa de frente ou de áudio para ser salvo pelo app. O verso pode ficar vazio.
 - Ids em `stories` que não existem mais são ignorados.
 - O primeiro `<!-- back -->` sozinho em uma linha separa frente e verso. Sem ele, o card é válido e tem o verso vazio.
 
@@ -204,9 +205,17 @@ Uma linha JSON por evento. A pasta é o mês do evento, no fuso escrito nele, e 
 
 ## Áudio
 
-O arquivo é copiado com nome `<slug>-<8 primeiros caracteres do SHA-256>.<ext>` e nunca é alterado. Trocar um áudio cria outro arquivo. Ao excluir um item, o áudio só vai para a lixeira do sistema se nada mais o usar. Se o arquivo faltar, o player mostra "áudio não encontrado".
+O arquivo é copiado com nome `<slug>-<8 primeiros caracteres do SHA-256>.<ext>` e nunca é alterado. Se o nome original não tiver letras de `a-z` nem números, o nome é só o hash. Trocar um áudio cria outro arquivo. Ao excluir um item, ou ao trocar ou remover o seu áudio, o arquivo antigo só vai para a lixeira do sistema se nada mais o usar. Se algum arquivo de história, deck ou card não puder ser lido, o áudio fica, porque esse arquivo pode usá-lo. Se o arquivo faltar, o player mostra "áudio não encontrado".
 
 Os caminhos usam `/`, são relativos ao vault e não podem apontar para fora dele.
+
+## Exclusão
+
+Cards e decks excluídos no app vão para a lixeira do sistema. Se ela falhar, nada é excluído. O histórico de revisão continua no vault e é ignorado.
+
+- Excluir um deck leva a pasta inteira, com os cards. Se a quantidade de cards não for a que foi confirmada, nada é excluído.
+- Um deck com arquivo em problema não é excluído até o arquivo ser corrigido.
+- Um arquivo alterado por fora depois de lido não é excluído.
 
 ## Arquivos do git
 

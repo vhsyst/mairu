@@ -5,7 +5,7 @@ import { type EffectiveEvent, mergeHistory } from '../../domain/history/merge-hi
 import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
 
 /** Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. */
-const INDEX_VERSION = 1
+const INDEX_VERSION = 2
 
 /** A partir daqui, juntar todo o histórico de uma vez é mais rápido do que buscar card por card. */
 const MANY_CARDS = 1000
@@ -35,6 +35,7 @@ const INDEXES = `
   CREATE INDEX problems_by_path ON problems (path);
   CREATE INDEX items_by_id ON items (id);
   CREATE INDEX items_by_kind ON items (kind);
+  CREATE INDEX items_by_parent ON items (parent) WHERE parent IS NOT NULL;
   CREATE INDEX events_by_id ON events (id);
   CREATE INDEX events_by_path ON events (path);
   CREATE INDEX events_by_card ON events (card) WHERE card IS NOT NULL;
@@ -192,6 +193,27 @@ export class IndexDatabase {
   item(id: string): StoredItem | null {
     const rows = this.#all<ItemRow>('SELECT * FROM items WHERE id = ?', id)
     return rows.length === 1 ? toItem(rows[0]!) : null
+  }
+
+  cardsOf(deckPath: string): StoredItem[] {
+    const sql = `SELECT * FROM items WHERE parent = ? AND kind = 'card' AND ${IS_UNIQUE} ORDER BY path`
+    return this.#all<ItemRow>(sql, deckPath).map(toItem)
+  }
+
+  cardCounts(): Map<string, number> {
+    const rows = this.#all<{ parent: string; count: number }>(
+      `SELECT parent, COUNT(*) AS count FROM items WHERE kind = 'card' AND ${IS_UNIQUE} GROUP BY parent`,
+    )
+    return new Map(rows.map(({ parent, count }) => [parent, count]))
+  }
+
+  /**
+   * Procura o caminho entre aspas no JSON do item, o que serve também às partes de uma história. Ignora
+   * maiúsculas, porque no Windows os dois nomes são o mesmo arquivo. Inclui os itens com id repetido.
+   */
+  usesAudio(path: string): boolean {
+    const sql = `SELECT 1 FROM items WHERE kind IN ('card', 'story') AND instr(lower(value), lower(?)) > 0 LIMIT 1`
+    return this.#all(sql, JSON.stringify(path)).length > 0
   }
 
   /** Só cards que existem: o histórico de um card excluído é ignorado. */

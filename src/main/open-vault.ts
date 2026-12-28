@@ -1,13 +1,14 @@
 import { basename } from 'node:path'
-import type { HistoryPort, RecentVaultsPort, VaultFilesPort, VaultIndexPort } from '../application/ports'
+import type { AudioFilesPort, HistoryPort, RecentVaultsPort, VaultFilesPort, VaultIndexPort } from '../application/ports'
 import { createVault } from '../application/vaults/create-vault'
 import { openVault, type OpenVaultResult, refreshVault } from '../application/vaults/open-vault'
 import { loadInstallationId } from '../infrastructure/app-data/installation-id'
 import { RecentVaultsFile } from '../infrastructure/app-data/recent-vaults-file'
+import { AudioFiles } from '../infrastructure/audio/audio-files'
 import { pathKeyOf } from '../infrastructure/index/index-path'
 import { createId } from '../infrastructure/vault/create-id'
 import { HistoryFiles } from '../infrastructure/vault/history-files'
-import { VaultFiles } from '../infrastructure/vault/vault-files'
+import { type MoveToTrash, VaultFiles } from '../infrastructure/vault/vault-files'
 import { VaultFolder } from '../infrastructure/vault/vault-folder'
 import { createWriteQueue } from '../infrastructure/vault/write-queue'
 import type { CreateVaultOutcome, VaultOpenFailure, VaultsState } from '../shared/ipc'
@@ -18,6 +19,12 @@ export interface OpenVaultParts {
   files: VaultFilesPort
   history: HistoryPort
   index: VaultIndexPort
+  audio: AudioFilesPort
+}
+
+export interface VaultActionDeps extends OpenVaultParts {
+  /** Lê o que mudou por fora. `false` se o vault deixou de estar aberto. */
+  sync: () => Promise<boolean>
 }
 
 export interface OpenVaultOptions {
@@ -25,6 +32,8 @@ export interface OpenVaultOptions {
   /** Nome desta máquina, que identifica a instalação. */
   computer: string
   createIndex: (dataFolder: string, root: string) => VaultIndexPort
+  /** A lixeira do sistema. */
+  moveToTrash: MoveToTrash
   onChange: (state: VaultsState) => void
 }
 
@@ -36,7 +45,14 @@ export class OpenVault {
   readonly #inOrder = createWriteQueue()
   #parts: OpenVaultParts | null = null
   #refreshWaiting = false
-  #state: VaultsState = { current: null, opening: null, progress: null, problem: null, recent: [] }
+  #state: VaultsState = {
+    current: null,
+    opening: null,
+    progress: null,
+    problem: null,
+    recent: [],
+    contentVersion: 0,
+  }
 
   constructor(options: OpenVaultOptions) {
     this.#options = options
@@ -77,9 +93,10 @@ export class OpenVault {
         return this.#refresh()
       }
       this.#change({ opening })
-      const { dataFolder, computer, createIndex } = this.#options
+      const { dataFolder, computer, createIndex, moveToTrash } = this.#options
       const index = createIndex(dataFolder, path)
-      const files = new VaultFiles(path)
+      const files = new VaultFiles(path, createId, moveToTrash)
+      const audio = new AudioFiles(path, moveToTrash)
       const result = await settle(async () => {
         const history = new HistoryFiles(path, await loadInstallationId(dataFolder, computer))
         const deps = {
@@ -92,7 +109,7 @@ export class OpenVault {
         const opened = await openVault(deps, { path, onProgress: (progress) => this.#change({ progress }) })
         if (opened.status === 'ready') {
           const recent = await this.#recentVaults.list()
-          this.#parts = { root: path, files, history, index }
+          this.#parts = { root: path, files, history, index, audio }
           this.#change({ recent })
         }
         return opened
@@ -103,6 +120,23 @@ export class OpenVault {
       } else {
         await index.close()
         this.#change({ opening: null, progress: null, problem: { ...opening, ...describe(result) } })
+      }
+    })
+  }
+
+  /** Executa uma ação que altera o vault aberto. Ele não é trocado nem fechado no meio dela. */
+  run<T>(action: (deps: VaultActionDeps) => Promise<T>): Promise<T> {
+    return this.#inOrder(async () => {
+      const parts = this.#parts
+      if (!parts) throw new Error('Nenhum vault aberto')
+      const sync = async () => {
+        await this.#refresh()
+        return this.#parts === parts
+      }
+      try {
+        return await action({ ...parts, sync })
+      } finally {
+        this.#contentChanged()
       }
     })
   }
@@ -147,6 +181,7 @@ export class OpenVault {
       this.#change({ current: { ...current, name }, recent: await this.#recentVaults.list() })
     }
     if (this.#state.progress) this.#change({ progress: null })
+    if (result.changedFiles > 0) this.#contentChanged()
   }
 
   async #close(): Promise<void> {
@@ -154,6 +189,10 @@ export class OpenVault {
     this.#parts = null
     this.#change({ current: null })
     await parts?.index.close()
+  }
+
+  #contentChanged(): void {
+    this.#change({ contentVersion: this.#state.contentVersion + 1 })
   }
 
   #change(change: Partial<VaultsState>): void {

@@ -15,6 +15,11 @@ export interface FileList {
 }
 
 export async function listItemFiles(root: string): Promise<FileList> {
+  return listItemsIn(root, ITEM_FOLDERS)
+}
+
+/** Só os itens dentro de `folders`, com as subpastas. */
+export async function listItemsIn(root: string, folders: readonly string[]): Promise<FileList> {
   const list: FileList = { paths: [], problems: [] }
   const visit = async (folder: string) => {
     for (const entry of await readFolder(root, folder, list.problems)) {
@@ -23,7 +28,7 @@ export async function listItemFiles(root: string): Promise<FileList> {
       else if (entry.isFile() && kindOfPath(path) !== null) list.paths.push(path)
     }
   }
-  for (const folder of ITEM_FOLDERS) await visit(folder)
+  for (const folder of folders) await visit(folder)
   return list
 }
 

@@ -54,6 +54,18 @@ export class VaultIndex implements VaultIndexPort {
     return this.#ready().db.item(id)
   }
 
+  cardsOf(deckPath: string): StoredItemOf<'card'>[] {
+    return this.#ready().db.cardsOf(deckPath) as StoredItemOf<'card'>[]
+  }
+
+  cardCounts(): Map<string, number> {
+    return this.#ready().db.cardCounts()
+  }
+
+  usesAudio(path: string): boolean {
+    return this.#ready().db.usesAudio(path)
+  }
+
   cards(): IndexedCard[] {
     return this.#ready().db.cards()
   }
@@ -70,6 +82,15 @@ export class VaultIndex implements VaultIndexPort {
     return this.#inOrder(async () => {
       const { db } = this.#ready()
       db.transaction(() => db.replaceFile(item.path, { size: 0, mtime: null }, { type: 'item', item }))
+    })
+  }
+
+  removeItems(paths: readonly string[]): Promise<void> {
+    return this.#inOrder(async () => {
+      const { db } = this.#ready()
+      db.transaction(() => {
+        for (const path of paths) db.removeFile(path)
+      })
     })
   }
 

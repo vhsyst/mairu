@@ -88,6 +88,13 @@ export type NewItem =
   | Extract<VaultItem, { kind: 'story' | 'deck' | 'listening' }>
   | (Extract<VaultItem, { kind: 'note' | 'card' }> & { parentPath: string })
 
+/** Só `removed` tocou no disco. Se a lixeira falhar, o erro é lançado e nada sai do lugar. */
+export type RemoveResult =
+  | { status: 'removed' }
+  /** O que está em disco não é mais o que foi lido. */
+  | { status: 'changed-outside' }
+  | { status: 'problem'; problem: VaultProblem }
+
 /** Os arquivos do vault aberto, sem o histórico. */
 export interface VaultFilesPort {
   /** Itens com id repetido vêm só em `problems`, e por isso não devem ser salvos. */
@@ -99,6 +106,25 @@ export interface VaultFilesPort {
   saveVault(revision: string, vault: Vault): Promise<WriteResult<StoredVault>>
   create(item: NewItem): Promise<WriteResult<StoredItem>>
   save(version: FileVersion, item: VaultItem): Promise<WriteResult<StoredItem>>
+  /** Move o arquivo do card para a lixeira do sistema. */
+  removeCard(card: FileVersion): Promise<RemoveResult>
+  /** Move a pasta do deck para a lixeira. `cards` são todos os cards que devem estar nela. */
+  removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult>
+}
+
+export type AddAudioResult =
+  /** `isNew` é falso se o vault já tinha o mesmo arquivo. */
+  | { status: 'added'; path: string; isNew: boolean }
+  | { status: 'refused'; reason: 'audio-missing' | 'audio-unsupported' }
+
+/** Os áudios do vault aberto, que nunca são alterados. */
+export interface AudioFilesPort {
+  /** Copia para dentro do vault o arquivo escolhido (RN-35). */
+  add(source: string): Promise<AddAudioResult>
+  /** Apaga uma cópia recém-criada por `add`, que nenhum item chegou a usar. */
+  discard(path: string): Promise<void>
+  /** Move para a lixeira do sistema. Não faz nada se o arquivo não existir. */
+  trash(path: string): Promise<void>
 }
 
 /** Um arquivo do histórico. As linhas válidas contam mesmo que outras tenham problema. */
@@ -163,12 +189,20 @@ export interface VaultIndexPort {
   items<K extends ItemKind>(kind: K): StoredItemOf<K>[]
   /** `null` se não existe ou se o id está repetido. */
   item(id: string): StoredItem | null
+  /** Os cards de um deck, sem ler os outros. */
+  cardsOf(deckPath: string): StoredItemOf<'card'>[]
+  /** Quantos cards há em cada deck, pelo caminho do deck. Os vazios não aparecem. */
+  cardCounts(): Map<string, number>
+  /** Se algum card, história ou parte usa o áudio. */
+  usesAudio(path: string): boolean
   /** Todos os cards, como `buildDailyQueue` precisa. */
   cards(): IndexedCard[]
   scheduleOf(cardId: string): Schedule | null
   problems(): VaultProblem[]
   /** Um item que `VaultFilesPort` acabou de salvar. */
   saveItem(item: StoredItem): Promise<void>
+  /** Arquivos que `VaultFilesPort` acabou de excluir. O histórico deles continua guardado. */
+  removeItems(paths: readonly string[]): Promise<void>
   /** Um evento que `HistoryPort` acabou de gravar em `path`. Recalcula os cards afetados. */
   addEvent(path: string, event: HistoryEvent): Promise<void>
   close(): Promise<void>

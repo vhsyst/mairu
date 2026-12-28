@@ -10,7 +10,12 @@ import type {
 } from '../ports'
 
 export type OpenVaultResult =
-  | { status: 'ready'; vault: Vault }
+  | {
+      status: 'ready'
+      vault: Vault
+      /** Quantos arquivos foram lidos de novo ou saíram do vault. */
+      changedFiles: number
+    }
   | { status: 'problem'; reason: ProblemReason | 'folder-missing'; detail: string | null }
 
 export interface OpenVaultDeps {
@@ -43,7 +48,7 @@ export async function refreshVault(
 ): Promise<OpenVaultResult> {
   const result = await deps.index.sync(onProgress)
   if (result.status === 'problem') return explain(deps.folder, result.problem)
-  return { status: 'ready', vault: result.vault.value }
+  return { status: 'ready', vault: result.vault.value, changedFiles: result.changedFiles }
 }
 
 /** Sem o `mairu.json`, pode ser que a pasta inteira tenha sumido, como em um pendrive desconectado. */

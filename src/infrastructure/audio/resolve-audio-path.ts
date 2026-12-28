@@ -10,6 +10,9 @@ const CONTENT_TYPES: Record<string, string> = {
   '.flac': 'audio/flac',
 }
 
+/** As extensões aceitas, com o ponto. */
+export const AUDIO_EXTENSIONS = Object.keys(CONTENT_TYPES)
+
 export type ResolvedAudio =
   | { status: 'found'; path: string; contentType: string }
   | { status: 'forbidden' }

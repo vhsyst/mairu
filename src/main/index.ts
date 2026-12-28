@@ -1,8 +1,9 @@
 import { hostname } from 'node:os'
 import { join } from 'node:path'
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, shell } from 'electron'
 import { IPC_CHANNELS } from '../shared/ipc'
 import { getTestAudioRoot, registerAudioTestIpc } from './ipc/audio-test'
+import { registerDecksIpc } from './ipc/decks'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
 import { registerVaultsIpc } from './ipc/vaults'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
@@ -31,6 +32,7 @@ function start(): void {
     dataFolder: app.getPath('userData'),
     computer: hostname(),
     createIndex: createVaultIndex,
+    moveToTrash: (path) => shell.trashItem(path),
     onChange: (state) => {
       for (const window of BrowserWindow.getAllWindows())
         window.webContents.send(IPC_CHANNELS.vaultsStateChanged, state)
@@ -38,6 +40,7 @@ function start(): void {
   })
 
   registerVaultsIpc(vaults, vaults.start())
+  registerDecksIpc(vaults)
   registerAudioTestIpc()
   registerHighlightTestIpc()
   handleMediaRequests(() => getTestAudioRoot() ?? vaults.parts?.root ?? null)

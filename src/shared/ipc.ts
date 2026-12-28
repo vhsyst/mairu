@@ -7,6 +7,15 @@ export const IPC_CHANNELS = {
   openVault: 'vaults:open',
   removeRecentVault: 'vaults:remove-recent',
   dismissVaultProblem: 'vaults:dismiss-problem',
+  listDecks: 'decks:list',
+  showDeck: 'decks:show',
+  createDeck: 'decks:create',
+  editDeck: 'decks:edit',
+  deleteDeck: 'decks:delete',
+  chooseCardAudio: 'cards:choose-audio',
+  createCard: 'cards:create',
+  editCard: 'cards:edit',
+  deleteCard: 'cards:delete',
   getTestAudioUrl: 'audio-test:get-url',
   isHighlightTestEnabled: 'highlight-test:is-enabled',
   createTestHighlight: 'highlight-test:create',
@@ -62,11 +71,67 @@ export interface VaultsState {
   problem: VaultOpenProblem | null
   /** O último usado primeiro. */
   recent: VaultSummary[]
+  /** Muda sempre que os itens do vault aberto podem ter mudado, no app ou por fora. */
+  contentVersion: number
 }
 
 export type CreateVaultOutcome =
   | { status: 'created' }
   | { status: 'refused'; reason: 'empty-name' | 'folder-missing' | 'folder-occupied' | 'already-a-vault' }
+
+export interface DeckSummary {
+  id: string
+  name: string
+  cards: number
+}
+
+export interface CardDetails {
+  id: string
+  /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
+  revision: string
+  front: string
+  back: string
+  /** Caminho dentro do vault. */
+  audio: string | null
+}
+
+export interface DeckDetails {
+  id: string
+  revision: string
+  name: string
+  description: string
+  cards: CardDetails[]
+}
+
+/** Um arquivo escolhido na janela do sistema. A tela não recebe o caminho dele. */
+export interface ChosenAudio {
+  id: string
+  name: string
+}
+
+export type AudioChange = { type: 'keep' } | { type: 'remove' } | { type: 'replace'; chosenId: string }
+
+export interface DeckText {
+  name: string
+  description: string
+}
+
+export interface CardText {
+  front: string
+  back: string
+}
+
+export type DeckRefusal =
+  | {
+      status: 'refused'
+      reason: 'empty-name' | 'empty-card' | 'marker-in-text' | 'audio-missing' | 'audio-unsupported'
+    }
+  | { status: 'changed-outside' }
+  /** `path` é o arquivo com problema, relativo ao vault. */
+  | { status: 'problem'; path: string; reason: string }
+
+export type SaveOutcome = { status: 'saved'; id: string } | DeckRefusal
+export type DeleteOutcome = { status: 'deleted' } | DeckRefusal
 
 /** O que a tela enxerga em `window.mairu`. */
 export interface MairuApi {
@@ -85,6 +150,22 @@ export interface MairuApi {
     /** Só tira da lista (RN-53). */
     removeRecent(path: string): Promise<void>
     dismissProblem(): Promise<void>
+  }
+  decks: {
+    list(): Promise<DeckSummary[]>
+    /** `null` se o deck não existe mais. */
+    show(id: string): Promise<DeckDetails | null>
+    create(text: DeckText): Promise<SaveOutcome>
+    edit(id: string, revision: string, text: DeckText): Promise<SaveOutcome>
+    /** Exclui também os cards. `cards` é a quantidade mostrada na confirmação (RN-15). */
+    delete(id: string, cards: number): Promise<DeleteOutcome>
+  }
+  cards: {
+    /** Pergunta qual áudio usar. `null` se o usuário cancelar. Só é copiado ao salvar o card. */
+    chooseAudio(): Promise<ChosenAudio | null>
+    create(deckId: string, text: CardText, chosenAudioId: string | null): Promise<SaveOutcome>
+    edit(id: string, revision: string, text: CardText, audio: AudioChange): Promise<SaveOutcome>
+    delete(id: string, revision: string): Promise<DeleteOutcome>
   }
   /** Descartável: prova técnica da T-02. */
   audioTest: {

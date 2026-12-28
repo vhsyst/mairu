@@ -32,6 +32,7 @@ function launch(): OpenVault {
       indexes.push(index)
       return index
     },
+    moveToTrash: () => Promise.reject(new Error('unexpected')),
     onChange: (state) => states.push(state),
   })
   return vaults
@@ -180,6 +181,7 @@ describe('problems', () => {
       computer: 'DESKTOP',
       createIndex: (_data, path) =>
         new VaultIndex(path, join(folder, 'broken.sqlite'), () => Promise.reject(new Error('disk full'))),
+      moveToTrash: () => Promise.reject(new Error('unexpected')),
       onChange: () => {},
     })
     await vaults.open(root)

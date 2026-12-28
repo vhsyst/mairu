@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-12, decks e cards
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-12 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/main/open-vault.ts`, `src/main/ipc/vaults.ts`, `src/application/ports.ts`, `src/renderer/App.tsx` e as decisões abaixo que citam a T-12.
+- **Próxima tarefa:** T-13, player
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-13 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/main/media-protocol.ts`, `src/renderer/features/audio-test/AudioTestPage.tsx`, `src/renderer/features/decks/CardItem.tsx` e as decisões abaixo que citam a T-13.
 
 ## Tarefas
 
@@ -29,7 +29,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-09 Índice
 - [x] T-10 Prova de sincronismo
 - [x] T-11 Início e vaults
-- [ ] T-12 Decks e cards
+- [x] T-12 Decks e cards
 - [ ] T-13 Player
 - [ ] T-14 Revisão
 - [ ] T-15 MAR
@@ -65,11 +65,15 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `buildDailyQueue` recebe todos os cards do vault, porque os respondidos hoje contam no limite de novos. Para obter "hoje", use `studyDayOf` com o `at` atual, no fuso da máquina.
 - 2026-12-28: `VaultIndex` (`infrastructure/index`) cumpre a `VaultIndexPort`. Quem grava um arquivo chama depois `saveItem` ou `addEvent`. O `OpenVault` chama `sync` ao abrir e ao voltar para a janela. Quem salvar o `mairu.json` precisa chamá-lo também.
 - 2026-12-28: a atualização do índice roda em um worker (`main/vault-index.ts`), e as consultas, no processo principal. O WAL deixa consultar o índice anterior enquanto o novo é gravado.
-- 2026-12-28: excluir um item não tem método no índice: o próximo `sync` percebe. Rever na T-12.
+- 2026-12-28: quem exclui um arquivo chama depois `removeItems` no índice. O histórico do item excluído continua guardado.
 - 2026-12-28: `vault-index` é uma segunda entrada do build, para o `perf` e o `test:e2e` abrirem o índice sem tela. Ao mudar as tabelas, aumente `INDEX_VERSION` em `index-database.ts`.
 - 2026-12-28: `tests/vault-sync.test.ts` executa o git de verdade, então o `npm test` exige o git instalado. O app continua sem executá-lo.
 - 2026-12-28: `OpenVault` (`main/open-vault.ts`) guarda o vault aberto. As ações das telas usam `parts` (arquivos, histórico e índice), que é `null` sem vault. Toda mudança de estado vai para a tela por `vaults:state-changed`.
-- 2026-12-28: `refresh` só avisa a tela se o nome do vault mudar. Na T-12, avise também quando os itens mudarem por fora, para as listas se atualizarem.
+- 2026-12-28: `contentVersion`, no estado dos vaults, aumenta a cada ação e quando algo muda por fora. As telas buscam os dados de novo com `useVaultData` (`features/decks`).
+- 2026-12-28: ações que alteram o vault passam por `OpenVault.run`, para ele não ser trocado nem fechado no meio. Dentro delas, use o `sync` recebido, e não `refresh`, que esperaria a própria ação terminar.
+- 2026-12-28: cards, decks e áudios excluídos vão para a lixeira do sistema, aprovado pelo usuário. Um deck com arquivo em problema não é excluído. Regras em `docs/formato-do-vault.md`.
+- 2026-12-28: um card precisa de frente ou de áudio, aprovado pelo usuário. O verso pode ficar vazio.
+- 2026-12-28: no Markdown dos cards, links viram texto e imagens não aparecem (`components/MarkdownText.tsx`). Rever quando houver abertura de links no navegador, na T-15.
 - 2026-12-28: a pasta escolhida vira o vault, sem subpasta. Ela precisa estar vazia, mas arquivos ocultos, README e LICENSE são aceitos, para servir a um repositório recém-clonado.
 - 2026-12-28: o id da instalação é guardado por nome de computador, porque copiar a pasta de dados para outra máquina repetiria o id e causaria conflito no histórico.
 - 2026-12-28: só uma janela do app por pasta de dados, porque dois processos gravariam no mesmo histórico. O `npm run dev` usa `Mairú Dev`, para rodar junto com o app instalado.
@@ -83,17 +87,18 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - `npm audit` acusa 8 falhas (1 alta, no `tar`), todas nas dependências do electron-builder, que não vão para o app. Sem correção na versão 26 atual.
 - O áudio por `media://` ainda não foi verificado no Linux.
 - O grifo ainda não foi verificado no Linux.
+- A lixeira do sistema só foi verificada no Windows. Onde não houver lixeira, como em alguns discos de rede, o app avisa e não exclui.
 - Uma palavra comum grifada e apagada ainda pode pular para outra igual que tenha a mesma vizinha, como "in the".
 
 ## Últimas sessões
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-12 concluída e testada no Windows: criar, editar, excluir e ver decks e cards, com áudio, só pelo teclado e a 480 px. Criar um card leva 50 ms (p95, meta 200 ms). Pendente: testar no app empacotado e no Linux, inclusive a lixeira.
 - 2026-12-28: T-11 concluída e testada no Windows, também no app empacotado: criar, abrir, trocar e reabrir o último vault, com aviso de problemas. Pendente: testar no Linux.
 - 2026-12-28: T-10 concluída e testada no Windows: dois clones alterados em paralelo se juntam sem conflito e calculam o mesmo deck do dia. Nenhuma mudança no app foi necessária. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-09 concluída e testada no Windows, também no app empacotado: montar, atualizar e refazer o índice em um worker. Refazer leva 9,6 s (p95 10,3 s, meta 15 s). Ainda não está ligada à tela. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-08 concluída e testada no Windows: vencimento, dia de estudo, deck do dia, limite de novos e "Rever hoje". Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
-- 2026-12-28: T-07 concluída e testada no Windows: acréscimo, leitura e junção do histórico, e desfazer. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 
 ---
 

@@ -1,9 +1,10 @@
 import { readFile } from 'node:fs/promises'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import type {
   FileVersion,
   NewItem,
   ReadResult,
+  RemoveResult,
   StoredItem,
   StoredVault,
   VaultContents,
@@ -17,7 +18,7 @@ import type { Vault } from '../../domain/vaults/vault'
 import { createId } from './create-id'
 import { formatItem, parseItem } from './item-file'
 import { inParallel } from './in-parallel'
-import { listItemFiles } from './list-files'
+import { listItemFiles, listItemsIn } from './list-files'
 import { readIfExists, revisionOf, writeSafely } from './safe-write'
 import { decodeText } from './text'
 import { toFileError, VaultFileError } from './vault-file-error'
@@ -41,18 +42,27 @@ desktop.ini
 `,
 }
 
+const CHANGED = { status: 'changed-outside' } as const
+
 type Loaded<T> = { status: 'ready'; text: string; stored: T } | { status: 'problem'; problem: VaultProblem }
+
+/** Move um arquivo ou pasta para a lixeira do sistema. Se não conseguir, lança um erro. */
+export type MoveToTrash = (path: string) => Promise<void>
+
+const noTrash: MoveToTrash = () => Promise.reject(new Error('No trash is available here'))
 
 /** Lê e grava os arquivos do vault na pasta `root`. */
 export class VaultFiles implements VaultFilesPort {
   readonly #root: string
   readonly #newId: () => string
+  readonly #moveToTrash: MoveToTrash
   /** Duas gravações ao mesmo tempo poderiam passar juntas pela conferência. */
   readonly #inOrder = createWriteQueue()
 
-  constructor(root: string, newId: () => string = createId) {
+  constructor(root: string, newId: () => string = createId, moveToTrash: MoveToTrash = noTrash) {
     this.#root = root
     this.#newId = newId
+    this.#moveToTrash = moveToTrash
   }
 
   async readAll(): Promise<VaultContents> {
@@ -158,6 +168,46 @@ export class VaultFiles implements VaultFilesPort {
         toStored(path, newRevision, formatted.item),
       )
     })
+  }
+
+  removeCard(card: FileVersion): Promise<RemoveResult> {
+    return this.#inOrder(async () => {
+      if (kindOfPath(card.path) !== 'card') throw new Error(`Not a card: ${card.path}`)
+      return (await this.#findChange([card])) ?? this.#remove(card.path)
+    })
+  }
+
+  removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult> {
+    return this.#inOrder(async () => {
+      if (kindOfPath(deck.path) !== 'deck') throw new Error(`Not a deck: ${deck.path}`)
+      const folder = dirname(deck.path)
+      const { paths, problems } = await listItemsIn(this.#root, [folder])
+      if (problems[0]) return { status: 'problem', problem: problems[0] }
+
+      const expected = [deck, ...cards]
+      const known = new Set(expected.map(({ path }) => path))
+      const added = paths.filter((path) => !known.has(path))
+      // Um card que apareceu depois da confirmação não pode ir junto (RN-15).
+      if (added.length > 0) return { status: 'changed-outside' }
+      return (await this.#findChange(expected)) ?? this.#remove(folder)
+    })
+  }
+
+  /** `null` se os arquivos ainda são os que foram lidos, e o vault pode ser alterado. */
+  async #findChange(versions: readonly FileVersion[]): Promise<Exclude<RemoveResult, { status: 'removed' }> | null> {
+    const vault = await this.#loadVault()
+    if (vault.status === 'problem') return vault
+    const results = await inParallel([...versions], async ({ path, revision }) => {
+      const current = await this.#loadItem(path)
+      if (current.status === 'ready') return current.stored.revision === revision ? null : CHANGED
+      return current.problem.reason === 'missing' ? CHANGED : current
+    })
+    return results.find((result) => result !== null) ?? null
+  }
+
+  async #remove(path: string): Promise<RemoveResult> {
+    await this.#moveToTrash(join(this.#root, path))
+    return { status: 'removed' }
   }
 
   async #write<T>(

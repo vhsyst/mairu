@@ -1,0 +1,19 @@
+import type { VaultFilesPort, VaultIndexPort } from '../ports'
+import { findItem } from './find-item'
+import { CHANGED_OUTSIDE, explainFailure, type SaveOutcome } from './outcome'
+
+export async function editDeck(
+  deps: { files: Pick<VaultFilesPort, 'save'>; index: Pick<VaultIndexPort, 'item' | 'saveItem'> },
+  input: { id: string; revision: string; name: string; description: string },
+): Promise<SaveOutcome> {
+  const name = input.name.trim()
+  if (name === '') return { status: 'refused', reason: 'empty-name' }
+  const deck = findItem(deps.index, 'deck', input.id)
+  if (deck?.revision !== input.revision) return CHANGED_OUTSIDE
+
+  const value = { ...deck.value, name, description: input.description }
+  const result = await deps.files.save(deck, { kind: 'deck', value })
+  if (result.status !== 'saved') return explainFailure(result)
+  await deps.index.saveItem(result.stored)
+  return { status: 'saved', id: input.id }
+}
