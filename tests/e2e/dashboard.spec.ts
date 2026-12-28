@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
+import { press, screenshot } from './window-actions.ts'
 
 const CARDS = join('decks', 'verbs-dddddddddddd', 'cards')
 const CREATED = 'created: 2020-01-01T10:00:00-03:00'
@@ -18,22 +19,6 @@ function addCards(root: string): void {
   writeFileSync(join(root, CARDS, '..', 'deck.md'), `---\nid: dddddddddddd\nname: Verbs\nstories: []\n${CREATED}\n---\n`)
   for (const id of ['caaaaaaaaaaa', 'cbbbbbbbbbbb'])
     writeFileSync(join(root, CARDS, `${id}.md`), `---\nid: ${id}\n${CREATED}\n---\n\n${id}\n\n<!-- back -->\n\nverso\n`)
-}
-
-/** Só com Tab e Enter, como quem não usa o mouse (RNF-08). */
-async function press(window: Page, name: string): Promise<void> {
-  const target = window.getByRole('button', { name, exact: true })
-  await expect(target).toBeEnabled()
-  for (let step = 0; step < 40; step++) {
-    if ((await target.and(window.locator(':focus')).count()) > 0) return window.keyboard.press('Enter')
-    await window.keyboard.press('Tab')
-  }
-  throw new Error(`O Tab não chega a “${name}”`)
-}
-
-async function screenshot(window: Page, name: string): Promise<void> {
-  const folder = process.env['MAIRU_SCREENSHOTS']
-  if (folder) await window.screenshot({ path: join(folder, `${name}.png`), fullPage: true })
 }
 
 test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in one step', async ({}, testInfo) => {
@@ -54,7 +39,7 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     await expect(titles()).toHaveText(['Deck do dia', 'História atual', 'MAR', 'Decks'])
     await expect(review()).toContainText('Nada para revisar agora.')
     await expect(review().getByRole('button')).toHaveCount(0)
-    await screenshot(window, 'dashboard-empty')
+    await screenshot(window, 'dashboard-empty', true)
     await press(window, 'Ver decks')
     await expect(window.getByText('Nenhum deck ainda')).toBeVisible()
     await press(window, '← Painel')
@@ -65,7 +50,7 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     ;({ app, close } = await launchApp(packaged, data))
     window = await app.firstWindow()
     await expect(review()).toContainText('2 cards')
-    await screenshot(window, 'dashboard-wide')
+    await screenshot(window, 'dashboard-wide', true)
 
     // RNF-07: um clique depois de abrir o app.
     await window.getByRole('button', { name: 'Revisar', exact: true }).click()
@@ -80,7 +65,7 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     await expect
       .poll(() => window.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth'))
       .toBe(0)
-    await screenshot(window, 'dashboard-narrow')
+    await screenshot(window, 'dashboard-narrow', true)
     await press(window, 'Rever')
     await expect(window.getByRole('heading', { name: 'Rever hoje', exact: true })).toBeVisible()
     await expect(window.getByRole('group', { name: 'Frente' })).toBeFocused()

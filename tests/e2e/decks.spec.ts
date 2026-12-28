@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
+import { press, screenshot } from './window-actions.ts'
 
 /** As janelas de arquivos e a lixeira são do sistema: aqui, a lixeira é uma pasta do teste. */
 async function replaceSystem(app: ElectronApplication, chosen: string, trash: string): Promise<void> {
@@ -17,22 +18,6 @@ async function replaceSystem(app: ElectronApplication, chosen: string, trash: st
     },
     { chosen, trash },
   )
-}
-
-/** Só com Tab e Enter, como quem não usa o mouse (RNF-08). */
-async function press(window: Page, name: string): Promise<void> {
-  const target = window.getByRole('button', { name, exact: true })
-  await expect(target).toBeEnabled()
-  for (let step = 0; step < 40; step++) {
-    if ((await target.and(window.locator(':focus')).count()) > 0) return window.keyboard.press('Enter')
-    await window.keyboard.press('Tab')
-  }
-  throw new Error(`O Tab não chega a “${name}”`)
-}
-
-async function screenshot(window: Page, name: string): Promise<void> {
-  const folder = process.env['MAIRU_SCREENSHOTS']
-  if (folder) await window.screenshot({ path: join(folder, `${name}.png`) })
 }
 
 const noSidewaysScroll = (window: Page) =>

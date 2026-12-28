@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
+import { press, screenshot } from './window-actions.ts'
 
 const DECK = join('decks', 'verbs-dddddddddddd')
 
@@ -16,22 +17,6 @@ function createVault(root: string): void {
     join(root, DECK, 'cards', 'cccccccccccc.md'),
     `---\nid: cccccccccccc\n${created}\n---\n\n[climb](https://exemplo.com/climb) [bad](mailto:a@b.c)\n`,
   )
-}
-
-/** Só com Tab e Enter, como quem não usa o mouse (RNF-08). */
-async function press(window: Page, name: string, role: 'button' | 'link' = 'button'): Promise<void> {
-  const target = window.getByRole(role, { name, exact: true })
-  await expect(target).toBeEnabled()
-  for (let step = 0; step < 40; step++) {
-    if ((await target.and(window.locator(':focus')).count()) > 0) return window.keyboard.press('Enter')
-    await window.keyboard.press('Tab')
-  }
-  throw new Error(`O Tab não chega a “${name}”`)
-}
-
-async function screenshot(window: Page, name: string): Promise<void> {
-  const folder = process.env['MAIRU_SCREENSHOTS']
-  if (folder) await window.screenshot({ path: join(folder, `${name}.png`) })
 }
 
 test('RF-43, RF-44, RF-45, RN-44: records and manages MAR sessions with the keyboard', async ({}, testInfo) => {

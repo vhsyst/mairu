@@ -1,8 +1,9 @@
 import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { expect, type Page, test } from '@playwright/test'
+import { expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
+import { press, screenshot } from './window-actions.ts'
 
 const DECK = join('decks', 'verbs-dddddddddddd')
 
@@ -35,22 +36,6 @@ function history(root: string): (number | 'undo')[] {
     .flatMap((path) => readFileSync(join(root, 'history', path), 'utf8').trimEnd().split('\n'))
     .map((line) => JSON.parse(line) as { type: string; rating: number })
     .map(({ type, rating }) => (type === 'undo' ? 'undo' : rating))
-}
-
-/** Só com Tab e Enter, como quem não usa o mouse (RNF-08). */
-async function press(window: Page, name: string): Promise<void> {
-  const target = window.getByRole('button', { name, exact: true })
-  await expect(target).toBeEnabled()
-  for (let step = 0; step < 40; step++) {
-    if ((await target.and(window.locator(':focus')).count()) > 0) return window.keyboard.press('Enter')
-    await window.keyboard.press('Tab')
-  }
-  throw new Error(`O Tab não chega a “${name}”`)
-}
-
-async function screenshot(window: Page, name: string): Promise<void> {
-  const folder = process.env['MAIRU_SCREENSHOTS']
-  if (folder) await window.screenshot({ path: join(folder, `${name}.png`) })
 }
 
 test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever hoje"', async ({}, testInfo) => {

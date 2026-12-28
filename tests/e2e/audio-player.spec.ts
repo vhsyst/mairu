@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
+import { screenshot } from './window-actions.ts'
 
 const SAMPLE_RATE = 8000
 const VAULT_SETTINGS = JSON.stringify({
@@ -55,11 +56,6 @@ const read = (window: Page, card: number, property: string) =>
 
 const expectPaused = (window: Page, card: number, paused: boolean) =>
   expect.poll(() => read(window, card, 'paused')).toBe(paused)
-
-async function screenshot(window: Page, name: string): Promise<void> {
-  const folder = process.env['MAIRU_SCREENSHOTS']
-  if (folder) await window.screenshot({ path: join(folder, `${name}.png`) })
-}
 
 async function withDeck(
   packaged: boolean,
