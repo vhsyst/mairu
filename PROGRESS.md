@@ -5,9 +5,9 @@ Atualizado em: 2026-12-28
 ## Agora
 
 - **Etapa:** 1, vault, flashcards e MAR
-- **Tarefa em construção:** nenhuma. A T-18 foi concluída
-- **Próxima tarefa:** gerar a versão 0.1.0 com a skill `build`. Depois, usar o app por uma semana antes de começar as histórias
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. O instalador do Windows em `dist/` já tem o design novo, e o AppImage que está lá é anterior a ele.
+- **Tarefa em construção:** nenhuma. A versão 0.1.0 foi gerada e está em uso
+- **Próxima tarefa:** usar o app por uma semana e anotar o que incomodar. Depois, escrever as tarefas da etapa 2, histórias
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
 
 ## Tarefas
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: versão 0.1.0 gerada no Windows a partir do commit `8716fcb` e instalada para o usuário. `validate`, `test:e2e` e `test:package` passam, este também na cópia instalada. Pendente: AppImage com o design novo e testar no Linux.
 - 2026-12-28: T-18 concluída no Windows: design e logo novos em todas as telas, com o material em `docs/design/`. As metas do `perf` continuam cumpridas (resumo de MAR: 155 ms, p95, meta 200 ms). `validate`, `test:e2e` e `test:package` passam, e os ícones novos aparecem no app e no instalador. `README.md` criado, com fotos em `docs/imagens/`. Pendente: testar no Linux.
 - 2026-12-28: T-18 especificada, sem código: `docs/design.md` entrou no repositório, e a tarefa registra as etapas, os limites, a origem da logo e os pontos em que as imagens divergem do app. A primeira versão passou para depois dela. Pendente: tudo da T-18, a começar por copiar as imagens e a marca.
 - 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: testar no Linux.
 - 2026-12-28: T-16 concluída e testada no Windows: painel com "Rever hoje", deck do dia em destaque, lugar da história atual, MAR e acesso aos decks, também a 480 px. Abrir o app até o painel leva 1.141 ms (p95, meta 3.000 ms). Corrigido o foco do teclado, que às vezes se perdia após excluir um card ou uma sessão. Pendente: testar no Linux.
-- 2026-12-28: T-15 concluída e testada no Windows: registrar, editar, excluir e listar sessões de MAR, com o resumo da semana e do mês, só pelo teclado e a 480 px. Links abrem no navegador, também nos cards. Abrir o resumo leva 109 ms (p95, meta 200 ms). Corrigida uma tecla que se perdia logo após o card aparecer na revisão. Pendente: testar no Linux.
 
 ---
 
