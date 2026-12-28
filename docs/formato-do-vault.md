@@ -1,0 +1,224 @@
+# Formato do vault (versão 1)
+
+Este documento é a referência do que é gravado em disco. Mudou o formato? Mude aqui primeiro, aumente `format` e escreva a migração.
+
+Pastas, campos e valores são em inglês, iguais aos nomes no código. O conteúdo é o que você escrever.
+
+## Princípios
+
+1. Os arquivos são a fonte da verdade. O índice SQLite pode ser apagado e refeito a qualquer momento.
+2. Um item, um arquivo.
+3. Progresso é calculado a partir do histórico, nunca salvo como campo.
+4. Cada instalação do app escreve apenas no seu próprio arquivo de histórico.
+
+## Estrutura
+
+```text
+<vault>/
+├── mairu.json
+├── .gitattributes
+├── .gitignore
+├── stories/<slug>-<id>/story.md
+├── stories/<slug>-<id>/notes/<id>.md
+├── decks/<slug>-<id>/deck.md
+├── decks/<slug>-<id>/cards/<id>.md
+├── listening/<aaaa>/<aaaa-mm-dd>-<id>.md
+├── history/<aaaa-mm>/<device>.jsonl
+└── audio/<slug>-<hash8>.<ext>
+```
+
+O git não guarda pastas vazias. O app trata pasta ausente como vazia e a cria quando precisar.
+
+## Regras gerais
+
+- **Codificação:** UTF-8 sem BOM, quebras de linha LF.
+- **Ids:** 12 caracteres aleatórios em `a-z` e `0-9`. Nunca mudam nem são reutilizados.
+- **Slug:** até 40 caracteres em `a-z`, `0-9` e `-`, sem acento. É definido na criação e **não muda** se o título mudar. O id sempre vem do frontmatter, não do nome do arquivo.
+- **Datas com hora:** ISO 8601 com fuso, como `2026-12-28T10:33:05-03:00`. Compare sempre como instante, nunca como texto.
+- **Frontmatter:** YAML. Campos desconhecidos são preservados ao salvar.
+- **Gravação:** escrever em arquivo temporário na mesma pasta e renomear. O histórico usa acréscimo ao fim do arquivo, com `fsync`.
+- **Antes de sobrescrever:** conferir se o arquivo ainda é o que foi lido. Se mudou por fora, avisar e não gravar.
+
+## mairu.json
+
+```json
+{
+  "format": 1,
+  "id": "v8k2m4x7q1zt",
+  "name": "Inglês",
+  "review": {
+    "newPerDay": 10,
+    "retention": 0.9,
+    "dayStart": "04:00",
+    "fsrs": "FSRS-7",
+    "weights": null
+  }
+}
+```
+
+`weights: null` usa os valores padrão da biblioteca. Como uma atualização pode mudar esses valores, a versão do `ts-fsrs` fica fixa no `package.json`.
+
+Tema, tamanho da fonte, vaults recentes e id da instalação são da máquina, não do vault. Ficam na pasta de dados do app.
+
+## História
+
+```markdown
+---
+id: k3f9a1b2c3d4
+title: The Lighthouse
+audio: audio/the-lighthouse-1a2b3c4d.mp3
+created: 2026-12-28T10:00:00-03:00
+---
+
+<!-- part: p7x2m4k8q1za audio="audio/part-1-9f8e7d6c.mp3" -->
+
+The old man climbed the stairs.
+
+<!-- part: p3c5v7b9n2ms -->
+
+The light was already on.
+```
+
+- A ordem no arquivo é a ordem das partes.
+- Texto antes do primeiro marcador, ou arquivo sem marcadores, é tratado como uma parte. O id é gravado no próximo salvamento.
+- `audio` é opcional nos dois níveis.
+
+## Nota: grifo ou post-it
+
+```markdown
+---
+id: n1m2b3v4c5x6
+type: highlight
+part: p7x2m4k8q1za
+quote: climbed the stairs
+before: "The old man "
+after: "."
+position: 12
+color: yellow
+created: 2026-12-28T10:12:00-03:00
+---
+
+**climb** não precisa de "up" aqui.
+```
+
+- `type`: `highlight` (grifo) ou `sticky` (post-it geral). O post-it geral não tem `part`, `quote`, `before`, `after`, `position` nem `color`.
+- Corpo vazio em um grifo significa grifo sem nota.
+- `quote`, `before`, `after` e `position` se referem ao texto já renderizado, sem símbolos de Markdown. `before` e `after` têm até 32 caracteres.
+- Para localizar: procurar o trecho e desempatar pelo contexto, depois pela posição. Se não achar, com nota vira `sticky` com o trecho citado; sem nota, vai para a lista de problemas (RN-32).
+
+## Deck e card
+
+```markdown
+---
+id: a81c9d8e7f6g
+name: The Lighthouse
+stories: [k3f9a1b2c3d4]
+created: 2026-12-28T10:20:00-03:00
+---
+
+Descrição opcional.
+```
+
+```markdown
+---
+id: c5d6e7f8g9h0
+audio: audio/climb-5a6b7c8d.mp3
+created: 2026-12-28T10:21:00-03:00
+---
+
+He climbed the stairs.
+
+<!-- back -->
+
+Ele subiu as escadas.
+```
+
+- O deck de um card é a pasta em que ele está.
+- Ids em `stories` que não existem mais são ignorados.
+- O primeiro `<!-- back -->` sozinho em uma linha separa frente e verso.
+
+## Sessão de MAR
+
+```markdown
+---
+id: m9n8b7v6c5x4
+date: 2026-12-28
+title: Podcast sobre faróis
+link: https://exemplo.com/episodio
+minutes: 35
+comprehension: 3
+---
+
+"by the time" apareceu várias vezes.
+```
+
+`title` ou `link` é obrigatório. `comprehension` vai de 1 a 5. `date` é a data local, sem hora. O corpo é "o que ficou na cabeça".
+
+## Histórico
+
+Uma linha JSON por evento. A pasta é o mês do evento, e o arquivo é o id da instalação do app (`device`).
+
+```json
+{"id":"e1...","type":"review","card":"c5d6e7f8g9h0","rating":3,"at":"2026-12-28T10:33:05-03:00"}
+{"id":"e2...","type":"undo","target":"e1...","at":"2026-12-28T10:33:09-03:00"}
+{"id":"e3...","type":"part_read","story":"k3f9a1b2c3d4","part":"p7x2m4k8q1za","at":"..."}
+```
+
+| Tipo | Campos além de `id` e `at` |
+|---|---|
+| `review` | `card`, `rating` (1 Pular, 2 Difícil, 3 Moderado, 4 Fácil) |
+| `undo` | `target`: id de uma revisão |
+| `part_read`, `part_unread` | `story`, `part` |
+| `story_started`, `story_finished`, `story_reopened`, `story_reread` | `story` |
+
+**Leitura:** juntar todos os arquivos, descartar ids repetidos, remover as revisões desfeitas e ordenar por instante, com desempate por `id`. Eventos de itens que não existem mais são ignorados. Uma última linha incompleta é ignorada, e uma quebra de linha é gravada antes do próximo acréscimo.
+
+**O que é calculado**
+
+| Valor | Regra |
+|---|---|
+| Estado do FSRS | Aplicar as revisões do card em ordem, sem variação aleatória (`enableFuzz: false`) |
+| Em "Rever hoje" | A última revisão válida do card é Pular |
+| Vencimento exibido | O do FSRS, mas nunca antes do próximo dia de estudo (RN-27) |
+| Novos já usados hoje | Cards cuja primeira revisão foi no dia de estudo atual |
+| Parte lida | Último evento da parte é `part_read` e veio depois do último `story_reread` |
+| Estado da história | Último evento de história; `part_read` em uma não iniciada também a coloca em andamento |
+
+## Áudio
+
+O arquivo é copiado com nome `<slug>-<8 primeiros caracteres do SHA-256>.<ext>` e nunca é alterado. Trocar um áudio cria outro arquivo. Ao excluir um item, o áudio só vai para a lixeira do sistema se nada mais o usar. Se o arquivo faltar, o player mostra "áudio não encontrado".
+
+Os caminhos usam `/`, são relativos ao vault e não podem apontar para fora dele.
+
+## Arquivos do git
+
+O app cria os dois ao criar o vault e nunca os sobrescreve. Ele não executa comandos de git.
+
+`.gitattributes`
+
+```text
+* text=auto eol=lf
+*.mp3 binary
+*.m4a binary
+*.wav binary
+*.ogg binary
+*.opus binary
+*.flac binary
+```
+
+`.gitignore`
+
+```text
+*.tmp
+.DS_Store
+Thumbs.db
+desktop.ini
+```
+
+## Índice local
+
+Fica em `<dados do app>/indexes/<hash do caminho do vault>.sqlite`, fora do vault. Guarda tamanho e data de modificação de cada arquivo. Ao abrir o vault e ao voltar para a janela, só o que mudou é lido de novo, e só os cards afetados são recalculados.
+
+## Problemas
+
+Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter inválido, id repetido e grifo sem lugar.
