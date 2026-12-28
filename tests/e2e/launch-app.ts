@@ -31,10 +31,13 @@ export interface LaunchedApp {
   close(): Promise<void>
 }
 
-/** Abre o app com uma pasta de dados temporária, sem tocar nos dados reais do usuário. */
-export async function launchApp(packaged: boolean): Promise<LaunchedApp> {
+/**
+ * Abre o app com uma pasta de dados temporária, sem tocar nos dados reais do usuário. Com `dataFolder`,
+ * usa essa pasta e não a apaga, para poder reabrir o app.
+ */
+export async function launchApp(packaged: boolean, dataFolder?: string): Promise<LaunchedApp> {
   const target = packaged ? { executablePath: findPackagedApp() } : { args: [findCompiledEntry()] }
-  const userData = mkdtempSync(join(tmpdir(), 'mairu-e2e-'))
+  const userData = dataFolder ?? mkdtempSync(join(tmpdir(), 'mairu-e2e-'))
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] =>
@@ -42,7 +45,9 @@ export async function launchApp(packaged: boolean): Promise<LaunchedApp> {
         !['ELECTRON_RENDERER_URL', 'ELECTRON_RUN_AS_NODE', 'MAIRU_TEST_AUDIO', 'MAIRU_TEST_HIGHLIGHT'].includes(entry[0]),
     ),
   )
-  const removeUserData = () => rmSync(userData, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  const removeUserData = () => {
+    if (!dataFolder) rmSync(userData, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
+  }
   try {
     const app = await _electron.launch({
       ...target,

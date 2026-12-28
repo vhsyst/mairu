@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-11, início e vaults
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-11 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/main/index.ts`, `src/main/vault-index.ts`, `src/shared/ipc.ts` e as decisões abaixo que citam a T-11.
+- **Próxima tarefa:** T-12, decks e cards
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-12 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/main/open-vault.ts`, `src/main/ipc/vaults.ts`, `src/application/ports.ts`, `src/renderer/App.tsx` e as decisões abaixo que citam a T-12.
 
 ## Tarefas
 
@@ -28,7 +28,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-08 Domínio da revisão
 - [x] T-09 Índice
 - [x] T-10 Prova de sincronismo
-- [ ] T-11 Início e vaults
+- [x] T-11 Início e vaults
 - [ ] T-12 Decks e cards
 - [ ] T-13 Player
 - [ ] T-14 Revisão
@@ -47,7 +47,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: o `postinstall` roda `install-electron`, porque o Electron 45 não baixa mais o executável sozinho.
 - 2026-12-28: o better-sqlite3 13 já traz o binário pronto, igual para Node e Electron. O script que o recompilaria está recusado em `allowScripts`.
 - 2026-12-28: o preload é gerado em CommonJS (`index.cjs`), exigência do `sandbox`. A CSP só entra no build, porque o Vite usa scripts inline em desenvolvimento.
-- 2026-12-28: a página de teste de áudio (`features/audio-test`, `main/ipc/audio-test.ts`, `audioTest` no IPC e `MAIRU_TEST_AUDIO`) sai na T-13. O protocolo `media://` fica, e a T-11 troca a pasta raiz pelo vault aberto.
+- 2026-12-28: a página de teste de áudio (`features/audio-test`, `main/ipc/audio-test.ts`, `audioTest` no IPC e `MAIRU_TEST_AUDIO`) sai na T-13. O protocolo `media://` fica e serve o vault aberto; com `MAIRU_TEST_AUDIO`, serve a pasta do teste.
 - 2026-12-28: grifo sem nenhuma palavra vizinha igual só é aceito se for uma frase única no texto. Assim, um "the" apagado não pula para outra frase. Regra em `docs/formato-do-vault.md`.
 - 2026-12-28: a tela extrai o texto renderizado e pede a busca do grifo por IPC, porque o renderer não importa o `domain`.
 - 2026-12-28: a página de teste de grifo (`features/highlight-test`, `main/ipc/highlight-test.ts`, `highlightTest` no IPC e `MAIRU_TEST_HIGHLIGHT=1`) sai na etapa 3. Ficam `domain/notes`, `application/notes` e `features/notes`.
@@ -58,19 +58,27 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: o `appId` é `dev.vhsyst.mairu`, do domínio do usuário (vhsyst.dev), e aparece em `electron-builder.yml` e `src/main/index.ts`. Mudá-lo depois faz o Windows tratar o app como outro.
 - 2026-12-28: `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
 - 2026-12-28: `VaultFiles` (`infrastructure/vault`) cumpre a `VaultFilesPort`. Antes de cada gravação, ele relê o arquivo e o `mairu.json`, porque um `git pull` pode trazer um formato mais novo com o app aberto.
-- 2026-12-28: `HistoryFiles` (`infrastructure/vault`) cumpre a `HistoryPort` e recebe o id da instalação por parâmetro. A T-11 cria e guarda esse id, com 12 caracteres, na pasta de dados do app.
+- 2026-12-28: `HistoryFiles` (`infrastructure/vault`) cumpre a `HistoryPort` e recebe o id da instalação por parâmetro, vindo de `loadInstallationId` (`infrastructure/app-data`).
 - 2026-12-28: `readAll` do histórico devolve os eventos por arquivo, e `mergeHistory` (`domain/history`) os junta. O índice usa a mesma função, em vez de repetir a regra em SQL.
 - 2026-12-28: para gerar o `at` de um evento, use `formatDateTime(date, -date.getTimezoneOffset())`, de `domain/vaults/date-time.ts`.
 - 2026-12-28: `createScheduler` (`domain/review`) é criado uma vez por vault e calcula o `Schedule` de cada card; `buildDailyQueue` monta as filas.
 - 2026-12-28: `buildDailyQueue` recebe todos os cards do vault, porque os respondidos hoje contam no limite de novos. Para obter "hoje", use `studyDayOf` com o `at` atual, no fuso da máquina.
-- 2026-12-28: `VaultIndex` (`infrastructure/index`) cumpre a `VaultIndexPort`. Quem grava um arquivo chama depois `saveItem` ou `addEvent`. Na T-11, chame `sync` ao abrir, ao voltar para a janela e ao salvar o `mairu.json`, e mostre o andamento, que vem em `onProgress`.
+- 2026-12-28: `VaultIndex` (`infrastructure/index`) cumpre a `VaultIndexPort`. Quem grava um arquivo chama depois `saveItem` ou `addEvent`. O `OpenVault` chama `sync` ao abrir e ao voltar para a janela. Quem salvar o `mairu.json` precisa chamá-lo também.
 - 2026-12-28: a atualização do índice roda em um worker (`main/vault-index.ts`), e as consultas, no processo principal. O WAL deixa consultar o índice anterior enquanto o novo é gravado.
 - 2026-12-28: excluir um item não tem método no índice: o próximo `sync` percebe. Rever na T-12.
 - 2026-12-28: `vault-index` é uma segunda entrada do build, para o `perf` e o `test:e2e` abrirem o índice sem tela. Ao mudar as tabelas, aumente `INDEX_VERSION` em `index-database.ts`.
 - 2026-12-28: `tests/vault-sync.test.ts` executa o git de verdade, então o `npm test` exige o git instalado. O app continua sem executá-lo.
+- 2026-12-28: `OpenVault` (`main/open-vault.ts`) guarda o vault aberto. As ações das telas usam `parts` (arquivos, histórico e índice), que é `null` sem vault. Toda mudança de estado vai para a tela por `vaults:state-changed`.
+- 2026-12-28: `refresh` só avisa a tela se o nome do vault mudar. Na T-12, avise também quando os itens mudarem por fora, para as listas se atualizarem.
+- 2026-12-28: a pasta escolhida vira o vault, sem subpasta. Ela precisa estar vazia, mas arquivos ocultos, README e LICENSE são aceitos, para servir a um repositório recém-clonado.
+- 2026-12-28: o id da instalação é guardado por nome de computador, porque copiar a pasta de dados para outra máquina repetiria o id e causaria conflito no histórico.
+- 2026-12-28: só uma janela do app por pasta de dados, porque dois processos gravariam no mesmo histórico. O `npm run dev` usa `Mairú Dev`, para rodar junto com o app instalado.
+- 2026-12-28: a tela não envia caminhos livres: só abre pastas dos recentes ou escolhidas na janela do sistema.
+- 2026-12-28: `zustand` 5.1.1, já previsto na stack, guarda o estado dos vaults na tela.
 
 ## Problemas conhecidos
 
+- Dois computadores com o mesmo nome e a pasta de dados copiada de um para o outro ainda teriam o mesmo id de instalação.
 - O AppImage só foi testado no Fedora do WSL. Falta um Linux comum: o usuário testará no CachyOS.
 - `npm audit` acusa 8 falhas (1 alta, no `tar`), todas nas dependências do electron-builder, que não vão para o app. Sem correção na versão 26 atual.
 - O áudio por `media://` ainda não foi verificado no Linux.
@@ -81,11 +89,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-11 concluída e testada no Windows, também no app empacotado: criar, abrir, trocar e reabrir o último vault, com aviso de problemas. Pendente: testar no Linux.
 - 2026-12-28: T-10 concluída e testada no Windows: dois clones alterados em paralelo se juntam sem conflito e calculam o mesmo deck do dia. Nenhuma mudança no app foi necessária. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-09 concluída e testada no Windows, também no app empacotado: montar, atualizar e refazer o índice em um worker. Refazer leva 9,6 s (p95 10,3 s, meta 15 s). Ainda não está ligada à tela. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-08 concluída e testada no Windows: vencimento, dia de estudo, deck do dia, limite de novos e "Rever hoje". Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-07 concluída e testada no Windows: acréscimo, leitura e junção do histórico, e desfazer. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
-- 2026-12-28: T-06 concluída e testada no Windows: leitura e gravação de todos os tipos de arquivo, menos o histórico. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 
 ---
 

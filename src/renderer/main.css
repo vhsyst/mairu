@@ -3,3 +3,8 @@
 ::highlight(note) {
   background-color: #fde047;
 }
+
+body {
+  background-color: var(--color-stone-50);
+  color: var(--color-stone-900);
+}

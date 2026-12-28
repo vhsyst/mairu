@@ -1,8 +1,13 @@
+import { hostname } from 'node:os'
+import { join } from 'node:path'
 import { app, BrowserWindow } from 'electron'
+import { IPC_CHANNELS } from '../shared/ipc'
 import { getTestAudioRoot, registerAudioTestIpc } from './ipc/audio-test'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
-import { registerSystemIpc } from './ipc/system'
+import { registerVaultsIpc } from './ipc/vaults'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
+import { OpenVault } from './open-vault'
+import { createVaultIndex } from './vault-index'
 import { createMainWindow } from './window'
 
 registerMediaScheme()
@@ -10,18 +15,42 @@ registerMediaScheme()
 // O mesmo appId do electron-builder.yml: junta a janela ao atalho na barra de tarefas do Windows.
 if (app.isPackaged) app.setAppUserModelId('dev.vhsyst.mairu')
 
+// O `npm run dev` tem dados próprios, para não se misturar com o app instalado.
+if (process.env['ELECTRON_RENDERER_URL']) app.setPath('userData', join(app.getPath('appData'), 'Mairú Dev'))
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })
 
-void app.whenReady().then(() => {
-  registerSystemIpc()
+// Dois processos gravariam no mesmo arquivo do histórico.
+if (app.requestSingleInstanceLock()) void app.whenReady().then(start)
+else app.quit()
+
+function start(): void {
+  const vaults = new OpenVault({
+    dataFolder: app.getPath('userData'),
+    computer: hostname(),
+    createIndex: createVaultIndex,
+    onChange: (state) => {
+      for (const window of BrowserWindow.getAllWindows())
+        window.webContents.send(IPC_CHANNELS.vaultsStateChanged, state)
+    },
+  })
+
+  registerVaultsIpc(vaults, vaults.start())
   registerAudioTestIpc()
   registerHighlightTestIpc()
-  handleMediaRequests(getTestAudioRoot)
+  handleMediaRequests(() => getTestAudioRoot() ?? vaults.parts?.root ?? null)
   createMainWindow()
 
+  app.on('browser-window-focus', () => void vaults.refresh())
+  app.on('second-instance', () => {
+    const [window] = BrowserWindow.getAllWindows()
+    if (!window) return createMainWindow()
+    if (window.isMinimized()) window.restore()
+    window.focus()
+  })
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createMainWindow()
   })
-})
+}

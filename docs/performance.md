@@ -42,3 +42,5 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-09 | a mesma | Só o vault, com índice pronto (10 vezes) | 785 ms | 837 ms | sim | Montar as filas do dia leva cerca de 100 ms |
 | 2026-12-28 | T-09 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 1.160 ms | 1.444 ms | sem meta | Mais lento que o protótipo da T-04 (805 ms) |
 | 2026-12-28 | T-09 | a mesma | Refazer o índice do zero (3 vezes) | 9.577 ms | 10.269 ms | sim | Era 14.706 ms antes de criar os índices do SQLite só no fim. Pausa de cerca de 22 ms no processo principal |
+| 2026-12-28 | T-11 | a mesma | Abrir o app, com índice pronto (10 vezes) | 1.275 ms | 1.451 ms | sim | Com a tela Início. O índice não mudou, e a janela leva 382 ms para carregar |
+| 2026-12-28 | T-11 | a mesma | Só o vault, com índice pronto (10 vezes) | 867 ms | 1.067 ms | sim | Mesmo código da T-09 (785 ms) |
