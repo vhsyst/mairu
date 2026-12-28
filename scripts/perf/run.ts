@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { cpus, release, tmpdir, type } from 'node:os'
 import { join } from 'node:path'
@@ -13,6 +13,7 @@ import {
   simulatePull,
   VAULT_END,
 } from './generate-vault.ts'
+import { indexPathOf } from '../../src/infrastructure/index/index-path.ts'
 import type { LaunchRequest, LaunchResult } from './launch-app.ts'
 import { median, percentile } from './stats.ts'
 
@@ -34,7 +35,7 @@ const shouldRun = (operation: string) => requested.length === 0 || requested.inc
 
 const folder = join(tmpdir(), 'mairu-perf')
 const vault = join(folder, 'vault')
-const index = join(folder, 'index.sqlite')
+const index = indexPathOf(folder, vault)
 const output = join(folder, 'result.json')
 // Só existe enquanto o vault está íntegro. Uma medição interrompida faz o vault ser gerado de novo.
 const marker = join(folder, 'vault-ready.json')
@@ -45,7 +46,7 @@ type Launch = LaunchResult & { startedAt: number }
 
 function launch(): Launch {
   rmSync(output, { force: true })
-  const request: LaunchRequest = { vault, index, output, userData: join(folder, 'user-data'), now: VAULT_END }
+  const request: LaunchRequest = { vault, dataFolder: folder, output, userData: join(folder, 'user-data'), now: VAULT_END }
   const env: Record<string, string | undefined> = { ...process.env, MAIRU_PERF_REQUEST: JSON.stringify(request) }
   delete env['ELECTRON_RENDERER_URL']
   delete env['ELECTRON_RUN_AS_NODE']
@@ -83,7 +84,7 @@ function report(name: string, target: number | null, values: number[]): void {
 }
 
 function reportPhases(launches: Launch[]): void {
-  const phases = ['scan', 'read', 'index', 'schedule', 'queue'] as const
+  const phases = ['sync', 'queue', 'blocked'] as const
   const text = phases.map((phase) => `${phase} ${Math.round(median(launches.map((l) => l.vault.ms[phase])))}`)
   console.log(`  etapas, em mediana (ms): ${text.join(', ')}`)
 }
@@ -128,8 +129,8 @@ function measureOpen(): void {
   console.log(`  até a janela carregar, em mediana: ${Math.round(median(opens.map((l) => l.windowLoadedAt - l.startedAt)))} ms`)
   report('Só o vault, com índice pronto', 2_000, vaultTime(opens))
   reportPhases(opens)
-  const { files, dueToday, reviewAgain, newCards } = opens[0]!.vault
-  console.log(`  vault: ${files} arquivos, ${dueToday} cards vencidos, ${reviewAgain} em "Rever hoje", ${newCards} novos`)
+  const { dueToday, reviewAgain, newCards } = opens[0]!.vault
+  console.log(`  vault: ${dueToday} cards vencidos, ${reviewAgain} em "Rever hoje", ${newCards} novos`)
 }
 
 function measurePull(): void {
@@ -145,7 +146,13 @@ function measurePull(): void {
   )
   rmSync(marker)
   try {
-    const updates = measure(RUNS, (run) => simulatePull(vault, pulls[run] ?? [], random))
+    const updates = measure(RUNS, (run) => {
+      const cards = pulls[run] ?? []
+      simulatePull(vault, cards, random)
+      // Um arquivo recém-alterado seria relido também na execução seguinte.
+      const past = new Date(Date.now() - 10_000)
+      for (const path of [PULLED_HISTORY, ...cards.map((card) => card.path)]) utimesSync(join(vault, path), past, past)
+    })
     const wrong = updates.find(
       (l) => l.vault.changedFiles !== CHANGED_CARDS + 1 || l.vault.scheduledCards !== CHANGED_CARDS,
     )

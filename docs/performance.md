@@ -26,7 +26,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 - "Abrir o app" vai do início do processo até a janela carregar e o vault ser lido. Não inclui desenhar o painel, que ainda não existe.
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
 - Com 10 execuções, o p95 é a mais lenta delas.
-- A leitura e o índice medidos são um protótipo (`scripts/perf/open-vault.ts`), até as T-06 a T-09.
+- O índice é atualizado em um worker. "blocked" é a maior pausa do processo principal nesse tempo, que travaria a janela.
 
 ## Histórico
 
@@ -38,3 +38,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-04 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 805 ms | 1.056 ms | sem meta | Simula um `git pull` |
 | 2026-12-28 | T-04 | a mesma | Refazer o índice do zero (10 vezes) | 12.845 ms | 14.595 ms | sim | FSRS 5,9 s, interpretar e gravar 4,7 s, ler 1,8 s |
 | 2026-12-28 | T-06 | a mesma | Ler e validar os 23.400 itens do vault, sem histórico nem índice (6 vezes, em Node) | 2.835 ms | 3.583 ms | sem meta | Leitor definitivo. Só ocorre ao refazer o índice |
+| 2026-12-28 | T-09 | a mesma | Abrir o app, com índice pronto (10 vezes) | 1.163 ms | 1.207 ms | sim | Índice definitivo, em um worker |
+| 2026-12-28 | T-09 | a mesma | Só o vault, com índice pronto (10 vezes) | 785 ms | 837 ms | sim | Montar as filas do dia leva cerca de 100 ms |
+| 2026-12-28 | T-09 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 1.160 ms | 1.444 ms | sem meta | Mais lento que o protótipo da T-04 (805 ms) |
+| 2026-12-28 | T-09 | a mesma | Refazer o índice do zero (3 vezes) | 9.577 ms | 10.269 ms | sim | Era 14.706 ms antes de criar os índices do SQLite só no fim. Pausa de cerca de 22 ms no processo principal |
