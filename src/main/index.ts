@@ -7,6 +7,9 @@ import { createMainWindow } from './window'
 
 registerMediaScheme()
 
+// O mesmo appId do electron-builder.yml: junta a janela ao atalho na barra de tarefas do Windows.
+if (app.isPackaged) app.setAppUserModelId('dev.vhsyst.mairu')
+
 app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit()
 })

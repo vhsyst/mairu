@@ -4,10 +4,10 @@ Atualizado em: 2026-12-28
 
 ## Agora
 
-- **Etapa:** 0, provas técnicas
+- **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-05, instalador
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-05 ainda não tem plano: comece lendo-a em `docs/tarefas.md`.
+- **Próxima tarefa:** T-06, leitura e escrita do vault
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-06 ainda não tem plano: comece lendo-a em `docs/tarefas.md` e o `docs/formato-do-vault.md`.
 
 ## Tarefas
 
@@ -19,7 +19,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-02 Áudio
 - [x] T-03 Grifo
 - [x] T-04 Vault grande
-- [ ] T-05 Instalador
+- [x] T-05 Instalador
 
 **Etapa 1: vault, flashcards e MAR**
 
@@ -54,9 +54,15 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `yaml` 2.9.1 para ler e gravar o frontmatter, aprovado pelo usuário. Usado na T-04 e na T-06.
 - 2026-12-28: os scripts de `scripts/perf/` rodam em TypeScript direto, sem build, porque o Node 24 e o Electron 45 aceitam. Por isso importam com `.ts` no fim.
 - 2026-12-28: `scripts/perf/open-vault.ts` é um protótipo. Depois da T-09, o `perf` passa a usar o código de `src/` e esse arquivo sai.
+- 2026-12-28: `electron-builder` 26.18.0 e `@playwright/test` 1.66.1, já previstos na stack. O Playwright abre o Electron do projeto e não baixa navegadores.
+- 2026-12-28: o AppImage usa o runtime 1.0.3 (`toolsets`), ainda beta no electron-builder. O padrão exige `libfuse2`, que falta no Fedora 45, e o app não abria.
+- 2026-12-28: o `appId` é `dev.vhsyst.mairu`, do domínio do usuário (vhsyst.dev), e aparece em `electron-builder.yml` e `src/main/index.ts`. Mudá-lo depois faz o Windows tratar o app como outro.
+- 2026-12-28: `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
 
 ## Problemas conhecidos
 
+- O AppImage só foi testado no Fedora do WSL. Falta um Linux comum: o usuário testará no CachyOS.
+- `npm audit` acusa 8 falhas (1 alta, no `tar`), todas nas dependências do electron-builder, que não vão para o app. Sem correção na versão 26 atual.
 - O áudio por `media://` ainda não foi verificado no Linux.
 - O grifo ainda não foi verificado no Linux.
 - Uma palavra comum grifada e apagada ainda pode pular para outra igual que tenha a mesma vizinha, como "in the".
@@ -66,11 +72,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-05 concluída. Windows: instalado, testado com SQLite, ícones conferidos e desinstalado, sem apagar os dados. Linux: AppImage gerado e aberto com janela no Fedora do WSL. Pendente: CachyOS.
 - 2026-12-28: T-04 concluída no Windows: com o vault grande, o app abre em 1,0 s (p95 1,2 s, meta 3 s). Números em `docs/performance.md`.
 - 2026-12-28: T-03 concluída e verificada no Windows, em dev e no build: negrito no meio, texto inserido antes, trecho repetido e trecho apagado. Testada também pelo usuário. T-04 planejada, sem código. Pendente: Linux.
 - 2026-12-28: T-02 concluída e verificada no Windows, em dev e no build: saltos, 0,5x a 2x e recusa fora da pasta. Tom conferido de ouvido pelo usuário. Pendente: Linux.
 - 2026-12-28: T-01 concluída e verificada no Windows: janela, SQLite, `validate`, lint das camadas e hook de commit.
-- 2026-12-28: arquitetura definida em `docs/arquitetura.md`; pastas, código, scripts, vault e commits em inglês.
 
 ---
 

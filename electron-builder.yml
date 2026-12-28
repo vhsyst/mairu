@@ -1,0 +1,58 @@
+appId: dev.vhsyst.mairu
+productName: Mairú
+# Sem acento nos nomes de arquivo, para evitar problemas em terminais e zips.
+executableName: mairu
+artifactName: mairu-${version}-${os}-${arch}.${ext}
+
+directories:
+  output: dist
+  buildResources: build
+
+files:
+  - out/**
+  - package.json
+  # O ícone da janela, lido por src/main/window.ts.
+  - build/icon.ico
+  - build/icons/512x512.png
+  # Do better-sqlite3, só o necessário para rodar: sem código C e sem os binários de outros sistemas.
+  - '!node_modules/better-sqlite3/{deps,src,binding.gyp}'
+  - '!node_modules/node-addon-api'
+  - '!node_modules/better-sqlite3/prebuilds/*'
+  - node_modules/better-sqlite3/prebuilds/${platform}-${arch}.node
+
+# Um módulo nativo não carrega de dentro do asar.
+asarUnpack:
+  - '**/*.node'
+
+# O better-sqlite3 já traz o binário pronto para o Electron.
+npmRebuild: false
+
+# O app não usa rede: sem publicação nem atualização automática.
+publish: null
+
+win:
+  icon: build/icon.ico
+  target:
+    - target: nsis
+      arch: x64
+
+nsis:
+  oneClick: true
+  perMachine: false
+  deleteAppDataOnUninstall: false
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  shortcutName: Mairú
+
+linux:
+  icon: build/icons
+  category: Education
+  # Liga a janela ao atalho, com o desktopName do package.json.
+  syncDesktopName: true
+  target:
+    - target: AppImage
+      arch: x64
+
+# O runtime antigo do AppImage exige libfuse2, que distribuições atuais não trazem mais.
+toolsets:
+  appimage: 1.0.3
