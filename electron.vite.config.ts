@@ -28,7 +28,14 @@ function contentSecurityPolicy(): Plugin {
 }
 
 export default defineConfig({
-  main: {},
+  main: {
+    build: {
+      rollupOptions: {
+        // O índice é uma segunda entrada para as medições e os testes o abrirem sem passar pela tela.
+        input: { index: 'src/main/index.ts', 'vault-index': 'src/main/vault-index.ts' },
+      },
+    },
+  },
   // Com sandbox, o preload precisa ser CommonJS e não pode carregar pacotes.
   preload: {
     build: {

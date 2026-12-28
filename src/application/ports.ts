@@ -3,6 +3,7 @@ import type { Deck } from '../domain/decks/deck'
 import type { HistoryEvent } from '../domain/history/history-event'
 import type { ListeningSession } from '../domain/listening/listening-session'
 import type { Note } from '../domain/notes/note'
+import type { Schedule } from '../domain/review/schedule'
 import type { Story } from '../domain/stories/story'
 import type { Vault } from '../domain/vaults/vault'
 
@@ -30,6 +31,8 @@ export type StoredItem = VaultItem &
     /** Arquivo da história de uma nota ou do deck de um card. */
     parentPath: string | null
   }
+
+export type StoredItemOf<K extends ItemKind> = Extract<StoredItem, { kind: K }>
 
 export interface StoredVault {
   revision: string
@@ -120,4 +123,52 @@ export interface HistoryPort {
   read(path: string): Promise<HistoryFileContents>
   /** Grava no arquivo desta instalação, no mês do evento. */
   append(event: HistoryEvent): Promise<AppendResult>
+}
+
+export interface SyncProgress {
+  phase: 'reading' | 'scheduling'
+  done: number
+  total: number
+}
+
+export type SyncResult =
+  | {
+      status: 'ready'
+      vault: StoredVault
+      /** Arquivos lidos de novo ou que saíram do vault. */
+      changedFiles: number
+      scheduledCards: number
+    }
+  /** Sem um `mairu.json` válido, o índice não pode ser consultado. */
+  | { status: 'problem'; problem: VaultProblem }
+
+/** O que `buildDailyQueue` precisa saber de cada card. */
+export interface IndexedCard {
+  id: string
+  created: string
+  deckPath: string
+  schedule: Schedule | null
+}
+
+/**
+ * O índice do vault aberto, que pode ser refeito a qualquer momento (RN-48). As consultas só valem
+ * depois do primeiro `sync`. Grave sempre no arquivo primeiro e aqui depois.
+ */
+export interface VaultIndexPort {
+  /** Lê o que mudou por fora. Chame ao abrir o vault, ao voltar para a janela e ao salvar o `mairu.json`. */
+  sync(onProgress?: (progress: SyncProgress) => void): Promise<SyncResult>
+  /** Descarta tudo e lê o vault inteiro de novo. */
+  rebuild(onProgress?: (progress: SyncProgress) => void): Promise<SyncResult>
+  items<K extends ItemKind>(kind: K): StoredItemOf<K>[]
+  /** `null` se não existe ou se o id está repetido. */
+  item(id: string): StoredItem | null
+  /** Todos os cards, como `buildDailyQueue` precisa. */
+  cards(): IndexedCard[]
+  scheduleOf(cardId: string): Schedule | null
+  problems(): VaultProblem[]
+  /** Um item que `VaultFilesPort` acabou de salvar. */
+  saveItem(item: StoredItem): Promise<void>
+  /** Um evento que `HistoryPort` acabou de gravar em `path`. Recalcula os cards afetados. */
+  addEvent(path: string, event: HistoryEvent): Promise<void>
+  close(): Promise<void>
 }

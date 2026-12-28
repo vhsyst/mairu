@@ -232,8 +232,12 @@ desktop.ini
 
 Fica em `<dados do app>/indexes/<hash do caminho do vault>.sqlite`, fora do vault. Guarda tamanho e data de modificação de cada arquivo. Ao abrir o vault e ao voltar para a janela, só o que mudou é lido de novo, e só os cards afetados são recalculados.
 
+- Um arquivo alterado menos de 2 s antes da leitura é lido de novo na próxima vez, porque outra mudança poderia deixá-lo com a mesma data.
+- Se `retention`, `weights`, `dayStart`, `fsrs` ou a versão do `ts-fsrs` mudar, todos os cards são recalculados.
+- Um índice danificado ou de outra versão do app é refeito sozinho.
+
 ## Problemas
 
 Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter, campo ou marcador inválido, texto que não é UTF-8, id repetido (todos os arquivos envolvidos) e grifo sem lugar.
 
-Se o problema for no `mairu.json`, o vault não abre: sem ele, não dá para saber a versão do formato (RN-54).
+Se o problema for no `mairu.json`, o vault não abre: sem ele, não dá para saber a versão do formato (RN-54). Isso inclui `weights` na quantidade certa, mas com valores que o FSRS não consegue usar.

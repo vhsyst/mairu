@@ -65,10 +65,10 @@ Crie portas só para o que está fora do código: arquivos, índice, relógio e 
 | 1 | `renderer/features/review/ReviewScreen.tsx` | O botão chama `window.mairu.review.answerCard(...)` |
 | 2 | `preload/index.ts` | Repassa o pedido pelo canal IPC |
 | 3 | `main/ipc/review.ts` | Confere os dados recebidos e chama a ação |
-| 4 | `application/review/answer-card.ts` | Coordena: grava a resposta, recalcula e atualiza o índice |
-| 5 | `domain/review/schedule.ts` | Calcula o novo vencimento (RN-16, RN-27) |
-| 6 | `infrastructure/vault/history-files.ts` | Acrescenta a linha no arquivo do histórico |
-| 7 | `infrastructure/index/card-index.ts` | Atualiza o SQLite |
+| 4 | `application/review/answer-card.ts` | Coordena: grava a resposta no arquivo e depois a registra no índice |
+| 5 | `infrastructure/vault/history-files.ts` | Acrescenta a linha no arquivo do histórico |
+| 6 | `infrastructure/index/vault-index.ts` | Guarda o evento no SQLite e pede o recálculo dos cards afetados |
+| 7 | `domain/review/schedule.ts` | Calcula o novo vencimento (RN-16, RN-27) |
 | 8 | `ReviewScreen.tsx` | Recebe o próximo card e o mostra |
 
 O passo 4, em código:
@@ -79,15 +79,15 @@ export interface HistoryPort {
   append(event: HistoryEvent): Promise<AppendResult>
 }
 
-export interface CardIndexPort {
-  addEvent(event: HistoryEvent): void
-  reviewsOf(cardId: string): ReviewEvent[]
-  updateSchedule(cardId: string, schedule: Schedule | null): void
+export interface VaultIndexPort {
+  addEvent(path: string, event: HistoryEvent): Promise<void>
+  scheduleOf(cardId: string): Schedule | null
+  // ...
 }
 
 // application/review/answer-card.ts: a ação
 export async function answerCard(
-  deps: { history: HistoryPort; index: CardIndexPort; scheduler: ReviewScheduler; now: () => string; newId: () => string },
+  deps: { history: HistoryPort; index: VaultIndexPort; now: () => string; newId: () => string },
   input: { cardId: string; rating: Rating },
 ) {
   const event: ReviewEvent = {
@@ -99,11 +99,8 @@ export async function answerCard(
   }
   const result = await deps.history.append(event)
   if (result.status !== 'saved') return result
-  deps.index.addEvent(event)
-  const reviews = deps.index.reviewsOf(input.cardId)
-  const schedule = deps.scheduler.scheduleOf(reviews)
-  deps.index.updateSchedule(input.cardId, schedule)
-  return { status: 'saved', schedule }
+  await deps.index.addEvent(result.path, event)
+  return { status: 'saved', schedule: deps.index.scheduleOf(input.cardId) }
 }
 ```
 

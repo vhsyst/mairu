@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-09, índice
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-09 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, "Índice local" em `docs/formato-do-vault.md`, as decisões abaixo que citam a T-09, `src/domain/review/` e o protótipo `scripts/perf/open-vault.ts`.
+- **Próxima tarefa:** T-10, prova de sincronismo
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-10 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/infrastructure/index/vault-index.ts`, `tests/vault-index.test.ts` e a decisão abaixo sobre `buildDailyQueue`.
 
 ## Tarefas
 
@@ -26,7 +26,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-06 Leitura e escrita do vault
 - [x] T-07 Histórico
 - [x] T-08 Domínio da revisão
-- [ ] T-09 Índice
+- [x] T-09 Índice
 - [ ] T-10 Prova de sincronismo
 - [ ] T-11 Início e vaults
 - [ ] T-12 Decks e cards
@@ -53,18 +53,20 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: a página de teste de grifo (`features/highlight-test`, `main/ipc/highlight-test.ts`, `highlightTest` no IPC e `MAIRU_TEST_HIGHLIGHT=1`) sai na etapa 3. Ficam `domain/notes`, `application/notes` e `features/notes`.
 - 2026-12-28: `yaml` 2.9.1 para ler e gravar o frontmatter, aprovado pelo usuário. Usado na T-04 e na T-06.
 - 2026-12-28: os scripts de `scripts/perf/` rodam em TypeScript direto, sem build, porque o Node 24 e o Electron 45 aceitam. Por isso importam com `.ts` no fim.
-- 2026-12-28: `scripts/perf/open-vault.ts` é um protótipo. Depois da T-09, o `perf` passa a usar o código de `src/` e esse arquivo sai.
 - 2026-12-28: `electron-builder` 26.18.0 e `@playwright/test` 1.66.1, já previstos na stack. O Playwright abre o Electron do projeto e não baixa navegadores.
 - 2026-12-28: o AppImage usa o runtime 1.0.3 (`toolsets`), ainda beta no electron-builder. O padrão exige `libfuse2`, que falta no Fedora 45, e o app não abria.
 - 2026-12-28: o `appId` é `dev.vhsyst.mairu`, do domínio do usuário (vhsyst.dev), e aparece em `electron-builder.yml` e `src/main/index.ts`. Mudá-lo depois faz o Windows tratar o app como outro.
 - 2026-12-28: `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
 - 2026-12-28: `VaultFiles` (`infrastructure/vault`) cumpre a `VaultFilesPort`. Antes de cada gravação, ele relê o arquivo e o `mairu.json`, porque um `git pull` pode trazer um formato mais novo com o app aberto.
-- 2026-12-28: a T-09 precisa guardar os ids repetidos no índice: só `readAll` os detecta, e `save` não.
 - 2026-12-28: `HistoryFiles` (`infrastructure/vault`) cumpre a `HistoryPort` e recebe o id da instalação por parâmetro. A T-11 cria e guarda esse id, com 12 caracteres, na pasta de dados do app.
-- 2026-12-28: `readAll` do histórico devolve os eventos por arquivo, e `mergeHistory` (`domain/history`) os junta. Na T-09, o índice precisa seguir as mesmas regras de id repetido e `undo`, e ignorar eventos de itens excluídos.
+- 2026-12-28: `readAll` do histórico devolve os eventos por arquivo, e `mergeHistory` (`domain/history`) os junta. O índice usa a mesma função, em vez de repetir a regra em SQL.
 - 2026-12-28: para gerar o `at` de um evento, use `formatDateTime(date, -date.getTimezoneOffset())`, de `domain/vaults/date-time.ts`.
-- 2026-12-28: `createScheduler` (`domain/review`) é criado uma vez por vault e calcula o `Schedule` de cada card; `buildDailyQueue` monta as filas. O índice pode guardar o `Schedule`, mas precisa recalcular tudo se `retention`, `weights` ou `dayStart` mudarem.
+- 2026-12-28: `createScheduler` (`domain/review`) é criado uma vez por vault e calcula o `Schedule` de cada card; `buildDailyQueue` monta as filas.
 - 2026-12-28: `buildDailyQueue` recebe todos os cards do vault, porque os respondidos hoje contam no limite de novos. Para obter "hoje", use `studyDayOf` com o `at` atual, no fuso da máquina.
+- 2026-12-28: `VaultIndex` (`infrastructure/index`) cumpre a `VaultIndexPort`. Quem grava um arquivo chama depois `saveItem` ou `addEvent`. Na T-11, chame `sync` ao abrir, ao voltar para a janela e ao salvar o `mairu.json`, e mostre o andamento, que vem em `onProgress`.
+- 2026-12-28: a atualização do índice roda em um worker (`main/vault-index.ts`), e as consultas, no processo principal. O WAL deixa consultar o índice anterior enquanto o novo é gravado.
+- 2026-12-28: excluir um item não tem método no índice: o próximo `sync` percebe. Rever na T-12.
+- 2026-12-28: `vault-index` é uma segunda entrada do build, para o `perf` e o `test:e2e` abrirem o índice sem tela. Ao mudar as tabelas, aumente `INDEX_VERSION` em `index-database.ts`.
 
 ## Problemas conhecidos
 
@@ -73,18 +75,16 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - O áudio por `media://` ainda não foi verificado no Linux.
 - O grifo ainda não foi verificado no Linux.
 - Uma palavra comum grifada e apagada ainda pode pular para outra igual que tenha a mesma vizinha, como "in the".
-- Pesos do FSRS em quantidade certa, mas com valores absurdos, fazem o `ts-fsrs` lançar erro ao calcular. Só ocorre editando o `mairu.json` à mão. Tratar na T-09, ao montar o índice.
-- Refazer o índice de um vault grande leva cerca de 13 s no Windows, perto da meta de 15 s, e travaria o processo principal. Na T-09, avaliar fazer isso fora dele e mostrar o andamento.
 
 ## Últimas sessões
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-09 concluída e testada no Windows, também no app empacotado: montar, atualizar e refazer o índice em um worker. Refazer leva 9,6 s (p95 10,3 s, meta 15 s). Ainda não está ligada à tela. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-08 concluída e testada no Windows: vencimento, dia de estudo, deck do dia, limite de novos e "Rever hoje". Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-07 concluída e testada no Windows: acréscimo, leitura e junção do histórico, e desfazer. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-06 concluída e testada no Windows: leitura e gravação de todos os tipos de arquivo, menos o histórico. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-05 concluída. Windows: instalado, testado com SQLite, ícones conferidos e desinstalado, sem apagar os dados. Linux: AppImage gerado e aberto com janela no Fedora do WSL. Pendente: CachyOS.
-- 2026-12-28: T-04 concluída no Windows: com o vault grande, o app abre em 1,0 s (p95 1,2 s, meta 3 s). Números em `docs/performance.md`.
 
 ---
 
