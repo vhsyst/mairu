@@ -18,7 +18,7 @@ export function ReviewEntry({ onStart }: { onStart: (deck: ReviewDeck) => void }
   return (
     <section aria-label="Revisão" className="flex flex-col gap-3">
       {again > 0 && <DeckEntry deck="again" cards={again} action="Rever" onStart={onStart} />}
-      <DeckEntry deck="today" cards={today} action="Revisar" onStart={onStart} />
+      <DeckEntry deck="today" cards={today} action="Revisar" onStart={onStart} highlighted />
     </section>
   )
 }
@@ -28,17 +28,22 @@ function DeckEntry({
   cards,
   action,
   onStart,
+  highlighted = false,
 }: {
   deck: ReviewDeck
   cards: number
   action: string
   onStart: (deck: ReviewDeck) => void
+  /** O deck do dia é o destaque do painel (RF-01). */
+  highlighted?: boolean
 }) {
+  const box = highlighted ? 'border-2 border-stone-900 p-6' : 'border border-stone-300 p-4'
+  const total = highlighted && cards > 0 ? 'text-3xl font-semibold' : 'text-stone-600'
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-stone-300 bg-white p-4">
+    <div className={`flex flex-wrap items-center justify-between gap-3 rounded bg-white ${box}`}>
       <div>
         <h2 className="text-xl font-semibold">{DECK_NAMES[deck]}</h2>
-        <p className="text-stone-600">{cards > 0 ? countCards(cards) : 'Nada para revisar agora.'}</p>
+        <p className={total}>{cards > 0 ? countCards(cards) : 'Nada para revisar agora.'}</p>
       </div>
       {cards > 0 && (
         <Button variant="primary" onClick={() => onStart(deck)}>

@@ -133,7 +133,7 @@ test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever h
     await close()
     ;({ app, close } = await launchApp(packaged, data))
     window = await app.firstWindow()
-    await expect(window.getByRole('heading', { level: 2 })).toHaveText(['Rever hoje', 'Deck do dia', 'MAR', 'Decks'])
+    await expect(window.getByRole('heading', { level: 2 }).first()).toHaveText('Rever hoje')
     await press(window, 'Rever')
     await expect(front()).toHaveText('fall')
     // RN-25: pular de novo põe o card no fim, sem avançar.
@@ -152,7 +152,7 @@ test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever h
     await window.keyboard.press('Space')
     await window.keyboard.press('3')
     await expect(window.getByText('Você terminou a revisão de hoje.')).toBeVisible()
-    await press(window, '← Decks')
+    await press(window, '← Painel')
     await expect(heading('Rever hoje')).toHaveCount(0)
     await expect(window.getByText('Nada para revisar agora.')).toBeVisible()
   } finally {

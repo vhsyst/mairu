@@ -114,7 +114,7 @@ test('RF-43, RF-44, RF-45, RN-44: records and manages MAR sessions with the keyb
     expect(readdirSync(trash)).toHaveLength(1)
 
     // Um link em um card também abre.
-    await press(window, '← Decks')
+    await press(window, '← Painel')
     await press(window, 'Revisar')
     await expect(window.getByRole('link')).toHaveCount(1)
     await press(window, 'climb', 'link')
@@ -122,7 +122,7 @@ test('RF-43, RF-44, RF-45, RN-44: records and manages MAR sessions with the keyb
     await expect(window.getByRole('group', { name: 'Verso' })).toHaveCount(0)
 
     await window.keyboard.press('1')
-    await press(window, '← Decks')
+    await press(window, '← Painel')
     // RN-42: um card pulado também foi revisado.
     await expect(entry).toContainText('Esta semana: 0 min e 1 card revisado')
   } finally {

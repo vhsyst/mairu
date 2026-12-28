@@ -56,10 +56,11 @@ test('RF-22, RF-24, RF-25, RN-15, RN-35: manages decks and cards with the keyboa
     await window.getByRole('button', { name: 'Escolher pasta' }).click()
     await expect(window.getByText(vault)).toBeVisible()
     await window.getByRole('button', { name: 'Criar', exact: true }).click()
-    await expect(window.getByText('Nenhum deck ainda')).toBeVisible()
+    await expect(window.getByRole('heading', { name: 'Deck do dia' })).toBeVisible()
     await replaceSystem(app, audio, trash)
 
     // Daqui em diante, só o teclado.
+    await press(window, 'Ver decks')
     await press(window, 'Novo deck')
     await expect(window.getByLabel('Nome')).toBeFocused()
     await window.keyboard.press('Enter')

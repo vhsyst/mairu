@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { DecksScreen } from './features/decks/DecksScreen'
+import { DashboardScreen } from './features/dashboard/DashboardScreen'
 import { HighlightTestPage } from './features/highlight-test/HighlightTestPage'
 import { HomeScreen } from './features/vaults/HomeScreen'
 import { describeProgress } from './features/vaults/messages'
@@ -47,7 +47,7 @@ export function App() {
       </header>
       <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
         {problem && <VaultProblemNotice problem={problem} />}
-        <DecksScreen key={current.path} vaultName={current.name} />
+        <DashboardScreen key={current.path} vaultName={current.name} />
       </main>
     </>
   )

@@ -129,7 +129,7 @@ export function ReviewScreen({
   return (
     <>
       <div className="flex flex-wrap justify-between gap-2">
-        <Button onClick={onClose}>← Decks</Button>
+        <Button onClick={onClose}>← Painel</Button>
         <Button onClick={undo} disabled={!lastAnswer} aria-keyshortcuts="Control+Z Meta+Z">
           Desfazer última resposta
         </Button>

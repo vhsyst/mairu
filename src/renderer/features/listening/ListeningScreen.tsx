@@ -34,7 +34,7 @@ export function ListeningScreen({ onClose }: { onClose: () => void }) {
   return (
     <>
       <div>
-        <Button onClick={onClose}>← Decks</Button>
+        <Button onClick={onClose}>← Painel</Button>
       </div>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">MAR</h1>

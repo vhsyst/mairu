@@ -76,6 +76,7 @@ async function withDeck(
   const { app, close } = await launchApp(packaged, data)
   try {
     const window = await app.firstWindow()
+    await window.getByRole('button', { name: 'Ver decks' }).click()
     await window.getByRole('button', { name: /Verbs/ }).click()
     await expect(window.getByRole('list', { name: 'Cards' })).toBeVisible()
     await run(window, app, vault)
