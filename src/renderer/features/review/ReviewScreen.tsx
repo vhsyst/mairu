@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Rating, ReviewDeck, ReviewState } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { countCards } from '../decks/messages'
@@ -116,7 +116,8 @@ export function ReviewScreen({
   }
 
   const handleKeyRef = useRef(handleKey)
-  useEffect(() => {
+  // Antes de o card aparecer: uma tecla logo em seguida ainda responderia ao que estava na tela.
+  useLayoutEffect(() => {
     handleKeyRef.current = handleKey
   })
   useEffect(() => {
