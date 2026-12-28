@@ -36,6 +36,13 @@ const api: MairuApi = {
       ipcRenderer.invoke(IPC_CHANNELS.answerCard, cardId, lastReviewAt, rating),
     undoAnswer: (answerId) => ipcRenderer.invoke(IPC_CHANNELS.undoAnswer, answerId),
   },
+  listening: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.listSessions),
+    showSummary: () => ipcRenderer.invoke(IPC_CHANNELS.showListeningSummary),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createSession, input),
+    edit: (id, revision, input) => ipcRenderer.invoke(IPC_CHANNELS.editSession, id, revision, input),
+    delete: (id, revision) => ipcRenderer.invoke(IPC_CHANNELS.deleteSession, id, revision),
+  },
   links: {
     open: (link) => ipcRenderer.invoke(IPC_CHANNELS.openLink, link),
   },

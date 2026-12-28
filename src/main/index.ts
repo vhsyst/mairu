@@ -5,6 +5,7 @@ import { IPC_CHANNELS } from '../shared/ipc'
 import { registerDecksIpc } from './ipc/decks'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
 import { registerLinksIpc } from './ipc/links'
+import { registerListeningIpc } from './ipc/listening'
 import { registerReviewIpc } from './ipc/review'
 import { registerVaultsIpc } from './ipc/vaults'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
@@ -43,6 +44,7 @@ function start(): void {
   registerVaultsIpc(vaults, vaults.start())
   registerDecksIpc(vaults)
   registerReviewIpc(vaults)
+  registerListeningIpc(vaults)
   registerLinksIpc()
   registerHighlightTestIpc()
   handleMediaRequests(() => vaults.parts?.root ?? null)

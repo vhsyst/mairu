@@ -9,7 +9,8 @@ import type {
   VaultIndexPort,
   VaultProblem,
 } from '../../application/ports'
-import type { HistoryEvent } from '../../domain/history/history-event'
+import type { HistoryEvent, ReviewEvent } from '../../domain/history/history-event'
+import type { Period } from '../../domain/review/period'
 import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
 import { createWriteQueue } from '../vault/write-queue'
 import { IndexDatabase } from './index-database'
@@ -72,6 +73,10 @@ export class VaultIndex implements VaultIndexPort {
 
   scheduleOf(cardId: string): Schedule | null {
     return this.#ready().db.scheduleOf(cardId)
+  }
+
+  reviewsWithin(period: Period): ReviewEvent[] {
+    return this.#ready().db.reviewsWithin(period)
   }
 
   problems(): VaultProblem[] {

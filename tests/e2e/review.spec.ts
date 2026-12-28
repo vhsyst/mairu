@@ -133,7 +133,7 @@ test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever h
     await close()
     ;({ app, close } = await launchApp(packaged, data))
     window = await app.firstWindow()
-    await expect(window.getByRole('heading', { level: 2 })).toHaveText(['Rever hoje', 'Deck do dia', 'Decks'])
+    await expect(window.getByRole('heading', { level: 2 })).toHaveText(['Rever hoje', 'Deck do dia', 'MAR', 'Decks'])
     await press(window, 'Rever')
     await expect(front()).toHaveText('fall')
     // RN-25: pular de novo põe o card no fim, sem avançar.

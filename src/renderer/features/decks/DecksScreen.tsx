@@ -5,16 +5,20 @@ import { Dialog } from '../../components/Dialog'
 import { DeckForm } from './DeckForm'
 import { DeckScreen } from './DeckScreen'
 import { countCards, LOAD_ERROR } from './messages'
+import { ListeningEntry } from '../listening/ListeningEntry'
+import { ListeningScreen } from '../listening/ListeningScreen'
 import { ReviewEntry } from '../review/ReviewEntry'
 import { ReviewScreen } from '../review/ReviewScreen'
 import { useVaultData } from '../vaults/use-vault-data'
 
 const loadDecks = () => window.mairu.decks.list()
 
-/** A lista de decks, o deck aberto ou a revisão. */
+/** A lista de decks, o deck aberto, a revisão ou as sessões de MAR. */
 export function DecksScreen({ vaultName }: { vaultName: string }) {
   const [openDeckId, setOpenDeckId] = useState<string | null>(null)
   const [reviewDeck, setReviewDeck] = useState<ReviewDeck | null>(null)
+  const [listeningOpen, setListeningOpen] = useState(false)
+  if (listeningOpen) return <ListeningScreen onClose={() => setListeningOpen(false)} />
   if (reviewDeck !== null) {
     const close = () => setReviewDeck(null)
     return <ReviewScreen key={reviewDeck} deck={reviewDeck} onClose={close} onStart={setReviewDeck} />
@@ -25,6 +29,7 @@ export function DecksScreen({ vaultName }: { vaultName: string }) {
     <>
       <h1 className="text-2xl font-semibold break-words">{vaultName}</h1>
       <ReviewEntry onStart={setReviewDeck} />
+      <ListeningEntry onOpen={() => setListeningOpen(true)} />
       <DeckList onOpen={setOpenDeckId} />
     </>
   )

@@ -1,8 +1,9 @@
 import type { Card } from '../domain/decks/card'
 import type { Deck } from '../domain/decks/deck'
-import type { HistoryEvent } from '../domain/history/history-event'
+import type { HistoryEvent, ReviewEvent } from '../domain/history/history-event'
 import type { ListeningSession } from '../domain/listening/listening-session'
 import type { Note } from '../domain/notes/note'
+import type { Period } from '../domain/review/period'
 import type { Schedule } from '../domain/review/schedule'
 import type { Story } from '../domain/stories/story'
 import type { RecentVault } from '../domain/vaults/recent-vaults'
@@ -108,6 +109,8 @@ export interface VaultFilesPort {
   save(version: FileVersion, item: VaultItem): Promise<WriteResult<StoredItem>>
   /** Move o arquivo do card para a lixeira do sistema. */
   removeCard(card: FileVersion): Promise<RemoveResult>
+  /** Move o arquivo da sessão de MAR para a lixeira do sistema. */
+  removeListening(session: FileVersion): Promise<RemoveResult>
   /** Move a pasta do deck para a lixeira. `cards` são todos os cards que devem estar nela. */
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult>
 }
@@ -198,6 +201,11 @@ export interface VaultIndexPort {
   /** Todos os cards, como `buildDailyQueue` precisa. */
   cards(): IndexedCard[]
   scheduleOf(cardId: string): Schedule | null
+  /**
+   * As revisões válidas dos dias de estudo do período, também de cards excluídos. Podem vir outras, dos
+   * mesmos meses: confira o dia de cada uma.
+   */
+  reviewsWithin(period: Period): ReviewEvent[]
   problems(): VaultProblem[]
   /** Um item que `VaultFilesPort` acabou de salvar. */
   saveItem(item: StoredItem): Promise<void>

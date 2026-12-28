@@ -163,6 +163,9 @@ comprehension: 3
 
 `title` ou `link` é obrigatório. `comprehension` vai de 1 a 5. `date` é a data local, sem hora. O corpo é "o que ficou na cabeça".
 
+- O app só grava links `http` e `https` completos e recusa datas futuras. Um arquivo com outro tipo de link é lido, mas o link aparece como texto e não abre.
+- O nome do arquivo é definido na criação e **não muda** se a data mudar. Vale sempre o campo `date`.
+
 ## Histórico
 
 Uma linha JSON por evento. A pasta é o mês do evento, no fuso escrito nele, e o arquivo é o id da instalação do app (`device`).
@@ -180,7 +183,7 @@ Uma linha JSON por evento. A pasta é o mês do evento, no fuso escrito nele, e 
 | `part_read`, `part_unread` | `story`, `part` |
 | `story_started`, `story_finished`, `story_reopened`, `story_reread` | `story` |
 
-**Leitura:** juntar todos os arquivos, descartar ids repetidos, remover as revisões desfeitas e ordenar por instante, com desempate por `id`. Eventos de itens que não existem mais são ignorados.
+**Leitura:** juntar todos os arquivos, descartar ids repetidos, remover as revisões desfeitas e ordenar por instante, com desempate por `id`. Eventos de itens que não existem mais são ignorados, menos no resumo de MAR: um card excluído continua contando como revisado nos dias em que foi estudado.
 
 - O app grava `at` com milissegundos, para dois eventos do mesmo segundo ficarem na ordem certa. Sem eles, o evento também é válido.
 - `undo` só anula revisões, esteja em que arquivo estiver. Não anula outro `undo`.
@@ -211,7 +214,7 @@ Os caminhos usam `/`, são relativos ao vault e não podem apontar para fora del
 
 ## Exclusão
 
-Cards e decks excluídos no app vão para a lixeira do sistema. Se ela falhar, nada é excluído. O histórico de revisão continua no vault e é ignorado.
+Cards, decks e sessões de MAR excluídos no app vão para a lixeira do sistema. Se ela falhar, nada é excluído. O histórico de revisão continua no vault e só conta no resumo de MAR.
 
 - Excluir um deck leva a pasta inteira, com os cards. Se a quantidade de cards não for a que foi confirmada, nada é excluído.
 - Um deck com arquivo em problema não é excluído até o arquivo ser corrigido.

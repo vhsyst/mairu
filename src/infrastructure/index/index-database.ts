@@ -2,7 +2,10 @@ import Database from 'better-sqlite3'
 import type { IndexedCard, ItemKind, StoredItem, VaultProblem } from '../../application/ports'
 import type { HistoryEvent, ReviewEvent } from '../../domain/history/history-event'
 import { type EffectiveEvent, mergeHistory } from '../../domain/history/merge-history'
+import type { Period } from '../../domain/review/period'
 import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
+import { nextDay } from '../../domain/review/study-day'
+import { HISTORY_FOLDER } from '../vault/vault-paths'
 
 /** Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. */
 const INDEX_VERSION = 2
@@ -237,6 +240,14 @@ export class IndexDatabase {
     return this.#all<Schedule>(sql, card)[0] ?? null
   }
 
+  /** Lê só as pastas dos meses do período. O último dia de estudo termina na madrugada do dia seguinte. */
+  reviewsWithin({ start, end }: Period): ReviewEvent[] {
+    const from = `${HISTORY_FOLDER}/${start.slice(0, 7)}/`
+    // `0` vem logo depois de `/`: entram todos os arquivos do último mês.
+    const until = `${HISTORY_FOLDER}/${nextDay(end).slice(0, 7)}0`
+    return this.#mergeReviews('path >= ? AND path < ? AND +card IS NOT NULL', from, until)
+  }
+
   problems(): VaultProblem[] {
     const rows = this.#all<Omit<VaultProblem, 'line'> & { line: number | null }>(
       `SELECT path, line, reason, detail FROM problems
@@ -306,17 +317,19 @@ export class IndexDatabase {
     return byCard
   }
 
-  /** Busca também as cópias e os `undo` de cada revisão, para `mergeHistory` decidir como se visse tudo. */
   #reviewsOf(card: string): ReviewEvent[] {
+    return this.#mergeReviews('card = ?', card).filter((review) => review.card === card)
+  }
+
+  /** Busca também as cópias e os `undo` de cada revisão, para `mergeHistory` decidir como se visse tudo. */
+  #mergeReviews(condition: string, ...values: string[]): ReviewEvent[] {
     const events = this.#all<{ data: string }>(
-      `WITH reviews AS (SELECT id FROM events WHERE card = ?),
+      `WITH reviews AS (SELECT id FROM events WHERE ${condition}),
          related AS (SELECT id FROM reviews UNION SELECT id FROM events WHERE target IN (SELECT id FROM reviews))
        SELECT data FROM events WHERE id IN (SELECT id FROM related)`,
-      card,
+      ...values,
     ).map(toEvent)
-    return mergeHistory([events])
-      .filter(isReview)
-      .filter((review) => review.card === card)
+    return mergeHistory([events]).filter(isReview)
   }
 
   #all<Row>(sql: string, ...values: unknown[]): Row[] {

@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-15, MAR
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-15 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/domain/listening/`, o tipo `listening` em `src/infrastructure/vault/item-formats.ts`, `src/application/decks/` como modelo de criar, editar e excluir, e as RN-37 a RN-44.
+- **Próxima tarefa:** T-16, painel
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-16 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, a linha "Painel" em `docs/planejamento.md` e `features/decks/DecksScreen.tsx`, que hoje reúne `ReviewEntry`, `ListeningEntry` e a lista de decks.
 
 ## Tarefas
 
@@ -32,7 +32,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-12 Decks e cards
 - [x] T-13 Player
 - [x] T-14 Revisão
-- [ ] T-15 MAR
+- [x] T-15 MAR
 - [ ] T-16 Painel
 - [ ] T-17 Teste de ponta a ponta
 
@@ -74,7 +74,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: ações que alteram o vault passam por `OpenVault.run`, para ele não ser trocado nem fechado no meio. Dentro delas, use o `sync` recebido, e não `refresh`, que esperaria a própria ação terminar.
 - 2026-12-28: cards, decks e áudios excluídos vão para a lixeira do sistema, aprovado pelo usuário. Um deck com arquivo em problema não é excluído. Regras em `docs/formato-do-vault.md`.
 - 2026-12-28: um card precisa de frente ou de áudio, aprovado pelo usuário. O verso pode ficar vazio.
-- 2026-12-28: no Markdown dos cards, links viram texto e imagens não aparecem (`components/MarkdownText.tsx`). Rever quando houver abertura de links no navegador, na T-15.
+- 2026-12-28: no Markdown dos cards, links `http` e `https` abrem no navegador (`ExternalLink`, conferidos de novo no `main`), os outros viram texto, e imagens não aparecem.
 - 2026-12-28: a pasta escolhida vira o vault, sem subpasta. Ela precisa estar vazia, mas arquivos ocultos, README e LICENSE são aceitos, para servir a um repositório recém-clonado.
 - 2026-12-28: o id da instalação é guardado por nome de computador, porque copiar a pasta de dados para outra máquina repetiria o id e causaria conflito no histórico.
 - 2026-12-28: só uma janela do app por pasta de dados, porque dois processos gravariam no mesmo histórico. O `npm run dev` usa `Mairú Dev`, para rodar junto com o app instalado.
@@ -83,8 +83,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: para responder, a tela devolve o `lastReviewAt` que recebeu com o card. Se ele mudou, a resposta é recusada: um clique duplo ou um `git pull` não conta uma nota a mais.
 - 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/review`), que cuida da ordem arquivo e depois índice. As histórias devem usá-lo também.
 - 2026-12-28: `parts.reviewLimits` traz o limite de novos e a virada do dia, relidos do `mairu.json` a cada atualização.
-- 2026-12-28: `useVaultData` agora fica em `features/vaults`. O `ReviewEntry` também busca de novo quando a janela recebe o foco, porque cards vencem na virada do dia sem nenhum arquivo mudar.
-- 2026-12-28: o `ReviewEntry` fica acima da lista de decks até a T-16, que o leva para o painel. O progresso e o desfazer valem só para a sessão aberta.
+- 2026-12-28: `useVaultData` agora fica em `features/vaults`. `useFocusCount` faz buscar de novo quando a janela recebe o foco, porque "hoje" muda sem nenhum arquivo mudar.
+- 2026-12-28: o `ReviewEntry` e o `ListeningEntry` ficam acima da lista de decks até a T-16, que os leva para o painel. O progresso e o desfazer valem só para a sessão aberta.
+- 2026-12-28: cards excluídos contam no resumo de MAR, aprovado pelo usuário, porque o estudo aconteceu. O resumo mostra só a semana e o mês atuais.
+- 2026-12-28: `reviewsWithin`, no índice, lê só as pastas dos meses do período e pode trazer revisões a mais: quem chama confere o dia de estudo de cada uma.
+- 2026-12-28: `findItem` e os resultados comuns de salvar e excluir ficam em `application/vaults`. No `main`, ações que salvam ou excluem passam por `runItemAction`.
 
 ## Problemas conhecidos
 
@@ -100,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-15 concluída e testada no Windows: registrar, editar, excluir e listar sessões de MAR, com o resumo da semana e do mês, só pelo teclado e a 480 px. Links abrem no navegador, também nos cards. Abrir o resumo leva 109 ms (p95, meta 200 ms). Corrigida uma tecla que se perdia logo após o card aparecer na revisão. Pendente: testar no app empacotado e no Linux.
 - 2026-12-28: T-14 concluída e testada no Windows: revisar o deck do dia e "Rever hoje" com quatro notas, progresso, teclado e desfazer, também a 480 px. Virar leva 39 ms e responder, 83 ms (p95, metas 100 e 150 ms). Pendente: testar no app empacotado e no Linux.
 - 2026-12-28: T-13 concluída e testada no Windows: player nos cards com barra de tempo, velocidade e um som por vez, só pelo teclado e a 480 px. Começar a tocar leva 3 ms (p95, meta 300 ms). A página de teste da T-02 saiu. O usuário conferiu a voz de ouvido. Pendente: testar no app empacotado e no Linux.
 - 2026-12-28: T-12 concluída e testada no Windows: criar, editar, excluir e ver decks e cards, com áudio, só pelo teclado e a 480 px. Criar um card leva 50 ms (p95, meta 200 ms). Pendente: testar no app empacotado e no Linux, inclusive a lixeira.
 - 2026-12-28: T-11 concluída e testada no Windows, também no app empacotado: criar, abrir, trocar e reabrir o último vault, com aviso de problemas. Pendente: testar no Linux.
-- 2026-12-28: T-10 concluída e testada no Windows: dois clones alterados em paralelo se juntam sem conflito e calculam o mesmo deck do dia. Nenhuma mudança no app foi necessária. Pendente: rodar os testes no Linux.
 
 ---
 

@@ -177,6 +177,13 @@ export class VaultFiles implements VaultFilesPort {
     })
   }
 
+  removeListening(session: FileVersion): Promise<RemoveResult> {
+    return this.#inOrder(async () => {
+      if (kindOfPath(session.path) !== 'listening') throw new Error(`Not a listening session: ${session.path}`)
+      return (await this.#findChange([session])) ?? this.#remove(session.path)
+    })
+  }
+
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult> {
     return this.#inOrder(async () => {
       if (kindOfPath(deck.path) !== 'deck') throw new Error(`Not a deck: ${deck.path}`)

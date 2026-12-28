@@ -19,6 +19,11 @@ export const IPC_CHANNELS = {
   showReview: 'review:show',
   answerCard: 'review:answer-card',
   undoAnswer: 'review:undo-answer',
+  listSessions: 'listening:list',
+  showListeningSummary: 'listening:show-summary',
+  createSession: 'listening:create',
+  editSession: 'listening:edit',
+  deleteSession: 'listening:delete',
   openLink: 'links:open',
   isHighlightTestEnabled: 'highlight-test:is-enabled',
   createTestHighlight: 'highlight-test:create',
@@ -140,6 +145,62 @@ export type DeckRefusal =
 export type SaveOutcome = { status: 'saved'; id: string } | DeckRefusal
 export type DeleteOutcome = { status: 'deleted' } | BlockedByFile
 
+/** Título e link vazios contam como ausentes, mas um dos dois é obrigatório (RN-37). */
+export interface SessionInput {
+  /** Como `2026-12-28`. */
+  date: string
+  title: string
+  link: string
+  minutes: number
+  /** De 1 a 5. */
+  comprehension: number
+  /** O que ficou na cabeça. */
+  notes: string
+}
+
+export interface SessionDetails {
+  id: string
+  /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
+  revision: string
+  date: string
+  title: string | null
+  link: string | null
+  minutes: number
+  comprehension: number
+  notes: string
+}
+
+export type SaveSessionOutcome =
+  | { status: 'saved'; id: string }
+  | {
+      status: 'refused'
+      reason:
+        | 'empty-session'
+        | 'invalid-link'
+        | 'invalid-minutes'
+        | 'invalid-comprehension'
+        | 'invalid-date'
+        | 'future-date'
+        | 'marker-in-text'
+    }
+  | BlockedByFile
+
+export interface PeriodSummary {
+  /** O primeiro e o último dia. */
+  start: string
+  end: string
+  minutes: number
+  /** Cada card conta uma vez por dia (RN-42). */
+  cards: number
+}
+
+export interface ListeningSummary {
+  /** O dia de estudo atual. */
+  today: string
+  week: PeriodSummary
+  month: PeriodSummary
+}
+
 /** `today` é o deck do dia, e `again`, o "Rever hoje". */
 export type ReviewDeck = 'today' | 'again'
 
@@ -211,6 +272,15 @@ export interface MairuApi {
     show(deck: ReviewDeck): Promise<ReviewState>
     answerCard(cardId: string, lastReviewAt: string | null, rating: Rating): Promise<AnswerOutcome>
     undoAnswer(answerId: string): Promise<UndoOutcome>
+  }
+  listening: {
+    /** Da mais recente à mais antiga. */
+    list(): Promise<SessionDetails[]>
+    /** `null` se não há vault aberto. */
+    showSummary(): Promise<ListeningSummary | null>
+    create(input: SessionInput): Promise<SaveSessionOutcome>
+    edit(id: string, revision: string, input: SessionInput): Promise<SaveSessionOutcome>
+    delete(id: string, revision: string): Promise<DeleteOutcome>
   }
   links: {
     /** Abre no navegador do sistema, só `http` e `https` (RN-44). */
