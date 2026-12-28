@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { AudioTestPage } from './features/audio-test/AudioTestPage'
 import { DecksScreen } from './features/decks/DecksScreen'
 import { HighlightTestPage } from './features/highlight-test/HighlightTestPage'
 import { HomeScreen } from './features/vaults/HomeScreen'
@@ -10,13 +9,11 @@ import { followVaults, useVaults } from './features/vaults/vaults-store'
 
 export function App() {
   const { state, failed } = useVaults()
-  const [testAudioUrl, setTestAudioUrl] = useState<string | null>(null)
   const [highlightTest, setHighlightTest] = useState(false)
 
   useEffect(followVaults, [])
   useEffect(() => {
     let active = true
-    void window.mairu.audioTest.getUrl().then((url) => active && setTestAudioUrl(url))
     void window.mairu.highlightTest.isEnabled().then((enabled) => active && setHighlightTest(enabled))
     return () => {
       active = false
@@ -24,7 +21,6 @@ export function App() {
   }, [])
 
   if (highlightTest) return <HighlightTestPage />
-  if (testAudioUrl) return <AudioTestPage url={testAudioUrl} />
   if (failed) return <p role="alert" className="p-6">Não foi possível ler os dados do app. Feche-o e abra de novo.</p>
   if (!state) return null
 

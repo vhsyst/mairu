@@ -42,7 +42,7 @@ export async function launchApp(packaged: boolean, dataFolder?: string): Promise
     Object.entries(process.env).filter(
       (entry): entry is [string, string] =>
         entry[1] !== undefined &&
-        !['ELECTRON_RENDERER_URL', 'ELECTRON_RUN_AS_NODE', 'MAIRU_TEST_AUDIO', 'MAIRU_TEST_HIGHLIGHT'].includes(entry[0]),
+        !['ELECTRON_RENDERER_URL', 'ELECTRON_RUN_AS_NODE', 'MAIRU_TEST_HIGHLIGHT'].includes(entry[0]),
     ),
   )
   const removeUserData = () => {

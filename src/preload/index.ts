@@ -30,9 +30,6 @@ const api: MairuApi = {
     edit: (id, revision, text, audio) => ipcRenderer.invoke(IPC_CHANNELS.editCard, id, revision, text, audio),
     delete: (id, revision) => ipcRenderer.invoke(IPC_CHANNELS.deleteCard, id, revision),
   },
-  audioTest: {
-    getUrl: () => ipcRenderer.invoke(IPC_CHANNELS.getTestAudioUrl),
-  },
   highlightTest: {
     isEnabled: () => ipcRenderer.invoke(IPC_CHANNELS.isHighlightTestEnabled),
     create: (text, range) => ipcRenderer.invoke(IPC_CHANNELS.createTestHighlight, text, range),

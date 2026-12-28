@@ -16,7 +16,6 @@ export const IPC_CHANNELS = {
   createCard: 'cards:create',
   editCard: 'cards:edit',
   deleteCard: 'cards:delete',
-  getTestAudioUrl: 'audio-test:get-url',
   isHighlightTestEnabled: 'highlight-test:is-enabled',
   createTestHighlight: 'highlight-test:create',
   locateTestHighlight: 'highlight-test:locate',
@@ -166,10 +165,6 @@ export interface MairuApi {
     create(deckId: string, text: CardText, chosenAudioId: string | null): Promise<SaveOutcome>
     edit(id: string, revision: string, text: CardText, audio: AudioChange): Promise<SaveOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>
-  }
-  /** Descartável: prova técnica da T-02. */
-  audioTest: {
-    getUrl(): Promise<string | null>
   }
   /** Descartável: prova técnica da T-03. */
   highlightTest: {

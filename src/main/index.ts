@@ -2,7 +2,6 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, shell } from 'electron'
 import { IPC_CHANNELS } from '../shared/ipc'
-import { getTestAudioRoot, registerAudioTestIpc } from './ipc/audio-test'
 import { registerDecksIpc } from './ipc/decks'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
 import { registerVaultsIpc } from './ipc/vaults'
@@ -41,9 +40,8 @@ function start(): void {
 
   registerVaultsIpc(vaults, vaults.start())
   registerDecksIpc(vaults)
-  registerAudioTestIpc()
   registerHighlightTestIpc()
-  handleMediaRequests(() => getTestAudioRoot() ?? vaults.parts?.root ?? null)
+  handleMediaRequests(() => vaults.parts?.root ?? null)
   createMainWindow()
 
   app.on('browser-window-focus', () => void vaults.refresh())
