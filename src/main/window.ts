@@ -1,9 +1,17 @@
 import { join } from 'node:path'
 import { BrowserWindow } from 'electron'
 
+// O Windows usa o .ico, que tem um desenho próprio para tamanhos pequenos.
+const ICON_PATH = join(
+  import.meta.dirname,
+  '../../build',
+  process.platform === 'win32' ? 'icon.ico' : 'icons/512x512.png',
+)
+
 export function createMainWindow(): void {
   const window = new BrowserWindow({
     title: 'Mairú',
+    icon: ICON_PATH,
     width: 1100,
     height: 760,
     minWidth: 480,
