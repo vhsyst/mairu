@@ -6,6 +6,12 @@ export const VAULT_FILE = 'mairu.json'
 /** Pastas com itens. As outras são ignoradas. */
 export const ITEM_FOLDERS = ['stories', 'decks', 'listening']
 
+export const HISTORY_FOLDER = 'history'
+
+const HISTORY_PATH = /^history\/\d{4}-\d{2}\/[^/\\:\0]+\.jsonl$/
+
+export const isHistoryPath = (path: string) => HISTORY_PATH.test(path)
+
 const PATTERNS: [ItemKind, RegExp][] = [
   ['card', /^decks\/[^/]+\/cards\/[^/]+\.md$/],
   ['note', /^stories\/[^/]+\/notes\/[^/]+\.md$/],

@@ -64,6 +64,10 @@ export type VaultContents =
   /** Sem um `mairu.json` válido e de versão conhecida, nada mais é lido (RN-54). */
   | { status: 'problem'; problem: VaultProblem }
 
+export type VaultReadResult =
+  | { status: 'ready'; vault: StoredVault }
+  | { status: 'problem'; problem: VaultProblem }
+
 export type ReadResult = { status: 'ready'; item: StoredItem } | { status: 'problem'; problem: VaultProblem }
 
 /** Só `saved` pode ter tocado no disco. Falhas do sistema, como disco cheio, são lançadas como erro. */
@@ -84,6 +88,7 @@ export type NewItem =
 export interface VaultFilesPort {
   /** Itens com id repetido vêm só em `problems`, e por isso não devem ser salvos. */
   readAll(): Promise<VaultContents>
+  readVault(): Promise<VaultReadResult>
   read(path: string): Promise<ReadResult>
   /** Cria o `mairu.json` e os arquivos do git em uma pasta que ainda não é um vault. */
   createVault(vault: Vault): Promise<WriteResult<StoredVault>>

@@ -1,4 +1,4 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type {
   FileVersion,
@@ -10,19 +10,20 @@ import type {
   VaultFilesPort,
   VaultItem,
   VaultProblem,
+  VaultReadResult,
   WriteResult,
 } from '../../application/ports'
 import type { Vault } from '../../domain/vaults/vault'
 import { createId } from './create-id'
 import { formatItem, parseItem } from './item-file'
-import { isMissing, readIfExists, revisionOf, writeSafely } from './safe-write'
+import { inParallel } from './in-parallel'
+import { listItemFiles } from './list-files'
+import { readIfExists, revisionOf, writeSafely } from './safe-write'
 import { decodeText } from './text'
 import { toFileError, VaultFileError } from './vault-file-error'
-import { ITEM_FOLDERS, kindOfPath, parentPathOf, pathForNew, VAULT_FILE } from './vault-paths'
+import { kindOfPath, parentPathOf, pathForNew, VAULT_FILE } from './vault-paths'
 import { formatVault, parseVault } from './vault-settings-file'
 import { createWriteQueue } from './write-queue'
-
-const PARALLEL_READS = 32
 
 const GIT_FILES = {
   '.gitattributes': `* text=auto eol=lf
@@ -58,19 +59,8 @@ export class VaultFiles implements VaultFilesPort {
     const vault = await this.#loadVault()
     if (vault.status === 'problem') return vault
 
-    const problems: VaultProblem[] = []
-    const paths: string[] = []
-    for (const folder of ITEM_FOLDERS) await this.#listItems(folder, paths, problems)
-
-    const results = new Array<ReadResult>(paths.length)
-    let next = 0
-    const readNext = async () => {
-      while (next < paths.length) {
-        const index = next++
-        results[index] = await this.read(paths[index]!)
-      }
-    }
-    await Promise.all(Array.from({ length: PARALLEL_READS }, readNext))
+    const { paths, problems } = await listItemFiles(this.#root)
+    const results = await inParallel(paths, (path) => this.read(path))
 
     const byId = new Map<string, StoredItem[]>()
     for (const result of results) {
@@ -90,6 +80,12 @@ export class VaultFiles implements VaultFilesPort {
       else problems.push(...sameId.map(({ path }) => new VaultFileError('duplicate-id', id).toProblem(path)))
     }
     return { status: 'ready', vault: vault.stored, items, problems }
+  }
+
+  /** Só o `mairu.json`. Sem ele, nada mais pode ser lido (RN-54). */
+  async readVault(): Promise<VaultReadResult> {
+    const loaded = await this.#loadVault()
+    return loaded.status === 'ready' ? { status: 'ready', vault: loaded.stored } : loaded
   }
 
   async read(path: string): Promise<ReadResult> {
@@ -192,23 +188,6 @@ export class VaultFiles implements VaultFilesPort {
       return { status: 'ready', text, stored: parse(text, revisionOf(bytes)) }
     } catch (error) {
       return { status: 'problem', problem: toFileError(error).toProblem(path) }
-    }
-  }
-
-  /** Links simbólicos não são seguidos: poderiam sair do vault. */
-  async #listItems(folder: string, paths: string[], problems: VaultProblem[]): Promise<void> {
-    let entries
-    try {
-      entries = await readdir(join(this.#root, folder), { withFileTypes: true })
-    } catch (error) {
-      // Pasta ausente é o mesmo que vazia: o git não guarda pastas vazias.
-      if (!isMissing(error)) problems.push(toFileError(error).toProblem(folder))
-      return
-    }
-    for (const entry of entries) {
-      const path = `${folder}/${entry.name}`
-      if (entry.isDirectory()) await this.#listItems(path, paths, problems)
-      else if (entry.isFile() && kindOfPath(path) !== null) paths.push(path)
     }
   }
 }

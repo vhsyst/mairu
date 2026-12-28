@@ -1,19 +1,17 @@
-import { readdir, readFile } from 'node:fs/promises'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { AppendResult, HistoryFileContents, HistoryPort, VaultProblem } from '../../application/ports'
 import type { HistoryEvent } from '../../domain/history/history-event'
 import { isId } from './fields'
 import { formatEvent, parseEvent } from './history-line'
-import { appendSafely, isMissing, readIfExists } from './safe-write'
+import { listHistoryFiles } from './list-files'
+import { appendSafely, readIfExists } from './safe-write'
 import { decodeText } from './text'
 import { toFileError, VaultFileError } from './vault-file-error'
-import { VAULT_FILE } from './vault-paths'
+import { HISTORY_FOLDER, isHistoryPath, VAULT_FILE } from './vault-paths'
 import { parseVault } from './vault-settings-file'
 import { createWriteQueue } from './write-queue'
 
-const HISTORY_FOLDER = 'history'
-const MONTH_FOLDER = /^\d{4}-\d{2}$/
-const HISTORY_PATH = /^history\/\d{4}-\d{2}\/[^/\\:\0]+\.jsonl$/
 const LINE_FEED = 0x0a
 
 /** Lê o histórico de todas as instalações e acrescenta só no arquivo de `device`, o id desta. */
@@ -29,25 +27,18 @@ export class HistoryFiles implements HistoryPort {
   }
 
   async readAll(): Promise<HistoryFileContents[]> {
-    const files: HistoryFileContents[] = []
-    for (const month of await this.#list(HISTORY_FOLDER, files)) {
-      if (!month.isDirectory() || !MONTH_FOLDER.test(month.name)) continue
-      const folder = `${HISTORY_FOLDER}/${month.name}`
-      for (const entry of await this.#list(folder, files)) {
-        const path = `${folder}/${entry.name}`
-        if (entry.isFile() && HISTORY_PATH.test(path)) files.push(await this.read(path))
-      }
-    }
+    const { paths, problems } = await listHistoryFiles(this.#root)
+    const files: HistoryFileContents[] = problems.map((problem) => ({
+      path: problem.path,
+      events: [],
+      problems: [problem],
+    }))
+    for (const path of paths) files.push(await this.read(path))
     return files
   }
 
-  async read(path: string): Promise<HistoryFileContents> {
-    if (!HISTORY_PATH.test(path)) throw new Error(`Not a history path: ${path}`)
-    try {
-      return { path, ...parseLines(path, decodeText(await readFile(join(this.#root, path)))) }
-    } catch (error) {
-      return { path, events: [], problems: [toFileError(error).toProblem(path)] }
-    }
+  read(path: string): Promise<HistoryFileContents> {
+    return readHistoryFile(this.#root, path)
   }
 
   append(event: HistoryEvent): Promise<AppendResult> {
@@ -91,17 +82,14 @@ export class HistoryFiles implements HistoryPort {
       return toFileError(error).toProblem(path)
     }
   }
+}
 
-  /** Conteúdo da pasta, sempre na mesma ordem. Uma pasta ilegível entra em `files` só com o problema. */
-  async #list(folder: string, files: HistoryFileContents[]) {
-    try {
-      const entries = await readdir(join(this.#root, folder), { withFileTypes: true })
-      return entries.sort((a, b) => (a.name < b.name ? -1 : 1))
-    } catch (error) {
-      // Pasta ausente é o mesmo que vazia: o git não guarda pastas vazias.
-      if (!isMissing(error)) files.push({ path: folder, events: [], problems: [toFileError(error).toProblem(folder)] })
-      return []
-    }
+export async function readHistoryFile(root: string, path: string): Promise<HistoryFileContents> {
+  if (!isHistoryPath(path)) throw new Error(`Not a history path: ${path}`)
+  try {
+    return { path, ...parseLines(path, decodeText(await readFile(join(root, path)))) }
+  } catch (error) {
+    return { path, events: [], problems: [toFileError(error).toProblem(path)] }
   }
 }
 
