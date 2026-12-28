@@ -15,11 +15,12 @@ import type {
 import type { Vault } from '../../domain/vaults/vault'
 import { createId } from './create-id'
 import { formatItem, parseItem } from './item-file'
-import { errorCode, isMissing, readIfExists, revisionOf, writeSafely } from './safe-write'
+import { isMissing, readIfExists, revisionOf, writeSafely } from './safe-write'
 import { decodeText } from './text'
-import { VaultFileError } from './vault-file-error'
+import { toFileError, VaultFileError } from './vault-file-error'
 import { ITEM_FOLDERS, kindOfPath, parentPathOf, pathForNew, VAULT_FILE } from './vault-paths'
 import { formatVault, parseVault } from './vault-settings-file'
+import { createWriteQueue } from './write-queue'
 
 const PARALLEL_READS = 32
 
@@ -45,7 +46,8 @@ type Loaded<T> = { status: 'ready'; text: string; stored: T } | { status: 'probl
 export class VaultFiles implements VaultFilesPort {
   readonly #root: string
   readonly #newId: () => string
-  #lastWrite: Promise<unknown> = Promise.resolve()
+  /** Duas gravações ao mesmo tempo poderiam passar juntas pela conferência. */
+  readonly #inOrder = createWriteQueue()
 
   constructor(root: string, newId: () => string = createId) {
     this.#root = root
@@ -162,13 +164,6 @@ export class VaultFiles implements VaultFilesPort {
     })
   }
 
-  /** Uma gravação por vez: duas ao mesmo tempo poderiam passar juntas pela conferência. */
-  #inOrder<T>(action: () => Promise<T>): Promise<T> {
-    const result = this.#lastWrite.then(action)
-    this.#lastWrite = result.catch(() => undefined)
-    return result
-  }
-
   async #write<T>(
     path: string,
     text: string,
@@ -220,14 +215,6 @@ export class VaultFiles implements VaultFilesPort {
 
 function toStored(path: string, revision: string, item: VaultItem): StoredItem {
   return { ...item, path, revision, parentPath: parentPathOf(path) }
-}
-
-/** Erros sem código do sistema são falhas do próprio app e não viram problema do arquivo. */
-function toFileError(error: unknown): VaultFileError {
-  if (error instanceof VaultFileError) return error
-  if (isMissing(error)) return new VaultFileError('missing')
-  if (errorCode(error) === 'UNKNOWN') throw error
-  return new VaultFileError('unreadable', errorCode(error))
 }
 
 /** Prepara o texto a gravar. Se o conteúdo não servir, devolve a recusa. */

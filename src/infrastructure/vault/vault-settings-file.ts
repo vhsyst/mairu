@@ -1,25 +1,10 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { Vault } from '../../domain/vaults/vault'
 import { isId } from './fields'
+import { isObject, parseJson } from './json'
 import { VaultFileError } from './vault-file-error'
 
 export const VAULT_FORMAT = 1
-
-type JsonObject = Record<string, unknown>
-
-const isObject = (value: unknown): value is JsonObject =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
-function parseJson(text: string): JsonObject {
-  let json: unknown
-  try {
-    json = JSON.parse(text)
-  } catch {
-    throw new VaultFileError('invalid-json')
-  }
-  if (!isObject(json)) throw new VaultFileError('invalid-json')
-  return json
-}
 
 export function parseVault(text: string): Vault {
   const json = parseJson(text)
