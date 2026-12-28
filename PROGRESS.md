@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-14, revisão
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-14 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/domain/review/`, `src/main/open-vault.ts`, `src/renderer/components/AudioPlayer.tsx`, `src/renderer/features/decks/CardItem.tsx` e as decisões abaixo sobre revisão e histórico.
+- **Próxima tarefa:** T-15, MAR
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-15 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, `src/domain/listening/`, o tipo `listening` em `src/infrastructure/vault/item-formats.ts`, `src/application/decks/` como modelo de criar, editar e excluir, e as RN-37 a RN-44.
 
 ## Tarefas
 
@@ -31,7 +31,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-11 Início e vaults
 - [x] T-12 Decks e cards
 - [x] T-13 Player
-- [ ] T-14 Revisão
+- [x] T-14 Revisão
 - [ ] T-15 MAR
 - [ ] T-16 Painel
 - [ ] T-17 Teste de ponta a ponta
@@ -80,6 +80,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: só uma janela do app por pasta de dados, porque dois processos gravariam no mesmo histórico. O `npm run dev` usa `Mairú Dev`, para rodar junto com o app instalado.
 - 2026-12-28: a tela não envia caminhos livres: só abre pastas dos recentes ou escolhidas na janela do sistema.
 - 2026-12-28: `zustand` 5.1.1, já previsto na stack, guarda o estado dos vaults na tela.
+- 2026-12-28: para responder, a tela devolve o `lastReviewAt` que recebeu com o card. Se ele mudou, a resposta é recusada: um clique duplo ou um `git pull` não conta uma nota a mais.
+- 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/review`), que cuida da ordem arquivo e depois índice. As histórias devem usá-lo também.
+- 2026-12-28: `parts.reviewLimits` traz o limite de novos e a virada do dia, relidos do `mairu.json` a cada atualização.
+- 2026-12-28: `useVaultData` agora fica em `features/vaults`. O `ReviewEntry` também busca de novo quando a janela recebe o foco, porque cards vencem na virada do dia sem nenhum arquivo mudar.
+- 2026-12-28: o `ReviewEntry` fica acima da lista de decks até a T-16, que o leva para o painel. O progresso e o desfazer valem só para a sessão aberta.
 
 ## Problemas conhecidos
 
@@ -95,11 +100,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-14 concluída e testada no Windows: revisar o deck do dia e "Rever hoje" com quatro notas, progresso, teclado e desfazer, também a 480 px. Virar leva 39 ms e responder, 83 ms (p95, metas 100 e 150 ms). Pendente: testar no app empacotado e no Linux.
 - 2026-12-28: T-13 concluída e testada no Windows: player nos cards com barra de tempo, velocidade e um som por vez, só pelo teclado e a 480 px. Começar a tocar leva 3 ms (p95, meta 300 ms). A página de teste da T-02 saiu. O usuário conferiu a voz de ouvido. Pendente: testar no app empacotado e no Linux.
 - 2026-12-28: T-12 concluída e testada no Windows: criar, editar, excluir e ver decks e cards, com áudio, só pelo teclado e a 480 px. Criar um card leva 50 ms (p95, meta 200 ms). Pendente: testar no app empacotado e no Linux, inclusive a lixeira.
 - 2026-12-28: T-11 concluída e testada no Windows, também no app empacotado: criar, abrir, trocar e reabrir o último vault, com aviso de problemas. Pendente: testar no Linux.
 - 2026-12-28: T-10 concluída e testada no Windows: dois clones alterados em paralelo se juntam sem conflito e calculam o mesmo deck do dia. Nenhuma mudança no app foi necessária. Pendente: rodar os testes no Linux.
-- 2026-12-28: T-09 concluída e testada no Windows, também no app empacotado: montar, atualizar e refazer o índice em um worker. Refazer leva 9,6 s (p95 10,3 s, meta 15 s). Ainda não está ligada à tela. Pendente: rodar os testes no Linux.
 
 ---
 

@@ -69,7 +69,7 @@ Crie portas só para o que está fora do código: arquivos, índice, relógio e 
 | 5 | `infrastructure/vault/history-files.ts` | Acrescenta a linha no arquivo do histórico |
 | 6 | `infrastructure/index/vault-index.ts` | Guarda o evento no SQLite e pede o recálculo dos cards afetados |
 | 7 | `domain/review/schedule.ts` | Calcula o novo vencimento (RN-16, RN-27) |
-| 8 | `ReviewScreen.tsx` | Recebe o próximo card e o mostra |
+| 8 | `ReviewScreen.tsx` | É avisada da mudança, pede o próximo card a `show-review.ts` e o mostra |
 
 O passo 4, em código:
 
@@ -87,20 +87,25 @@ export interface VaultIndexPort {
 
 // application/review/answer-card.ts: a ação
 export async function answerCard(
-  deps: { history: HistoryPort; index: VaultIndexPort; now: () => string; newId: () => string },
-  input: { cardId: string; rating: Rating },
+  deps: { history: HistoryPort; index: VaultIndexPort; now: () => Date; newId: () => string },
+  input: { cardId: string; lastReviewAt: string | null; rating: Rating },
 ) {
+  // O card pode ter recebido outra resposta depois que a tela o mostrou.
+  const { lastReviewAt = null } = deps.index.scheduleOf(input.cardId) ?? {}
+  if (lastReviewAt !== input.lastReviewAt) return { status: 'changed-outside' }
+
+  const now = deps.now()
   const event: ReviewEvent = {
     id: deps.newId(),
     type: 'review',
     card: input.cardId,
     rating: input.rating,
-    at: deps.now(),
+    at: formatDateTime(now, -now.getTimezoneOffset()),
   }
   const result = await deps.history.append(event)
   if (result.status !== 'saved') return result
   await deps.index.addEvent(result.path, event)
-  return { status: 'saved', schedule: deps.index.scheduleOf(input.cardId) }
+  return { status: 'saved', answerId: event.id }
 }
 ```
 

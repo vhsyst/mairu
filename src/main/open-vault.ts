@@ -1,5 +1,6 @@
 import { basename } from 'node:path'
 import type { AudioFilesPort, HistoryPort, RecentVaultsPort, VaultFilesPort, VaultIndexPort } from '../application/ports'
+import type { ReviewLimits } from '../application/review/show-review'
 import { createVault } from '../application/vaults/create-vault'
 import { openVault, type OpenVaultResult, refreshVault } from '../application/vaults/open-vault'
 import { loadInstallationId } from '../infrastructure/app-data/installation-id'
@@ -20,6 +21,8 @@ export interface OpenVaultParts {
   history: HistoryPort
   index: VaultIndexPort
   audio: AudioFilesPort
+  /** Lidas do `mairu.json` a cada atualização. */
+  reviewLimits: ReviewLimits
 }
 
 export interface VaultActionDeps extends OpenVaultParts {
@@ -109,7 +112,7 @@ export class OpenVault {
         const opened = await openVault(deps, { path, onProgress: (progress) => this.#change({ progress }) })
         if (opened.status === 'ready') {
           const recent = await this.#recentVaults.list()
-          this.#parts = { root: path, files, history, index, audio }
+          this.#parts = { root: path, files, history, index, audio, reviewLimits: opened.vault.review }
           this.#change({ recent })
         }
         return opened
@@ -175,13 +178,16 @@ export class OpenVault {
       this.#change({ progress: null, problem: { ...current, ...describe(result) } })
       return
     }
-    const { name } = result.vault
+    const { name, review } = result.vault
+    const { newPerDay, dayStart } = parts.reviewLimits
+    const limitsChanged = review.newPerDay !== newPerDay || review.dayStart !== dayStart
+    parts.reviewLimits = review
     if (name !== current.name) {
       await this.#recentVaults.add({ path: current.path, name })
       this.#change({ current: { ...current, name }, recent: await this.#recentVaults.list() })
     }
     if (this.#state.progress) this.#change({ progress: null })
-    if (result.changedFiles > 0) this.#contentChanged()
+    if (result.changedFiles > 0 || limitsChanged) this.#contentChanged()
   }
 
   async #close(): Promise<void> {

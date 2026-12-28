@@ -5,9 +5,10 @@ export type VaultData<T> = { status: 'loading' } | { status: 'failed' } | { stat
 
 /**
  * Busca de novo sempre que os itens do vault mudam, no app ou por fora. Até a resposta chegar, mantém
- * os dados anteriores. `load` precisa ser estável, para não buscar a cada desenho da tela.
+ * os dados anteriores. `load` precisa ser estável, para não buscar a cada desenho da tela. Mude
+ * `refreshKey` para buscar de novo por outro motivo.
  */
-export function useVaultData<T>(load: () => Promise<T>): VaultData<T> {
+export function useVaultData<T>(load: () => Promise<T>, refreshKey = 0): VaultData<T> {
   const version = useVaults(({ state }) => state?.contentVersion)
   const [result, setResult] = useState<VaultData<T>>({ status: 'loading' })
 
@@ -20,7 +21,7 @@ export function useVaultData<T>(load: () => Promise<T>): VaultData<T> {
     return () => {
       active = false
     }
-  }, [load, version])
+  }, [load, version, refreshKey])
 
   return result
 }

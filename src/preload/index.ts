@@ -30,6 +30,12 @@ const api: MairuApi = {
     edit: (id, revision, text, audio) => ipcRenderer.invoke(IPC_CHANNELS.editCard, id, revision, text, audio),
     delete: (id, revision) => ipcRenderer.invoke(IPC_CHANNELS.deleteCard, id, revision),
   },
+  review: {
+    show: (deck) => ipcRenderer.invoke(IPC_CHANNELS.showReview, deck),
+    answerCard: (cardId, lastReviewAt, rating) =>
+      ipcRenderer.invoke(IPC_CHANNELS.answerCard, cardId, lastReviewAt, rating),
+    undoAnswer: (answerId) => ipcRenderer.invoke(IPC_CHANNELS.undoAnswer, answerId),
+  },
   highlightTest: {
     isEnabled: () => ipcRenderer.invoke(IPC_CHANNELS.isHighlightTestEnabled),
     create: (text, range) => ipcRenderer.invoke(IPC_CHANNELS.createTestHighlight, text, range),

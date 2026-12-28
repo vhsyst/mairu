@@ -16,6 +16,9 @@ export const IPC_CHANNELS = {
   createCard: 'cards:create',
   editCard: 'cards:edit',
   deleteCard: 'cards:delete',
+  showReview: 'review:show',
+  answerCard: 'review:answer-card',
+  undoAnswer: 'review:undo-answer',
   isHighlightTestEnabled: 'highlight-test:is-enabled',
   createTestHighlight: 'highlight-test:create',
   locateTestHighlight: 'highlight-test:locate',
@@ -132,6 +135,39 @@ export type DeckRefusal =
 export type SaveOutcome = { status: 'saved'; id: string } | DeckRefusal
 export type DeleteOutcome = { status: 'deleted' } | DeckRefusal
 
+/** `today` é o deck do dia, e `again`, o "Rever hoje". */
+export type ReviewDeck = 'today' | 'again'
+
+/** 1 Pular, 2 Difícil, 3 Moderado, 4 Fácil. */
+export type Rating = 1 | 2 | 3 | 4
+
+export interface ReviewCard {
+  id: string
+  /** Devolva ao responder. `null` se o card é novo. */
+  lastReviewAt: string | null
+  front: string
+  back: string
+  /** Caminho dentro do vault. */
+  audio: string | null
+}
+
+export interface ReviewState {
+  /** Quantos cards faltam em cada deck. */
+  remaining: Record<ReviewDeck, number>
+  /** O próximo card do deck pedido. `null` se ele acabou. */
+  card: ReviewCard | null
+}
+
+/** O arquivo do histórico com problema, relativo ao vault. Nada foi gravado. */
+export interface HistoryProblem {
+  status: 'problem'
+  path: string
+  reason: string
+}
+
+export type AnswerOutcome = { status: 'saved'; answerId: string } | { status: 'changed-outside' } | HistoryProblem
+export type UndoOutcome = { status: 'undone' } | HistoryProblem
+
 /** O que a tela enxerga em `window.mairu`. */
 export interface MairuApi {
   vaults: {
@@ -165,6 +201,11 @@ export interface MairuApi {
     create(deckId: string, text: CardText, chosenAudioId: string | null): Promise<SaveOutcome>
     edit(id: string, revision: string, text: CardText, audio: AudioChange): Promise<SaveOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>
+  }
+  review: {
+    show(deck: ReviewDeck): Promise<ReviewState>
+    answerCard(cardId: string, lastReviewAt: string | null, rating: Rating): Promise<AnswerOutcome>
+    undoAnswer(answerId: string): Promise<UndoOutcome>
   }
   /** Descartável: prova técnica da T-03. */
   highlightTest: {
