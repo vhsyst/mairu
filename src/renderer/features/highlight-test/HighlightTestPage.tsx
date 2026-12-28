@@ -55,15 +55,15 @@ export function HighlightTestPage() {
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 p-6 text-stone-900">
-      <h1 className="text-2xl font-semibold">Teste de grifo</h1>
+    <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-6 p-6">
+      <h1>Teste de grifo</h1>
       <label className="flex flex-col gap-1">
         Markdown
         <textarea
           value={markdown}
           rows={8}
           onChange={(event) => setMarkdown(event.target.value)}
-          className="rounded border border-stone-400 p-3 font-mono"
+          className="rounded-note border-[1.5px] border-line-strong bg-surface p-3 font-mono"
         />
       </label>
       <div ref={textRef} className="flex flex-col gap-3 text-lg">
@@ -73,7 +73,7 @@ export function HighlightTestPage() {
         type="button"
         onMouseDown={(event) => event.preventDefault()}
         onClick={() => void highlightSelection()}
-        className="rounded bg-stone-900 px-4 py-2 text-white"
+        className="rounded-full bg-accent px-6 py-3 font-semibold text-on-accent"
       >
         Grifar
       </button>

@@ -1,6 +1,6 @@
+import { X } from 'lucide-react'
 import type { VaultSummary } from '../../../shared/ipc'
-
-const ROW_BUTTON = 'rounded hover:bg-stone-200 focus-visible:outline-2 focus-visible:outline-stone-900'
+import { IconButton } from '../../components/IconButton'
 
 export function RecentVaultList({ vaults }: { vaults: VaultSummary[] }) {
   return (
@@ -10,22 +10,18 @@ export function RecentVaultList({ vaults }: { vaults: VaultSummary[] }) {
           <button
             type="button"
             onClick={() => window.mairu.vaults.open(path)}
-            className={`min-w-0 flex-1 px-3 py-2 text-left ${ROW_BUTTON}`}
+            className="min-h-14 min-w-0 flex-1 rounded-tile px-4 py-2 text-left transition-colors duration-200 hover:bg-soft"
           >
-            <span className="block truncate font-medium">{name}</span>
-            <span className="block text-sm break-all text-stone-600">
-              {path}
-            </span>
+            <span className="block truncate font-semibold">{name}</span>
+            <span className="block text-caption break-all text-ink-2">{path}</span>
           </button>
-          <button
-            type="button"
-            onClick={() => window.mairu.vaults.removeRecent(path)}
-            aria-label={`Remover ${name} da lista`}
+          <IconButton
+            icon={X}
+            label={`Remover ${name} da lista`}
             title="Remover da lista. A pasta não é apagada."
-            className={`px-3 py-2 text-stone-600 ${ROW_BUTTON}`}
-          >
-            ✕
-          </button>
+            tone="quiet"
+            onClick={() => window.mairu.vaults.removeRecent(path)}
+          />
         </li>
       ))}
     </ul>

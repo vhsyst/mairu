@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import type { DeckDetails } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { SAVE_ERROR } from '../../components/failure-messages'
 import { TextArea, TextField } from '../../components/TextField'
@@ -42,21 +43,25 @@ export function DeckForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" aria-labelledby="deck-form-title">
-      <h2 id="deck-form-title" className="text-xl font-semibold">
+    <form onSubmit={submit} className="flex flex-col gap-5" aria-labelledby="deck-form-title">
+      <h2 id="deck-form-title">
         {original ? 'Editar deck' : 'Novo deck'}
       </h2>
-      <TextField label="Nome" autoFocus value={name} onChange={(event) => setName(event.target.value)} />
+      <TextField
+        label="Nome"
+        autoFocus
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        aria-invalid={message !== '' && name.trim() === ''}
+      />
       <TextArea
         label="Descrição (opcional)"
         value={description}
         onChange={(event) => setDescription(event.target.value)}
       />
-      <p role="alert" className="break-words text-red-800 empty:hidden">
-        {message}
-      </p>
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" disabled={saving}>
+      <AlertMessage>{message}</AlertMessage>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant="primary" loading={saving}>
           {original ? 'Salvar' : 'Criar'}
         </Button>
         <Button onClick={onCancel}>Cancelar</Button>

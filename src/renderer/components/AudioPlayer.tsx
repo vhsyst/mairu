@@ -1,6 +1,8 @@
-import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
+import { Pause, Play } from 'lucide-react'
+import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { audioUrl, claimPlayback, formatPlaybackTime, PLAYBACK_RATES, usePlaybackRate } from './audio-playback'
-import { Button } from './Button'
+import { AlertMessage } from './AlertMessage'
+import { IconButton } from './IconButton'
 
 const ARROW_STEP = 1
 const ARROWS: Record<string, number> = {
@@ -48,6 +50,16 @@ export function AudioPlayer({ path, label }: { path: string; label: string }) {
     const audio = audioRef.current
     return () => audio?.pause()
   }, [])
+
+  // O `timeupdate` chega só quatro vezes por segundo, e a barra avançaria aos saltos.
+  useEffect(() => {
+    if (!playing) return
+    let frame = requestAnimationFrame(function follow() {
+      if (audioRef.current) setTime(audioRef.current.currentTime)
+      frame = requestAnimationFrame(follow)
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [playing])
 
   async function togglePlay() {
     const audio = audioRef.current
@@ -98,10 +110,13 @@ export function AudioPlayer({ path, label }: { path: string; label: string }) {
           setFailed(true)
         }}
       />
-      <div className="flex flex-wrap items-center gap-3">
-        <Button onClick={togglePlay} aria-label={`${playing ? 'Pausar' : 'Tocar'} ${label}`}>
-          {playing ? 'Pausar' : 'Tocar'}
-        </Button>
+      <div className="flex items-center gap-2 rounded-full bg-soft p-2 text-ink sm:gap-4 sm:pr-3">
+        <IconButton
+          icon={playing ? Pause : Play}
+          label={`${playing ? 'Pausar' : 'Tocar'} ${label}`}
+          tone="accent"
+          onClick={togglePlay}
+        />
         <input
           type="range"
           aria-label={`Posição do ${label}`}
@@ -113,16 +128,17 @@ export function AudioPlayer({ path, label }: { path: string; label: string }) {
           disabled={duration === 0}
           onChange={(event) => seek(Number(event.target.value))}
           onKeyDown={seekWithArrows}
-          className="min-w-24 flex-1 accent-stone-900"
+          style={{ '--played': `${duration > 0 ? (time / duration) * 100 : 0}%` } as CSSProperties}
+          className="player-track min-w-10 flex-1"
         />
-        <span className="text-sm text-stone-600 tabular-nums">
+        <span className="shrink-0 text-caption font-medium tabular-nums">
           {formatPlaybackTime(time)} / {duration > 0 ? formatPlaybackTime(duration) : '–:––'}
         </span>
         <select
           aria-label={`Velocidade do ${label}`}
           value={rate}
           onChange={(event) => usePlaybackRate.setState({ rate: Number(event.target.value) })}
-          className="rounded border border-stone-500 bg-white px-2 py-2"
+          className="h-10 shrink-0 rounded-full border-[1.5px] border-line-strong bg-surface px-2 text-caption font-semibold hover:border-accent"
         >
           {PLAYBACK_RATES.map((value) => (
             <option key={value} value={value}>
@@ -131,9 +147,7 @@ export function AudioPlayer({ path, label }: { path: string; label: string }) {
           ))}
         </select>
       </div>
-      <p role="alert" className="text-sm text-red-800 empty:hidden">
-        {failed && 'Áudio não encontrado ou inválido.'}
-      </p>
+      <AlertMessage>{failed && 'Áudio não encontrado ou inválido.'}</AlertMessage>
     </div>
   )
 }

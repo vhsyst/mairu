@@ -1,21 +1,23 @@
 import type { ComponentProps } from 'react'
 
-const FIELD = 'w-full rounded border border-stone-500 bg-white px-3 py-2 placeholder:text-stone-600'
+const LABEL = 'flex min-w-0 flex-col gap-2 text-sm font-semibold'
+const FIELD =
+  'w-full border-[1.5px] border-line-strong bg-surface px-5.5 text-base font-normal outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-ink-2 hover:border-accent focus:border-accent focus:ring-4 focus:ring-accent/22 focus:inset-ring focus:inset-ring-accent aria-invalid:border-2 aria-invalid:border-ink'
 
 export function TextField({ label, ...props }: Omit<ComponentProps<'input'>, 'className'> & { label: string }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className={LABEL}>
       {label}
-      <input {...props} className={FIELD} />
+      <input {...props} className={`h-13 rounded-full ${FIELD}`} />
     </label>
   )
 }
 
 export function TextArea({ label, ...props }: Omit<ComponentProps<'textarea'>, 'className'> & { label: string }) {
   return (
-    <label className="flex flex-col gap-1">
+    <label className={LABEL}>
       {label}
-      <textarea rows={3} {...props} className={FIELD} />
+      <textarea rows={3} {...props} className={`min-h-27 rounded-note py-4 ${FIELD}`} />
     </label>
   )
 }

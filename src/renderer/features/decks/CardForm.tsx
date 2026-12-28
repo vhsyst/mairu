@@ -1,5 +1,6 @@
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react'
 import type { AudioChange, CardDetails, ChosenAudio } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { SAVE_ERROR } from '../../components/failure-messages'
 import { TextArea } from '../../components/TextField'
@@ -81,10 +82,10 @@ export function CardForm({
       ref={formRef}
       onSubmit={submit}
       onKeyDown={submitWithShortcut}
-      className="flex flex-col gap-4"
+      className="flex flex-col gap-5"
       aria-labelledby="card-form-title"
     >
-      <h2 id="card-form-title" className="text-xl font-semibold">
+      <h2 id="card-form-title">
         {original ? 'Editar card' : 'Novo card'}
       </h2>
       <TextArea
@@ -93,30 +94,29 @@ export function CardForm({
         autoFocus
         value={front}
         onChange={(event) => setFront(event.target.value)}
+        aria-invalid={message !== '' && front.trim() === '' && !audio}
       />
       <TextArea label="Verso" value={back} onChange={(event) => setBack(event.target.value)} />
       <div role="group" aria-label="Áudio" className="flex flex-col items-start gap-2">
-        <p className="text-sm break-all text-stone-600">{audio ? `Áudio: ${audio}` : 'Sem áudio (opcional)'}</p>
-        <div className="flex flex-wrap gap-2">
+        <p className="text-caption break-all text-ink-2">{audio ? `Áudio: ${audio}` : 'Sem áudio (opcional)'}</p>
+        <div className="flex flex-wrap gap-3">
           <Button ref={chooseAudioRef} onClick={chooseAudio}>
             {audio ? 'Trocar áudio' : 'Escolher áudio'}
           </Button>
           {audio && <Button onClick={removeAudio}>Remover áudio</Button>}
         </div>
       </div>
-      <p role="alert" className="break-words text-red-800 empty:hidden">
-        {message}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" variant="primary" disabled={saving}>
+      <AlertMessage>{message}</AlertMessage>
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit" variant="primary" loading={saving}>
           {original ? 'Salvar' : 'Criar card'}
         </Button>
         <Button onClick={onClose}>{created > 0 ? 'Fechar' : 'Cancelar'}</Button>
-        <p role="status" className="text-sm text-stone-600">
+        <p role="status" className="text-caption text-ink-2">
           {created > 0 && (created === 1 ? '1 card criado' : `${created} cards criados`)}
         </p>
       </div>
-      <p className="text-sm text-stone-600">Aceita Markdown. Ctrl + Enter salva.</p>
+      <p className="text-caption text-ink-2">Aceita Markdown. Ctrl + Enter salva.</p>
     </form>
   )
 }

@@ -1,10 +1,12 @@
 import { type FormEvent, useState } from 'react'
 import type { SessionDetails } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { SAVE_ERROR } from '../../components/failure-messages'
+import { SegmentedControl } from '../../components/SegmentedControl'
 import { TextArea, TextField } from '../../components/TextField'
-import { describeSaveFailure } from './messages'
+import { describeSaveFailure, invalidFields, type SessionField } from './messages'
 
 const LEVELS = [1, 2, 3, 4, 5]
 
@@ -28,6 +30,7 @@ export function SessionForm({
   const [date, setDate] = useState(session?.date ?? today)
   const [notes, setNotes] = useState(session?.notes ?? '')
   const [message, setMessage] = useState('')
+  const [invalid, setInvalid] = useState<SessionField[]>([])
   const [saving, setSaving] = useState(false)
 
   async function submit(event: FormEvent) {
@@ -35,13 +38,15 @@ export function SessionForm({
     if (saving) return
     setSaving(true)
     setMessage('')
+    setInvalid([])
     try {
       const input = { title, link, minutes: Number(minutes), comprehension, date, notes }
       const result = original
         ? await window.mairu.listening.edit(original.id, original.revision, input)
         : await window.mairu.listening.create(input)
-      if (result.status === 'saved') onClose()
-      else setMessage(describeSaveFailure(result))
+      if (result.status === 'saved') return onClose()
+      setMessage(describeSaveFailure(result))
+      setInvalid(invalidFields(result))
     } catch {
       setMessage(SAVE_ERROR)
     } finally {
@@ -52,16 +57,23 @@ export function SessionForm({
   return (
     <Dialog labelledBy="session-form-title" onClose={onClose}>
       {/* `noValidate`: os avisos são os do app, em português e lidos pelo leitor de tela. */}
-      <form noValidate onSubmit={submit} className="flex flex-col gap-4" aria-labelledby="session-form-title">
-        <h2 id="session-form-title" className="text-xl font-semibold">
+      <form noValidate onSubmit={submit} className="flex flex-col gap-5" aria-labelledby="session-form-title">
+        <h2 id="session-form-title">
           {original ? 'Editar sessão de MAR' : 'Registrar sessão de MAR'}
         </h2>
-        <TextField label="Título" autoFocus value={title} onChange={(event) => setTitle(event.target.value)} />
+        <TextField
+          label="Título"
+          autoFocus
+          value={title}
+          onChange={(event) => setTitle(event.target.value)}
+          aria-invalid={invalid.includes('title')}
+        />
         <TextField
           label="Link"
           type="url"
           value={link}
           onChange={(event) => setLink(event.target.value)}
+          aria-invalid={invalid.includes('link')}
         />
         <div className="grid grid-cols-2 gap-4">
           <TextField
@@ -71,6 +83,7 @@ export function SessionForm({
             step={1}
             value={minutes}
             onChange={(event) => setMinutes(event.target.value)}
+            aria-invalid={invalid.includes('minutes')}
           />
           <TextField
             label="Data"
@@ -78,39 +91,24 @@ export function SessionForm({
             max={today}
             value={date}
             onChange={(event) => setDate(event.target.value)}
+            aria-invalid={invalid.includes('date')}
           />
         </div>
-        <fieldset className="flex flex-col gap-1">
-          <legend>Compreensão, de 1 (quase nada) a 5 (quase tudo)</legend>
-          <div className="flex flex-wrap gap-2">
-            {LEVELS.map((level) => (
-              <label
-                key={level}
-                className="flex items-center gap-2 rounded border border-stone-500 bg-white px-3 py-2 has-checked:border-stone-900 has-checked:font-semibold"
-              >
-                <input
-                  type="radio"
-                  name="comprehension"
-                  value={level}
-                  checked={comprehension === level}
-                  onChange={() => setComprehension(level)}
-                  className="accent-stone-900"
-                />
-                {level}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <SegmentedControl
+          legend="Compreensão, de 1 (quase nada) a 5 (quase tudo)"
+          name="comprehension"
+          options={LEVELS}
+          value={comprehension || null}
+          onChange={setComprehension}
+        />
         <TextArea
           label="O que ficou na cabeça (opcional)"
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
         />
-        <p role="alert" className="break-words text-red-800 empty:hidden">
-          {message}
-        </p>
-        <div className="flex gap-2">
-          <Button type="submit" variant="primary" disabled={saving}>
+        <AlertMessage>{message}</AlertMessage>
+        <div className="flex flex-wrap gap-3">
+          <Button type="submit" variant="primary" loading={saving}>
             {original ? 'Salvar' : 'Registrar'}
           </Button>
           <Button onClick={onClose}>Cancelar</Button>

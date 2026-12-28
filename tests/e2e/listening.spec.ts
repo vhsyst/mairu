@@ -45,7 +45,7 @@ test('RF-43, RF-44, RF-45, RN-44: records and manages MAR sessions with the keyb
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(480, 700))
 
     const entry = window.getByRole('region', { name: 'MAR' })
-    await expect(entry).toContainText('Esta semana: 0 min e 0 cards revisados')
+    await expect(entry).toContainText(/Esta semana.*\D0 min de MAR\s*0 cards revisados/)
 
     // RNF-14: sem sair da tela inicial.
     await press(window, 'Registrar sessão de MAR')
@@ -65,7 +65,7 @@ test('RF-43, RF-44, RF-45, RN-44: records and manages MAR sessions with the keyb
     await screenshot(window, 'session-form-narrow')
     await window.keyboard.press('Enter')
     await expect(window.getByRole('dialog')).toHaveCount(0)
-    await expect(entry).toContainText('Esta semana: 1 h 35 min e 0 cards revisados')
+    await expect(entry).toContainText(/Esta semana.*1 h 35 min de MAR\s*0 cards revisados/)
     await expect(window.getByRole('button', { name: 'Registrar sessão de MAR' })).toBeFocused()
     await screenshot(window, 'listening-entry-narrow')
 
@@ -99,17 +99,17 @@ test('RF-43, RF-44, RF-45, RN-44: records and manages MAR sessions with the keyb
     expect(readdirSync(trash)).toHaveLength(1)
 
     // Um link em um card também abre.
-    await press(window, '← Painel')
-    await press(window, 'Revisar')
+    await press(window, 'Início')
+    await press(window, 'Revisar agora')
     await expect(window.getByRole('link')).toHaveCount(1)
     await press(window, 'climb', 'link')
     await expect.poll(openedLinks).toEqual(['https://exemplo.com/episodio', 'https://exemplo.com/climb'])
     await expect(window.getByRole('group', { name: 'Verso' })).toHaveCount(0)
 
     await window.keyboard.press('1')
-    await press(window, '← Painel')
+    await press(window, 'Início')
     // RN-42: um card pulado também foi revisado.
-    await expect(entry).toContainText('Esta semana: 0 min e 1 card revisado')
+    await expect(entry).toContainText(/Esta semana.*\D0 min de MAR\s*1 card revisado/)
   } finally {
     await close()
     rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })

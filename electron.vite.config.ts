@@ -43,5 +43,9 @@ export default defineConfig({
       rollupOptions: { output: { format: 'cjs', entryFileNames: '[name].cjs' } },
     },
   },
-  renderer: { plugins: [react(), tailwindcss(), contentSecurityPolicy()] },
+  renderer: {
+    plugins: [react(), tailwindcss(), contentSecurityPolicy()],
+    // Arquivos pequenos virariam `data:`, que a CSP bloqueia.
+    build: { assetsInlineLimit: 0 },
+  },
 })

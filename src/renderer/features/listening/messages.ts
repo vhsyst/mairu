@@ -17,6 +17,26 @@ export function describeSaveFailure(refusal: Refusal): string {
   return refusal.status === 'refused' ? REFUSALS[refusal.reason] : describeBlockedSave(refusal)
 }
 
+export type SessionField = 'title' | 'link' | 'minutes' | 'date'
+
+/** Os campos a corrigir. A compreensão não tem borda: o aviso basta. */
+export function invalidFields(refusal: Refusal): SessionField[] {
+  if (refusal.status !== 'refused') return []
+  switch (refusal.reason) {
+    case 'empty-session':
+      return ['title', 'link']
+    case 'invalid-link':
+      return ['link']
+    case 'invalid-minutes':
+      return ['minutes']
+    case 'invalid-date':
+    case 'future-date':
+      return ['date']
+    default:
+      return []
+  }
+}
+
 export const LOAD_ERROR = 'Não foi possível ler as sessões de MAR. Feche o app e abra de novo.'
 
 /** 95 vira `1 h 35 min`. */
@@ -30,10 +50,6 @@ export function formatMinutes(total: number): string {
 /** `2026-12-28` vira `28/12/2026`. Sem `Date`, para o fuso não mudar o dia. */
 export function formatDay(day: string): string {
   return day.split('-').reverse().join('/')
-}
-
-export function countReviewed(cards: number): string {
-  return cards === 1 ? '1 card revisado' : `${cards.toLocaleString('pt-BR')} cards revisados`
 }
 
 export function countSessions(sessions: number): string {

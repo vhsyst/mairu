@@ -1,10 +1,34 @@
-import { useEffect, useRef } from 'react'
+import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReviewCard as Card } from '../../../shared/ipc'
-import { AudioPlayer } from '../../components/AudioPlayer'
+import { Button } from '../../components/Button'
 import { MarkdownText } from '../../components/MarkdownText'
+import { Spots } from '../../components/Spots'
+import { Tag } from '../../components/Tag'
 
-/** Use uma `key` por vez que o card aparece: o foco vai para ele, e o áudio anterior para. */
-export function ReviewCard({ card, flipped }: { card: Card; flipped: boolean }) {
+const FACE =
+  'col-start-1 row-start-1 flex min-h-75 min-w-0 flex-col items-center gap-5 rounded-flashcard p-6 text-center shadow-raised backface-hidden sm:min-h-90 sm:p-8'
+
+/** Acima disto, a letra grande faria o card passar da janela. */
+const LONG_TEXT = 140
+
+/**
+ * O flashcard, que gira para mostrar o verso. Use uma `key` por vez que o card aparece: o foco vai
+ * para ele. `onLeave` recebe o elemento que está saindo da tela.
+ */
+export function ReviewCard({
+  card,
+  deckName,
+  flipped,
+  onFlip,
+  onLeave,
+}: {
+  card: Card
+  deckName: string
+  flipped: boolean
+  onFlip: () => void
+  onLeave: (element: HTMLElement) => void
+}) {
+  const cardRef = useRef<HTMLElement>(null)
   const frontRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLDivElement>(null)
 
@@ -14,27 +38,80 @@ export function ReviewCard({ card, flipped }: { card: Card; flipped: boolean }) 
     side?.focus()
   }, [flipped])
 
+  const onLeaveRef = useRef(onLeave)
+  useLayoutEffect(() => {
+    onLeaveRef.current = onLeave
+  })
+  useLayoutEffect(() => {
+    const element = cardRef.current
+    return () => {
+      if (element) onLeaveRef.current(element)
+    }
+  }, [])
+
   return (
-    <article className="flex flex-col gap-4 rounded border border-stone-300 bg-white p-6">
-      <div ref={frontRef} tabIndex={-1} role="group" aria-label="Frente" className="text-lg font-medium outline-none">
-        {card.front ? <MarkdownText>{card.front}</MarkdownText> : <Empty>Só áudio</Empty>}
-      </div>
-      {card.audio && <AudioPlayer key={card.audio} path={card.audio} label="áudio do card" />}
-      {flipped && (
-        <div
-          ref={backRef}
-          tabIndex={-1}
-          role="group"
-          aria-label="Verso"
-          className="border-t border-stone-300 pt-4 text-lg outline-none"
-        >
-          {card.back ? <MarkdownText>{card.back}</MarkdownText> : <Empty>Sem verso</Empty>}
+    <article ref={cardRef} className="animate-deal relative perspective-[1600px]">
+      <div
+        className={`grid transition-transform duration-420 ease-smooth transform-3d ${flipped ? 'rotate-y-180' : ''}`}
+      >
+        <div inert={flipped} className={`bg-surface ${FACE}`}>
+          <Tag>{deckName}</Tag>
+          <Side sideRef={frontRef} name="Frente" text={card.front} empty="Só áudio" />
+          <div className="flex h-12 items-center">
+            {!flipped && (
+              <Button variant="primary" onClick={onFlip} aria-keyshortcuts="Space">
+                Mostrar verso
+                <kbd
+                  aria-hidden="true"
+                  className="rounded-md border-[1.5px] px-1.5 py-1 font-sans text-xs leading-none"
+                >
+                  espaço
+                </kbd>
+              </Button>
+            )}
+          </div>
         </div>
-      )}
+        {/* Antes de virar, o verso nem está na página (RN-18). */}
+        {flipped && (
+          <div
+            className={`relative isolate rotate-y-180 overflow-hidden bg-inverse text-on-inverse [--focus:var(--on-inverse)] ${FACE}`}
+          >
+            <Spots place="corners" />
+            <Tag tone="inverse">Verso</Tag>
+            {card.front && (
+              <div className="max-w-full text-on-inverse-2 [&>div]:line-clamp-2">
+                <MarkdownText>{card.front}</MarkdownText>
+              </div>
+            )}
+            <Side sideRef={backRef} name="Verso" text={card.back} empty="Sem verso" />
+          </div>
+        )}
+      </div>
     </article>
   )
 }
 
-function Empty({ children }: { children: string }) {
-  return <p className="font-normal text-stone-600">{children}</p>
+function Side({
+  sideRef,
+  name,
+  text,
+  empty,
+}: {
+  sideRef: RefObject<HTMLDivElement | null>
+  name: string
+  text: string
+  empty: string
+}): ReactNode {
+  const size = text.length > LONG_TEXT ? 'text-xl' : 'max-w-[18ch] text-[1.75rem] sm:text-flashcard'
+  return (
+    <div
+      ref={sideRef}
+      tabIndex={-1}
+      role="group"
+      aria-label={name}
+      className={`my-auto max-w-full min-w-0 leading-tight font-semibold tracking-tight text-balance outline-none [&_ol]:mx-auto [&_ol]:text-left [&_ul]:mx-auto [&_ul]:text-left ${size}`}
+    >
+      {text ? <MarkdownText>{text}</MarkdownText> : <p>{empty}</p>}
+    </div>
+  )
 }

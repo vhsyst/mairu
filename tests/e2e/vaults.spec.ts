@@ -17,7 +17,7 @@ async function createVault(app: ElectronApplication, window: Page, folder: strin
   await window.getByRole('button', { name: 'Escolher pasta' }).click()
   await expect(window.getByText(folder)).toBeVisible()
   await window.getByRole('button', { name: 'Criar', exact: true }).click()
-  await expect(window.getByRole('heading', { name, exact: true })).toBeVisible()
+  await expect(window.getByRole('button', { name: `Vault: ${name}`, exact: true })).toBeVisible()
 }
 
 test('RF-48, RF-49, RF-50, RN-46, RN-47, RN-53: creates, switches, reopens and removes vaults', async ({}, testInfo) => {
@@ -43,12 +43,12 @@ test('RF-48, RF-49, RF-50, RN-46, RN-47, RN-53: creates, switches, reopens and r
 
     await window.getByRole('button', { name: 'Vault: Francês' }).click()
     await window.getByRole('button', { name: english }).click()
-    await expect(window.getByRole('heading', { name: 'Inglês', exact: true })).toBeVisible()
+    await expect(window.getByRole('button', { name: 'Vault: Inglês', exact: true })).toBeVisible()
 
     await launched.close()
     launched = await launchApp(packaged, data)
     window = await launched.app.firstWindow()
-    await expect(window.getByRole('heading', { name: 'Inglês', exact: true })).toBeVisible()
+    await expect(window.getByRole('button', { name: 'Vault: Inglês', exact: true })).toBeVisible()
 
     // Uma mudança feita por fora aparece ao voltar para a janela.
     const settings = join(english, 'mairu.json')
@@ -56,7 +56,7 @@ test('RF-48, RF-49, RF-50, RN-46, RN-47, RN-53: creates, switches, reopens and r
     await launched.app.evaluate(({ app, BrowserWindow }) => {
       app.emit('browser-window-focus', {}, BrowserWindow.getAllWindows()[0])
     })
-    await expect(window.getByRole('heading', { name: 'English', exact: true })).toBeVisible()
+    await expect(window.getByRole('button', { name: 'Vault: English', exact: true })).toBeVisible()
 
     cpSync(english, copy, { recursive: true })
     await answerFolderDialog(launched.app, copy)

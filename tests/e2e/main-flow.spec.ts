@@ -57,7 +57,7 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     const reopen = async () => {
       ;({ app, close } = await launchApp(packaged, data))
       window = await app.firstWindow()
-      await expect(window.getByRole('heading', { name: 'Inglês', exact: true })).toBeVisible()
+      await expect(window.getByRole('button', { name: 'Vault: Inglês', exact: true })).toBeVisible()
     }
 
     await answerFileDialog(app, vault)
@@ -66,7 +66,7 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     await press(window, 'Escolher pasta')
     await expect(window.getByText(vault)).toBeVisible()
     await press(window, 'Criar')
-    await expect(window.getByRole('heading', { name: 'Inglês', exact: true })).toBeVisible()
+    await expect(window.getByRole('button', { name: 'Vault: Inglês', exact: true })).toBeVisible()
 
     await answerFileDialog(app, audio)
     await press(window, 'Ver decks')
@@ -87,18 +87,18 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     }
     await window.keyboard.press('Escape')
     await expect(window.getByRole('list', { name: 'Cards' }).getByRole('listitem')).toHaveCount(3)
-    await press(window, '← Decks')
-    await press(window, '← Painel')
+    await press(window, 'Voltar para os decks')
+    await press(window, 'Início')
 
     // Os cards podem ter sido criados no mesmo segundo: a ordem deles não importa aqui.
     await expect(review()).toContainText('3 cards')
-    await press(window, 'Revisar')
+    await press(window, 'Revisar agora')
     const first = await answer(window, '0 de 3', '3', true)
     const skipped = await answer(window, '1 de 3', '1', false)
     const last = await answer(window, '2 de 3', '4', true)
     expect([first, skipped, last].sort()).toEqual(FRONTS)
     await expect(window.getByText('Rever hoje: 1 card')).toBeVisible()
-    await press(window, '← Painel')
+    await press(window, 'Início')
 
     await press(window, 'Registrar sessão de MAR')
     await window.getByLabel('Título').fill('Podcast sobre faróis')
@@ -108,10 +108,10 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     await expect(window.getByRole('dialog')).toHaveCount(0)
 
     const expectDashboard = async () => {
-      await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'História atual', 'MAR', 'Decks'])
+      await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'MAR', 'Decks'])
       await expect(review()).toContainText('1 card')
       await expect(review()).toContainText('Nada para revisar agora.')
-      await expect(listening()).toContainText('Esta semana: 30 min e 3 cards revisados')
+      await expect(listening()).toContainText(/Esta semana.*30 min de MAR\s*3 cards revisados/)
     }
     await expectDashboard()
     await screenshot(window, 'main-flow', true)
@@ -153,8 +153,8 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     await press(window, 'Rever')
     expect(await answer(window, '0 de 1', '3', true)).toBe(skipped)
     await expect(window.getByText('Você terminou a revisão de hoje.')).toBeVisible()
-    await press(window, '← Painel')
-    await expect(titles()).toHaveText(['Deck do dia', 'História atual', 'MAR', 'Decks'])
+    await press(window, 'Início')
+    await expect(titles()).toHaveText(['Deck do dia', 'MAR', 'Decks'])
     expect(readReviews(vault)).toHaveLength(4)
   } finally {
     await close().catch(() => undefined)

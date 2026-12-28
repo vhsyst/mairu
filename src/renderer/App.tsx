@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
-import { DashboardScreen } from './features/dashboard/DashboardScreen'
+import { AlertMessage } from './components/AlertMessage'
 import { HighlightTestPage } from './features/highlight-test/HighlightTestPage'
 import { HomeScreen } from './features/vaults/HomeScreen'
 import { describeProgress } from './features/vaults/messages'
 import { VaultProblemNotice } from './features/vaults/VaultProblemNotice'
 import { VaultSwitcher } from './features/vaults/VaultSwitcher'
 import { followVaults, useVaults } from './features/vaults/vaults-store'
+import { VaultScreens } from './VaultScreens'
 
 export function App() {
   const { state, failed } = useVaults()
@@ -21,15 +22,19 @@ export function App() {
   }, [])
 
   if (highlightTest) return <HighlightTestPage />
-  if (failed) return <p role="alert" className="p-6">Não foi possível ler os dados do app. Feche-o e abra de novo.</p>
+  if (failed) return (
+      <main className="p-6">
+        <AlertMessage>Não foi possível ler os dados do app. Feche-o e abra de novo.</AlertMessage>
+      </main>
+    )
   if (!state) return null
 
   const { current, opening, problem, progress, recent } = state
   if (opening) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6">
-        <h1 className="text-2xl font-semibold">Abrindo “{opening.name}”</h1>
-        <p role="status" className="text-stone-600">
+        <h1 className="text-center break-words">Abrindo “{opening.name}”</h1>
+        <p role="status" className="text-ink-2 tabular-nums">
           {describeProgress(progress)}
         </p>
       </main>
@@ -39,16 +44,18 @@ export function App() {
 
   return (
     <>
-      <header className="flex items-center gap-4 border-b border-stone-300 px-4 py-2">
-        <VaultSwitcher key={current.path} current={current} recent={recent} />
-        <p role="status" className="ml-auto text-sm text-stone-600">
-          {progress && describeProgress(progress)}
-        </p>
-      </header>
-      <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
+      <VaultScreens
+        key={current.path}
+        switcher={<VaultSwitcher current={current} recent={recent} />}
+      >
         {problem && <VaultProblemNotice problem={problem} />}
-        <DashboardScreen key={current.path} vaultName={current.name} />
-      </main>
+      </VaultScreens>
+      <p
+        role="status"
+        className="fixed top-5 right-5 z-10 rounded-full text-caption font-semibold tabular-nums not-empty:bg-soft not-empty:px-4 not-empty:py-2"
+      >
+        {progress && describeProgress(progress)}
+      </p>
     </>
   )
 }

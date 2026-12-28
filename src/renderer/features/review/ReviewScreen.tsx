@@ -1,14 +1,22 @@
+import { Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Rating, ReviewDeck, ReviewState } from '../../../shared/ipc'
-import { Button } from '../../components/Button'
-import { countCards } from '../decks/messages'
+import { AlertMessage } from '../../components/AlertMessage'
+import { AudioPlayer } from '../../components/AudioPlayer'
+import { IconButton } from '../../components/IconButton'
 import { useVaultData } from '../vaults/use-vault-data'
+import { playCardExit } from './card-exit'
 import { DECK_NAMES, describeFailure, LOAD_ERROR, RECORD_ERROR, SKIP } from './messages'
 import { RatingButtons } from './RatingButtons'
 import { ReviewCard } from './ReviewCard'
+import { ReviewProgress } from './ReviewProgress'
+import { SessionEnd } from './SessionEnd'
 
 /** Os controles que já usam o espaço. */
 const CONTROLS = 'button, input, select, textarea, a'
+
+/** As bordas dos próximos cards, atrás do atual. */
+const STACK = ['translate-y-3.5 scale-95 opacity-60', 'translate-y-7 scale-90 opacity-30']
 
 interface Progress {
   done: number
@@ -51,6 +59,8 @@ export function ReviewScreen({
   const [lastAnswer, setLastAnswer] = useState<{ id: string; advanced: boolean } | null>(null)
   const [recording, setRecording] = useState<Recording | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
+  const exitRef = useRef<HTMLDivElement>(null)
+  const exitSideRef = useRef<'left' | 'right' | null>(null)
 
   const busy = recording !== null && (!recording.finished || recording.review === review)
   const current = { done, total: done + (review?.remaining[deck] ?? 0) }
@@ -76,6 +86,7 @@ export function ReviewScreen({
     void record(async () => {
       const outcome = await window.mairu.review.answerCard(card.id, card.lastReviewAt, rating)
       if (outcome.status !== 'saved') return describeFailure(outcome)
+      exitSideRef.current = rating === SKIP ? 'left' : 'right'
       // RN-25: pular de novo mantém o card em "Rever hoje".
       const advanced = deck === 'today' || rating !== SKIP
       if (advanced) setDone(done + 1)
@@ -89,6 +100,7 @@ export function ReviewScreen({
     void record(async () => {
       const outcome = await window.mairu.review.undoAnswer(lastAnswer.id)
       if (outcome.status !== 'undone') return describeFailure(outcome)
+      exitSideRef.current = null
       if (lastAnswer.advanced) setDone(done - 1)
       setLastAnswer(null)
       return null
@@ -126,82 +138,61 @@ export function ReviewScreen({
     return () => window.removeEventListener('keydown', listener)
   }, [])
 
+  /** O card respondido sai para o lado da resposta. Ao desfazer ou fechar, ele só some. */
+  function leave(element: HTMLElement) {
+    if (exitSideRef.current && exitRef.current) playCardExit(element, exitRef.current, exitSideRef.current)
+    exitSideRef.current = null
+  }
+
+  const waiting = Math.min((review?.remaining[deck] ?? 0) - 1, STACK.length)
   return (
-    <>
-      <div className="flex flex-wrap justify-between gap-2">
-        <Button onClick={onClose}>← Painel</Button>
-        <Button onClick={undo} disabled={!lastAnswer} aria-keyshortcuts="Control+Z Meta+Z">
-          Desfazer última resposta
-        </Button>
-      </div>
-      <header className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold">{DECK_NAMES[deck]}</h1>
-        {review && progress.total > 0 && (
-          <div className="flex items-center gap-3">
-            <progress
-              aria-label="Progresso da sessão"
-              value={progress.done}
-              max={progress.total}
-              className="h-2 min-w-0 flex-1 appearance-none [&::-webkit-progress-bar]:bg-stone-300 [&::-webkit-progress-value]:bg-stone-900"
-            />
-            <span className="text-sm text-stone-600 tabular-nums">
-              {progress.done} de {progress.total}
-            </span>
-          </div>
-        )}
-      </header>
-      <p role="alert" className="text-red-800 empty:hidden">
-        {result.status === 'failed' ? LOAD_ERROR : failure}
-      </p>
-      {card && (
-        <>
-          <ReviewCard key={turn} card={card} flipped={flipped} />
-          {!flipped && (
-            <div>
-              <Button variant="primary" onClick={() => setFlipped(true)} aria-keyshortcuts="Space">
-                Mostrar verso
-              </Button>
-            </div>
+    // Até as bordas da janela, para o card que sai não criar uma barra de rolagem.
+    <div className="-mx-4 overflow-x-clip px-4 pb-10 sm:-mx-6 sm:px-6">
+      <div className="mx-auto flex max-w-190 flex-col gap-7">
+        <h1 className="sr-only">{DECK_NAMES[deck]}</h1>
+        <header className="flex items-center gap-3">
+          <IconButton icon={X} label="Fechar revisão" onClick={onClose} />
+          {review && progress.total > 0 ? (
+            <ReviewProgress done={progress.done} total={progress.total} />
+          ) : (
+            <span className="flex-1" />
           )}
-          <RatingButtons flipped={flipped} onAnswer={answer} />
-        </>
-      )}
-      {review && !card && <SessionEnd deck={deck} remaining={review.remaining} onStart={onStart} />}
-    </>
-  )
-}
-
-/** O outro deck pode ter cards: os pulados agora ou os de hoje. */
-function SessionEnd({
-  deck,
-  remaining,
-  onStart,
-}: {
-  deck: ReviewDeck
-  remaining: ReviewState['remaining']
-  onStart: (deck: ReviewDeck) => void
-}) {
-  const titleRef = useRef<HTMLHeadingElement>(null)
-  useEffect(() => titleRef.current?.focus(), [])
-  const other = deck === 'today' ? 'again' : 'today'
-
-  return (
-    <section className="flex flex-col items-start gap-3 rounded border border-stone-300 bg-white p-6">
-      <h2 ref={titleRef} tabIndex={-1} className="text-xl font-semibold outline-none">
-        Nenhum card falta neste deck
-      </h2>
-      {remaining[other] > 0 ? (
-        <>
-          <p>
-            {DECK_NAMES[other]}: {countCards(remaining[other])}
-          </p>
-          <Button variant="primary" onClick={() => onStart(other)}>
-            {other === 'again' ? 'Rever agora' : 'Revisar agora'}
-          </Button>
-        </>
-      ) : (
-        <p className="text-stone-600">Você terminou a revisão de hoje.</p>
-      )}
-    </section>
+          <IconButton
+            icon={Undo2}
+            label="Desfazer última resposta"
+            onClick={undo}
+            disabled={!lastAnswer}
+            aria-keyshortcuts="Control+Z Meta+Z"
+          />
+        </header>
+        <AlertMessage>{result.status === 'failed' ? LOAD_ERROR : failure}</AlertMessage>
+        {card && (
+          <>
+            <div className="relative isolate mb-7">
+              {STACK.slice(0, waiting).map((position) => (
+                <div
+                  key={position}
+                  aria-hidden="true"
+                  className={`absolute inset-0 -z-10 origin-bottom rounded-flashcard bg-bar ${position}`}
+                />
+              ))}
+              <ReviewCard
+                key={turn}
+                card={card}
+                deckName={DECK_NAMES[deck]}
+                flipped={flipped}
+                onFlip={() => setFlipped(true)}
+                onLeave={leave}
+              />
+              <div ref={exitRef} className="pointer-events-none absolute inset-x-0 top-0" />
+            </div>
+            {/* Fora do card, para o som continuar enquanto ele gira. */}
+            {card.audio && <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} label="áudio do card" />}
+            <RatingButtons flipped={flipped} onAnswer={answer} />
+          </>
+        )}
+        {review && !card && <SessionEnd deck={deck} remaining={review.remaining} onStart={onStart} />}
+      </div>
+    </div>
   )
 }

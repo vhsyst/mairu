@@ -1,10 +1,15 @@
+import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { CardDetails, DeckDetails } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { pausePlayback } from '../../components/audio-playback'
 import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { Dialog } from '../../components/Dialog'
+import { EmptyState } from '../../components/EmptyState'
+import { IconButton } from '../../components/IconButton'
 import { MarkdownText } from '../../components/MarkdownText'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
@@ -37,28 +42,33 @@ export function DeckScreen({ id, onClose }: { id: string; onClose: () => void })
 
   return (
     <>
-      <div>
-        <Button onClick={onClose}>← Decks</Button>
-      </div>
-      {result.status === 'failed' && <p role="alert">{LOAD_ERROR}</p>}
-      {result.status === 'ready' && !deck && <p role="alert">Este deck não existe mais neste vault.</p>}
-      {deck && (
-        <>
-          <header className="flex flex-col gap-3">
-            <h1 className="text-2xl font-semibold break-words">{deck.name}</h1>
-            {deck.description && <MarkdownText>{deck.description}</MarkdownText>}
-            <p className="text-stone-600">{countCards(deck.cards.length)}</p>
-            <div className="flex flex-wrap gap-2">
-              <Button ref={newCardRef} variant="primary" onClick={() => setAction({ type: 'create-card' })}>
-                Novo card
-              </Button>
-              <Button onClick={() => setAction({ type: 'edit-deck', deck })}>Editar deck</Button>
-              <Button onClick={() => setAction({ type: 'delete-deck' })}>Excluir deck</Button>
-            </div>
-          </header>
-          <CardList cards={deck.cards} onAction={setAction} />
-        </>
-      )}
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <IconButton icon={ArrowLeft} label="Voltar para os decks" onClick={onClose} />
+          {deck && (
+            <>
+              <h1 className="min-w-0 flex-1 basis-48 break-words">{deck.name}</h1>
+              <div className="flex items-center gap-3">
+                <Button
+                  ref={newCardRef}
+                  variant="primary"
+                  icon={Plus}
+                  onClick={() => setAction({ type: 'create-card' })}
+                >
+                  Novo card
+                </Button>
+                <IconButton icon={Pencil} label="Editar deck" onClick={() => setAction({ type: 'edit-deck', deck })} />
+                <IconButton icon={Trash2} label="Excluir deck" onClick={() => setAction({ type: 'delete-deck' })} />
+              </div>
+            </>
+          )}
+        </div>
+        {deck?.description && <MarkdownText>{deck.description}</MarkdownText>}
+        {deck && deck.cards.length > 0 && <p className="text-ink-2">{countCards(deck.cards.length)}</p>}
+      </header>
+      {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
+      {result.status === 'ready' && !deck && <AlertMessage>Este deck não existe mais neste vault.</AlertMessage>}
+      {deck && <CardList cards={deck.cards} onAction={setAction} />}
 
       {/* Fora do bloco acima: se o deck sumir por fora, um texto ainda não salvo continua na tela. */}
       {action?.type === 'edit-deck' && (
@@ -103,16 +113,20 @@ function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action
   const editCard = useCallback((card: CardDetails) => onAction({ type: 'edit-card', card }), [onAction])
   const deleteCard = useCallback((card: CardDetails) => onAction({ type: 'delete-card', card }), [onAction])
 
-  if (cards.length === 0) return <p className="text-stone-600">Este deck ainda não tem cards.</p>
+  if (cards.length === 0) return (
+      <EmptyState title="Este deck ainda não tem cards">Crie o primeiro em “Novo card”.</EmptyState>
+    )
   return (
     <>
-      <ol aria-label="Cards" className="flex flex-col gap-3">
-        {cards.slice(0, limit).map((card, index) => (
-          <CardItem key={card.id} card={card} position={index + 1} onEdit={editCard} onDelete={deleteCard} />
-        ))}
-      </ol>
+      <Card className="animate-rise">
+        <ol aria-label="Cards" className="-m-3 flex flex-col gap-2">
+          {cards.slice(0, limit).map((card, index) => (
+            <CardItem key={card.id} card={card} position={index + 1} onEdit={editCard} onDelete={deleteCard} />
+          ))}
+        </ol>
+      </Card>
       {cards.length > limit && (
-        <div>
+        <div className="text-center">
           <Button onClick={() => setLimit(limit + PAGE)}>Mostrar mais ({countCards(cards.length - limit)})</Button>
         </div>
       )}

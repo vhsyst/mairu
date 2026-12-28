@@ -1,19 +1,60 @@
+import { ArrowUpRight, LoaderCircle, type LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
 
+const CIRCLED = 'group h-12 pr-6 pl-1.5'
 const VARIANTS = {
-  primary: 'bg-stone-900 text-white hover:bg-stone-700',
-  secondary: 'border border-stone-500 bg-white text-stone-900 hover:bg-stone-100',
+  /** A ação principal da tela ou do card. No máximo um por card. */
+  highlight: `${CIRCLED} bg-accent text-on-accent`,
+  /** O mesmo, dentro do bloco de destaque. */
+  inverse: `${CIRCLED} bg-on-inverse text-inverse`,
+  primary: 'h-12 bg-accent px-6 text-on-accent',
+  secondary:
+    'h-12 border-[1.5px] border-accent px-6 text-accent enabled:hover:bg-accent enabled:hover:text-on-accent',
+  quiet: 'h-12 px-6 text-accent enabled:hover:bg-soft',
 }
+const CIRCLES: Partial<Record<keyof typeof VARIANTS, string>> = {
+  highlight: 'bg-on-accent text-accent',
+  inverse: 'bg-inverse text-on-inverse',
+}
+const DISABLED =
+  'disabled:border-[1.5px] disabled:border-dashed disabled:border-line-strong disabled:bg-soft disabled:text-ink-2'
 
 export function Button({
   variant = 'secondary',
+  icon: Icon,
+  loading = false,
+  disabled,
+  children,
   ...props
-}: Omit<ComponentProps<'button'>, 'className'> & { variant?: keyof typeof VARIANTS }) {
+}: Omit<ComponentProps<'button'>, 'className'> & {
+  variant?: keyof typeof VARIANTS
+  icon?: LucideIcon
+  /** Não aceita outro clique, mas continua com a aparência normal. */
+  loading?: boolean
+}) {
+  const circle = CIRCLES[variant]
   return (
     <button
       type="button"
       {...props}
-      className={`rounded px-4 py-2 font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900 disabled:opacity-50 ${VARIANTS[variant]}`}
-    />
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      className={`springy relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap enabled:hover:scale-103 ${VARIANTS[variant]} ${loading ? '' : DISABLED}`}
+    >
+      <span className={`inline-flex items-center gap-2.5 ${loading ? 'animate-late-out' : ''}`}>
+        {circle && (
+          <span className={`springy grid size-9 place-items-center rounded-full group-hover:rotate-45 ${circle}`}>
+            <ArrowUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
+          </span>
+        )}
+        {Icon && <Icon size={20} strokeWidth={1.75} aria-hidden="true" />}
+        {children}
+      </span>
+      {loading && (
+        <span className="animate-late-in absolute">
+          <LoaderCircle size={20} strokeWidth={1.75} aria-hidden="true" className="animate-spin" />
+        </span>
+      )}
+    </button>
   )
 }

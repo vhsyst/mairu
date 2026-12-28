@@ -1,54 +1,63 @@
+import { Headphones } from 'lucide-react'
 import { useState } from 'react'
 import type { ReviewDeck } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
-import { DecksScreen } from '../decks/DecksScreen'
+import { Card } from '../../components/Card'
 import { ListeningEntry } from '../listening/ListeningEntry'
-import { ListeningScreen } from '../listening/ListeningScreen'
+import { loadListening } from '../listening/load-listening'
+import { LOAD_ERROR } from '../listening/messages'
+import { SessionForm } from '../listening/SessionForm'
 import { ReviewEntry } from '../review/ReviewEntry'
-import { ReviewScreen } from '../review/ReviewScreen'
+import { useFocusCount } from '../vaults/use-focus-count'
+import { useVaultData } from '../vaults/use-vault-data'
 
-type OpenScreen = { type: 'review'; deck: ReviewDeck } | { type: 'listening' } | { type: 'decks' }
+/** A tela inicial do vault. */
+export function DashboardScreen({
+  onReview,
+  onOpenListening,
+  onOpenDecks,
+}: {
+  onReview: (deck: ReviewDeck) => void
+  onOpenListening: () => void
+  onOpenDecks: () => void
+}) {
+  const result = useVaultData(loadListening, useFocusCount())
+  const listening = result.status === 'ready' ? result.data : null
+  const [registering, setRegistering] = useState(false)
 
-/** A tela inicial do vault e as telas que ela abre. */
-export function DashboardScreen({ vaultName }: { vaultName: string }) {
-  const [screen, setScreen] = useState<OpenScreen | null>(null)
-  const close = () => setScreen(null)
-  const startReview = (deck: ReviewDeck) => setScreen({ type: 'review', deck })
-
-  if (screen?.type === 'review')
-    return <ReviewScreen key={screen.deck} deck={screen.deck} onClose={close} onStart={startReview} />
-  if (screen?.type === 'listening') return <ListeningScreen onClose={close} />
-  if (screen?.type === 'decks') return <DecksScreen onClose={close} />
   return (
     <>
-      <h1 className="text-2xl font-semibold break-words">{vaultName}</h1>
-      <ReviewEntry onStart={startReview} />
-      <StoryPlaceholder />
-      <ListeningEntry onOpen={() => setScreen({ type: 'listening' })} />
-      <section
-        aria-labelledby="decks-entry-title"
-        className="flex flex-wrap items-center justify-between gap-3 rounded border border-stone-300 bg-white p-4"
-      >
-        <div>
-          <h2 id="decks-entry-title" className="text-xl font-semibold">
-            Decks
-          </h2>
-          <p className="text-stone-600">Crie e edite seus decks e cards.</p>
-        </div>
-        <Button onClick={() => setScreen({ type: 'decks' })}>Ver decks</Button>
-      </section>
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <h1>Bom estudo!</h1>
+        {/* Sem sair do painel (RF-43, RNF-14). */}
+        <Button variant="primary" icon={Headphones} disabled={!listening} onClick={() => setRegistering(true)}>
+          <span className="max-sm:sr-only">Registrar sessão de MAR</span>
+        </Button>
+      </header>
+      <div className="grid gap-5 lg:grid-cols-12">
+        <ReviewEntry onStart={onReview} />
+        {result.status === 'failed' ? (
+          <div className="lg:col-span-5">
+            <AlertMessage>{LOAD_ERROR}</AlertMessage>
+          </div>
+        ) : (
+          <ListeningEntry data={listening} onOpen={onOpenListening} />
+        )}
+        <Card
+          aria-labelledby="decks-entry-title"
+          className="animate-rise flex flex-wrap items-center justify-between gap-5 [--order:2] lg:col-span-full"
+        >
+          <div>
+            <h2 id="decks-entry-title">Decks</h2>
+            <p className="text-ink-2">Crie e edite seus decks e cards.</p>
+          </div>
+          <Button onClick={onOpenDecks}>Ver decks</Button>
+        </Card>
+      </div>
+      {registering && listening && (
+        <SessionForm session={null} today={listening.summary.today} onClose={() => setRegistering(false)} />
+      )}
     </>
-  )
-}
-
-/** Guarda o lugar da história atual (RF-03), que chega na etapa 2. */
-function StoryPlaceholder() {
-  return (
-    <section aria-labelledby="story-entry-title" className="rounded border border-dashed border-stone-300 p-4">
-      <h2 id="story-entry-title" className="text-xl font-semibold">
-        História atual
-      </h2>
-      <p className="text-stone-600">As histórias chegam na próxima etapa.</p>
-    </section>
   )
 }

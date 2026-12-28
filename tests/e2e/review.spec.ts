@@ -58,7 +58,7 @@ test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever h
     // RN-28: sem cards pulados, "Rever hoje" não existe.
     await expect(heading('Rever hoje')).toHaveCount(0)
     await screenshot(window, 'review-entry')
-    await press(window, 'Revisar')
+    await press(window, 'Revisar agora')
     await expect(front()).toHaveText('climb')
     await expect(front()).toBeFocused()
     await expect(window.getByText('0 de 3')).toBeVisible()
@@ -137,7 +137,7 @@ test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever h
     await window.keyboard.press('Space')
     await window.keyboard.press('3')
     await expect(window.getByText('Você terminou a revisão de hoje.')).toBeVisible()
-    await press(window, '← Painel')
+    await press(window, 'Início')
     await expect(heading('Rever hoje')).toHaveCount(0)
     await expect(window.getByText('Nada para revisar agora.')).toBeVisible()
   } finally {

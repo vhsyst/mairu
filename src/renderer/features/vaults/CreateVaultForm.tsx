@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from 'react'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { TextField } from '../../components/TextField'
 import { REFUSAL_MESSAGES } from './messages'
 
 export function CreateVaultForm({ onCancel }: { onCancel: () => void }) {
@@ -32,31 +34,27 @@ export function CreateVaultForm({ onCancel }: { onCancel: () => void }) {
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-4" aria-labelledby="create-vault-title">
-      <h2 id="create-vault-title" className="text-xl font-semibold">
+    <form onSubmit={submit} className="flex flex-col gap-5" aria-labelledby="create-vault-title">
+      <h2 id="create-vault-title">
         Novo vault
       </h2>
-      <label className="flex flex-col gap-1">
-        Nome
-        <input
-          autoFocus
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          placeholder="Inglês"
-          className="rounded border border-stone-500 bg-white px-3 py-2 placeholder:text-stone-600"
-        />
-      </label>
+      <TextField
+        label="Nome"
+        autoFocus
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        placeholder="Ex.: Inglês"
+        aria-invalid={message !== '' && name.trim() === ''}
+      />
       <div className="flex flex-col items-start gap-2">
         <Button onClick={chooseFolder}>Escolher pasta</Button>
-        <p className="text-sm break-all text-stone-600">
+        <p className="text-caption break-all text-ink-2">
           {folder ?? 'Os arquivos ficam direto na pasta escolhida, que precisa estar vazia.'}
         </p>
       </div>
-      <p role="alert" className="text-red-800 empty:hidden">
-        {message}
-      </p>
-      <div className="flex gap-2">
-        <Button type="submit" variant="primary" disabled={saving}>
+      <AlertMessage>{message}</AlertMessage>
+      <div className="flex flex-wrap gap-3">
+        <Button type="submit" variant="primary" loading={saving}>
           Criar
         </Button>
         <Button onClick={onCancel}>Cancelar</Button>

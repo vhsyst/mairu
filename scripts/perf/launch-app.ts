@@ -143,7 +143,7 @@ async function openListening(count: number): Promise<number[]> {
     // O quadro seguinte só começa depois de este ser desenhado.
     await frame()
     if (run > 0) result.push(performance.now() - start)
-    ;(await waitFor('button', '← Painel')).click()
+    ;(await waitFor('button', 'Início')).click()
   }
   return result
 }
@@ -199,7 +199,7 @@ async function answerCards(count: number): Promise<AnswerResult> {
     return performance.now() - start
   }
 
-  await clickAndWait('Revisar', 'Mostrar verso')
+  await clickAndWait('Revisar agora', 'Mostrar verso')
   const result: AnswerResult = { flip: [], answer: [] }
   // O primeiro é descartado, como nas outras operações.
   for (let run = 0; run <= count; run++) {

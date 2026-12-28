@@ -1,40 +1,38 @@
-import { useState } from 'react'
+import type { ListeningSummary, SessionDetails } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
-import { useFocusCount } from '../vaults/use-focus-count'
-import { useVaultData } from '../vaults/use-vault-data'
-import { countReviewed, formatMinutes, LOAD_ERROR } from './messages'
-import { SessionForm } from './SessionForm'
+import { Card } from '../../components/Card'
+import { PeriodStats } from './PeriodStats'
+import { minutesByDay } from './week'
+import { WeekChart } from './WeekChart'
 
-const loadSummary = () => window.mairu.listening.showSummary()
-
-/** O resumo da semana e o registro, sem sair da tela inicial (RF-43, RNF-14). */
-export function ListeningEntry({ onOpen }: { onOpen: () => void }) {
-  const result = useVaultData(loadSummary, useFocusCount())
-  const [registering, setRegistering] = useState(false)
-
-  if (result.status === 'failed') return <p role="alert">{LOAD_ERROR}</p>
-  if (result.status === 'loading' || !result.data) return null
-  const { today, week } = result.data
+/** A semana de MAR, no painel (RF-45). Enquanto os dados não chegam, só guarda o lugar. */
+export function ListeningEntry({
+  data,
+  onOpen,
+}: {
+  data: { summary: ListeningSummary; sessions: SessionDetails[] } | null
+  onOpen: () => void
+}) {
   return (
-    <section
-      aria-labelledby="listening-entry-title"
-      className="flex flex-wrap items-center justify-between gap-3 rounded border border-stone-300 bg-white p-4"
+    <Card
+      aria-labelledby={data ? 'listening-entry-title' : undefined}
+      className="animate-rise flex min-h-85 flex-col gap-5 [--order:1] lg:col-span-5"
     >
-      <div>
-        <h2 id="listening-entry-title" className="text-xl font-semibold">
-          MAR
-        </h2>
-        <p className="text-stone-600">
-          Esta semana: {formatMinutes(week.minutes)} e {countReviewed(week.cards)}
-        </p>
-      </div>
-      <div className="flex flex-wrap gap-2">
-        <Button onClick={onOpen}>Ver sessões</Button>
-        <Button variant="primary" onClick={() => setRegistering(true)}>
-          Registrar sessão de MAR
-        </Button>
-      </div>
-      {registering && <SessionForm session={null} today={today} onClose={() => setRegistering(false)} />}
-    </section>
+      {data && (
+        <>
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <h2 id="listening-entry-title">MAR</h2>
+              <p className="text-ink-2">Esta semana</p>
+            </div>
+            <Button onClick={onOpen}>Ver sessões</Button>
+          </div>
+          <PeriodStats period={data.summary.week} />
+          <div className="mt-auto">
+            <WeekChart days={minutesByDay(data.summary.week.start, data.sessions)} today={data.summary.today} />
+          </div>
+        </>
+      )}
+    </Card>
   )
 }

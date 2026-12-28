@@ -1,10 +1,253 @@
 @import 'tailwindcss';
+@import '@fontsource/lemonada/latin-700.css';
+@import '@fontsource/lemonada/latin-ext-700.css';
+@import '@fontsource-variable/figtree/wght.css';
 
-::highlight(note) {
-  background-color: #fde047;
+/* As cores, os cantos e as fontes de docs/design.md. Nenhum componente usa cor fixa. */
+:root {
+  --canvas: #f4effc;
+  --surface: #ffffff;
+  --soft: #e9defb;
+  --ink: #2e0f66;
+  --ink-2: #5e4a8a;
+  --line: #e9defb;
+  --line-strong: #8267b8;
+  --accent: #6420c4;
+  --on-accent: #ffffff;
+  --inverse: #6420c4;
+  --inverse-2: #3c1487;
+  --spot: #5719ae;
+  --on-inverse: #ffffff;
+  --on-inverse-2: #e9defb;
+  --line-inverse: #b794f0;
+  --mark: #ffd21e;
+  --on-mark: #2e0f66;
+  --bar: #c9b1f2;
+  --backdrop: rgb(30 8 70 / 0.55);
+  /* O contorno do foco. O bloco de destaque o troca. */
+  --focus: var(--ink);
 }
 
-body {
-  background-color: var(--color-stone-50);
-  color: var(--color-stone-900);
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-inverse: var(--inverse);
+  --color-inverse-2: var(--inverse-2);
+  --color-spot: var(--spot);
+  --color-on-inverse: var(--on-inverse);
+  --color-on-inverse-2: var(--on-inverse-2);
+  --color-line-inverse: var(--line-inverse);
+  --color-mark: var(--mark);
+  --color-on-mark: var(--on-mark);
+  --color-bar: var(--bar);
+  --color-backdrop: var(--backdrop);
+}
+
+@theme {
+  /* 680 e 1080 px: barra embaixo, barra só com ícones e barra completa. */
+  --breakpoint-*: initial;
+  --breakpoint-sm: 42.5rem;
+  --breakpoint-lg: 67.5rem;
+
+  --font-display: 'Lemonada', 'Figtree Variable', system-ui, sans-serif;
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --text-caption: 0.8125rem;
+  --text-caption--line-height: 1.5;
+  --text-phrase: 1.5rem;
+  --text-phrase--line-height: 1.35;
+  --text-number: 4.5rem;
+  --text-number--line-height: 0.9;
+  --text-number--letter-spacing: -0.05em;
+  --text-number--font-weight: 600;
+  --text-flashcard: 2.25rem;
+  --text-flashcard--line-height: 1.2;
+  --text-flashcard--letter-spacing: -0.025em;
+  --text-stat: 2.75rem;
+  --text-stat--line-height: 1;
+  --text-stat--letter-spacing: -0.035em;
+  --text-stat--font-weight: 600;
+
+  --radius-check: 8px;
+  --radius-bar: 12px;
+  --radius-tile: 20px;
+  --radius-note: 24px;
+  --radius-card: 32px;
+  --radius-dialog: 36px;
+  --radius-flashcard: 40px;
+  --shadow-rest: 0 1px 2px rgb(46 15 102 / 0.05), 0 8px 24px rgb(46 15 102 / 0.07);
+  --shadow-raised: 0 2px 4px rgb(46 15 102 / 0.08), 0 20px 48px rgb(46 15 102 / 0.2);
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: linear(
+    0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163,
+    1.161, 1.154 29.9%, 1.129 32.8%, 1.051 39.6%, 1.017 43.1%, 0.991, 0.977 51%, 0.974 53.8%, 0.975 57.1%, 0.997 69.8%,
+    1.003 76.9%, 1.004 83.8%, 1
+  );
+  /* Só aparece se a gravação demorar: a maioria leva menos de 100 ms. */
+  --animate-late-in: late-in 1ms 200ms both;
+  --animate-late-out: late-in 1ms 200ms reverse both;
+  /* `--order` atrasa a entrada de cada bloco da tela. */
+  --animate-rise: rise 480ms var(--ease-smooth) calc(var(--order, 0) * 50ms) backwards;
+  --animate-grow: grow 600ms var(--ease-smooth) backwards;
+  --animate-drift: drift 14s ease-in-out infinite alternate;
+  --animate-drift-back: drift 19s ease-in-out infinite alternate-reverse;
+  /* O próximo card sobe da pilha. */
+  --animate-deal: deal 320ms var(--ease-smooth) backwards;
+  /* O fim da revisão: o bloco cresce e a mascote sobe com mola. */
+  --animate-bloom: bloom 480ms var(--ease-smooth) backwards;
+  --animate-pop: pop 700ms var(--ease-spring) 200ms backwards;
+  @keyframes deal {
+    from {
+      opacity: 0.4;
+      transform: translateY(14px) scale(0.95);
+    }
+  }
+  @keyframes bloom {
+    from {
+      opacity: 0;
+      scale: 0.9;
+    }
+  }
+  @keyframes pop {
+    from {
+      opacity: 0;
+      translate: 0 60px;
+      scale: 0.7;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 18px;
+    }
+  }
+  @keyframes grow {
+    from {
+      scale: 1 0;
+    }
+  }
+  @keyframes drift {
+    from {
+      transform: translate(-10px, 6px) rotate(-3deg);
+    }
+    to {
+      transform: translate(12px, -8px) rotate(4deg);
+    }
+  }
+  @keyframes late-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+@layer base {
+  html {
+    /* A barra fixa embaixo não pode cobrir o item com foco. */
+    scroll-padding-bottom: 6.5rem;
+
+    @variant sm {
+      scroll-padding-bottom: 0;
+    }
+  }
+
+  body {
+    background-color: var(--canvas);
+    color: var(--ink);
+    font-family: var(--font-sans);
+  }
+
+  h1 {
+    color: var(--accent);
+    font: 700 1.4375rem/1.35 var(--font-display);
+    text-wrap: balance;
+
+    @variant sm {
+      font-size: 2rem;
+    }
+  }
+
+  h2 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after,
+    ::backdrop {
+      animation-delay: 0s !important;
+      animation-duration: 1ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+    }
+  }
+}
+
+/* Cresce com mola no hover e encolhe na hora ao pressionar. */
+@utility springy {
+  transition:
+    scale 360ms var(--ease-spring),
+    translate 360ms var(--ease-spring),
+    rotate 360ms var(--ease-spring),
+    background-color 200ms,
+    border-color 200ms,
+    color 200ms;
+
+  &:active:not(:disabled) {
+    scale: 0.96;
+    transition-duration: 120ms;
+  }
+}
+
+/* A barra do player. `--played` é a parte já tocada. */
+@utility player-track {
+  appearance: none;
+  height: 24px;
+  background: none;
+
+  &::-webkit-slider-runnable-track {
+    height: 8px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent) var(--played), var(--line-strong) var(--played));
+  }
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    margin-top: -6px;
+    border: 4px solid var(--surface);
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 1.5px var(--accent);
+    transition: scale 200ms;
+  }
+
+  &:active::-webkit-slider-thumb {
+    scale: 1.25;
+  }
+}
+
+::highlight(note) {
+  background-color: var(--mark);
+  color: var(--on-mark);
 }

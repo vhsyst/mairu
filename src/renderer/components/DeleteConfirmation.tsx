@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { DeleteOutcome } from '../../shared/ipc'
+import { AlertMessage } from './AlertMessage'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { DELETE_ERROR, describeBlockedDeletion } from './failure-messages'
@@ -36,20 +37,18 @@ export function DeleteConfirmation({
 
   return (
     <Dialog labelledBy="delete-title" onClose={onCancel}>
-      <div className="flex flex-col gap-4">
-        <h2 id="delete-title" className="text-xl font-semibold break-words">
+      <div className="flex flex-col gap-5">
+        <h2 id="delete-title" className="break-words">
           {title}
         </h2>
         <p>{description}</p>
-        <p role="alert" className="break-words text-red-800 empty:hidden">
-          {message}
-        </p>
-        <div className="flex gap-2">
+        <AlertMessage>{message}</AlertMessage>
+        <div className="flex flex-wrap gap-3">
           {/* O foco começa em Cancelar, para um Enter distraído não excluir nada. */}
           <Button autoFocus onClick={onCancel}>
             Cancelar
           </Button>
-          <Button variant="primary" disabled={deleting} onClick={confirm}>
+          <Button variant="primary" loading={deleting} onClick={confirm}>
             Excluir
           </Button>
         </div>

@@ -36,13 +36,13 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     const review = () => window.getByRole('region', { name: 'Revisão' })
 
     // Um vault vazio: nada a revisar, e os decks a um passo.
-    await expect(titles()).toHaveText(['Deck do dia', 'História atual', 'MAR', 'Decks'])
+    await expect(titles()).toHaveText(['Deck do dia', 'MAR', 'Decks'])
     await expect(review()).toContainText('Nada para revisar agora.')
     await expect(review().getByRole('button')).toHaveCount(0)
     await screenshot(window, 'dashboard-empty', true)
     await press(window, 'Ver decks')
     await expect(window.getByText('Nenhum deck ainda')).toBeVisible()
-    await press(window, '← Painel')
+    await press(window, 'Início')
     await expect(review()).toBeVisible()
     await close()
 
@@ -53,13 +53,13 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     await screenshot(window, 'dashboard-wide', true)
 
     // RNF-07: um clique depois de abrir o app.
-    await window.getByRole('button', { name: 'Revisar', exact: true }).click()
+    await window.getByRole('button', { name: 'Revisar agora', exact: true }).click()
     await expect(window.getByRole('group', { name: 'Frente' })).toBeFocused()
     await window.keyboard.press('1')
     await expect(window.getByText('1 de 2')).toBeVisible()
-    await press(window, '← Painel')
+    await press(window, 'Início')
 
-    await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'História atual', 'MAR', 'Decks'])
+    await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'MAR', 'Decks'])
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(480, 700))
     await expect.poll(() => window.evaluate('window.innerWidth')).toBeLessThanOrEqual(480)
     await expect

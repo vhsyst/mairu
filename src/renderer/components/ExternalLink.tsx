@@ -17,12 +17,12 @@ export function ExternalLink({ href, children }: { href: string | undefined; chi
         href={href}
         title={href}
         onClick={open}
-        className="break-words underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-stone-900"
+        className="rounded-check font-semibold break-words underline underline-offset-3 hover:no-underline"
       >
         {children}
       </a>
       {failed && (
-        <span role="alert" className="text-red-800">
+        <span role="alert" className="font-semibold">
           {' '}
           (não foi possível abrir o link)
         </span>

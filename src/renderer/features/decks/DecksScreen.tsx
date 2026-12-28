@@ -1,57 +1,68 @@
-import { useState } from 'react'
+import { Plus, WalletCards } from 'lucide-react'
+import { type CSSProperties, useState } from 'react'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { EmptyState } from '../../components/EmptyState'
 import { DeckForm } from './DeckForm'
 import { DeckScreen } from './DeckScreen'
 import { countCards, LOAD_ERROR } from './messages'
 import { useVaultData } from '../vaults/use-vault-data'
 
+/** Do nono em diante, os decks entram juntos: esperar mais atrasaria a tela. */
+const LAST_DELAYED = 7
+
 const loadDecks = () => window.mairu.decks.list()
 
 /** A lista de decks ou o deck aberto. */
-export function DecksScreen({ onClose }: { onClose: () => void }) {
+export function DecksScreen() {
   const [openDeckId, setOpenDeckId] = useState<string | null>(null)
   if (openDeckId !== null)
     return <DeckScreen key={openDeckId} id={openDeckId} onClose={() => setOpenDeckId(null)} />
-  return (
-    <>
-      <div>
-        <Button onClick={onClose}>← Painel</Button>
-      </div>
-      <DeckList onOpen={setOpenDeckId} />
-    </>
-  )
+  return <DeckList onOpen={setOpenDeckId} />
 }
 
 function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
   const decks = useVaultData(loadDecks)
   const [creating, setCreating] = useState(false)
+  const newDeck = (
+    <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
+      Novo deck
+    </Button>
+  )
 
   return (
-    <section aria-labelledby="decks-title" className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 id="decks-title" className="text-2xl font-semibold">
-          Decks
-        </h1>
-        <Button variant="primary" onClick={() => setCreating(true)}>
-          Novo deck
-        </Button>
+    <section aria-labelledby="decks-title" className="flex flex-col gap-7">
+      <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
+        <h1 id="decks-title">Decks</h1>
+        {decks.status === 'ready' && decks.data.length > 0 && newDeck}
       </div>
-      {decks.status === 'failed' && <p role="alert">{LOAD_ERROR}</p>}
+      {decks.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
       {decks.status === 'ready' && decks.data.length === 0 && (
-        <p className="text-stone-600">Nenhum deck ainda. Crie o primeiro para guardar seus cards.</p>
+        <EmptyState title="Nenhum deck ainda" action={newDeck}>
+          Crie o primeiro para guardar seus cards.
+        </EmptyState>
       )}
       {decks.status === 'ready' && decks.data.length > 0 && (
-        <ul className="flex flex-col gap-2">
-          {decks.data.map(({ id, name, cards }) => (
-            <li key={id}>
+        <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {decks.data.map(({ id, name, cards }, index) => (
+            <li
+              key={id}
+              style={{ '--order': Math.min(index, LAST_DELAYED) } as CSSProperties}
+              className="animate-rise min-w-0"
+            >
               <button
                 type="button"
                 onClick={() => onOpen(id)}
-                className="flex w-full items-baseline justify-between gap-4 rounded border border-stone-300 bg-white px-4 py-3 text-left hover:bg-stone-100 focus-visible:outline-2 focus-visible:outline-stone-900"
+                className="group flex size-full min-h-44 flex-col items-start justify-between gap-7 rounded-card bg-surface p-5.5 text-left shadow-rest transition-[translate,box-shadow] duration-360 ease-smooth hover:-translate-y-1 hover:shadow-raised sm:p-7"
               >
-                <span className="min-w-0 font-medium break-words">{name}</span>
-                <span className="shrink-0 text-sm text-stone-600">{countCards(cards)}</span>
+                <span className="springy grid size-12 place-items-center rounded-full bg-soft group-hover:scale-108 group-hover:bg-accent group-hover:text-on-accent">
+                  <WalletCards size={20} strokeWidth={1.75} aria-hidden="true" />
+                </span>
+                <span className="flex max-w-full flex-col gap-1.5">
+                  <span className="text-[1.375rem] leading-tight font-semibold tracking-tight break-words">{name}</span>
+                  <span className="text-ink-2">{countCards(cards)}</span>
+                </span>
               </button>
             </li>
           ))}

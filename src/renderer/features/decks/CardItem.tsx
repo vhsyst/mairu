@@ -1,7 +1,8 @@
+import { Pencil, Trash2 } from 'lucide-react'
 import { memo } from 'react'
 import type { CardDetails } from '../../../shared/ipc'
 import { AudioPlayer } from '../../components/AudioPlayer'
-import { Button } from '../../components/Button'
+import { IconButton } from '../../components/IconButton'
 import { MarkdownText } from '../../components/MarkdownText'
 import { audioName } from './messages'
 
@@ -19,30 +20,22 @@ export const CardItem = memo(
     onDelete: (card: CardDetails) => void
   }) {
     return (
-      <li className="flex flex-col gap-3 rounded border border-stone-300 bg-white p-4">
-        <div className="grid gap-3 sm:grid-cols-2 sm:gap-6">
-          <div role="group" aria-label="Frente" className="min-w-0 font-medium">
-            {card.front ? <MarkdownText>{card.front}</MarkdownText> : <Empty>Só áudio</Empty>}
-          </div>
-          <div
-            role="group"
-            aria-label="Verso"
-            className="min-w-0 border-t border-stone-300 pt-3 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-6"
-          >
-            {card.back ? <MarkdownText>{card.back}</MarkdownText> : <Empty>Sem verso</Empty>}
-          </div>
+      <li className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 rounded-tile px-3 py-2 transition-colors duration-200 hover:bg-canvas sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:px-4">
+        <div role="group" aria-label="Frente" className="font-semibold">
+          {card.front ? <MarkdownText>{card.front}</MarkdownText> : <Empty>Só áudio</Empty>}
         </div>
-        {card.audio && <AudioPlayer key={card.audio} path={card.audio} label={`áudio do card ${position}`} />}
-        <div className="flex flex-wrap items-center gap-2">
-          {card.audio && <p className="text-sm break-all text-stone-600">Áudio: {audioName(card.audio)}</p>}
-          <div className="ml-auto flex gap-2">
-            <Button onClick={() => onEdit(card)} aria-label={`Editar card ${position}`}>
-              Editar
-            </Button>
-            <Button onClick={() => onDelete(card)} aria-label={`Excluir card ${position}`}>
-              Excluir
-            </Button>
+        <div role="group" aria-label="Verso" className="col-span-full sm:col-span-1">
+          {card.back ? <MarkdownText>{card.back}</MarkdownText> : <Empty>Sem verso</Empty>}
+        </div>
+        {card.audio && (
+          <div className="col-span-full flex flex-col gap-1">
+            <AudioPlayer key={card.audio} path={card.audio} label={`áudio do card ${position}`} />
+            <p className="text-caption break-all text-ink-2">Áudio: {audioName(card.audio)}</p>
           </div>
+        )}
+        <div className="col-start-2 row-start-1 flex gap-1 self-start sm:col-start-3">
+          <IconButton icon={Pencil} label={`Editar card ${position}`} tone="quiet" onClick={() => onEdit(card)} />
+          <IconButton icon={Trash2} label={`Excluir card ${position}`} tone="quiet" onClick={() => onDelete(card)} />
         </div>
       </li>
     )
@@ -56,5 +49,5 @@ export const CardItem = memo(
 )
 
 function Empty({ children }: { children: string }) {
-  return <p className="font-normal text-stone-600">{children}</p>
+  return <p className="font-normal text-ink-2">{children}</p>
 }

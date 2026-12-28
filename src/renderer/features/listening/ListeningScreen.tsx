@@ -1,13 +1,21 @@
+import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { ListeningSummary, PeriodSummary, SessionDetails } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { Card } from '../../components/Card'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { ExternalLink } from '../../components/ExternalLink'
+import { EmptyState } from '../../components/EmptyState'
+import { IconButton } from '../../components/IconButton'
 import { MarkdownText } from '../../components/MarkdownText'
+import { Tag } from '../../components/Tag'
 import { useFocusCount } from '../vaults/use-focus-count'
 import { useVaultData } from '../vaults/use-vault-data'
-import { countReviewed, countSessions, formatDay, formatMinutes, LOAD_ERROR } from './messages'
+import { loadListening } from './load-listening'
+import { countSessions, formatDay, formatMinutes, LOAD_ERROR } from './messages'
+import { PeriodStats } from './PeriodStats'
 import { SessionForm } from './SessionForm'
 
 /** Anos de sessões desenhados de uma vez deixariam a tela lenta. */
@@ -15,17 +23,9 @@ const PAGE = 100
 
 type Action = { type: 'create' } | { type: 'edit' | 'delete'; session: SessionDetails }
 
-const load = async () => {
-  const [summary, sessions] = await Promise.all([
-    window.mairu.listening.showSummary(),
-    window.mairu.listening.list(),
-  ])
-  return summary && { summary, sessions }
-}
-
 /** O resumo da semana e do mês, e todas as sessões (RF-44, RF-45). */
-export function ListeningScreen({ onClose }: { onClose: () => void }) {
-  const result = useVaultData(load, useFocusCount())
+export function ListeningScreen() {
+  const result = useVaultData(loadListening, useFocusCount())
   const data = result.status === 'ready' ? result.data : null
   const [action, setAction] = useState<Action | null>(null)
   const registerRef = useRef<HTMLButtonElement>(null)
@@ -33,16 +33,13 @@ export function ListeningScreen({ onClose }: { onClose: () => void }) {
 
   return (
     <>
-      <div>
-        <Button onClick={onClose}>← Painel</Button>
-      </div>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-semibold">MAR</h1>
-        <Button ref={registerRef} variant="primary" disabled={!data} onClick={() => setAction({ type: 'create' })}>
+        <h1>MAR</h1>
+        <Button ref={registerRef} variant="primary" icon={Plus} disabled={!data} onClick={() => setAction({ type: 'create' })}>
           Registrar sessão de MAR
         </Button>
       </header>
-      {result.status === 'failed' && <p role="alert">{LOAD_ERROR}</p>}
+      {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
       {data && (
         <>
           <Summary summary={data.summary} />
@@ -75,42 +72,61 @@ export function ListeningScreen({ onClose }: { onClose: () => void }) {
   )
 }
 
+/** A semana é o destaque da tela (RF-45). */
 function Summary({ summary: { week, month } }: { summary: ListeningSummary }) {
   return (
-    <div className="grid grid-cols-2 gap-3">
-      <PeriodBox id="week-title" title="Esta semana" period={week} />
+    <div className="grid gap-5 sm:grid-cols-2">
+      <PeriodBox id="week-title" title="Esta semana" period={week} highlighted />
       <PeriodBox id="month-title" title="Este mês" period={month} />
     </div>
   )
 }
 
-function PeriodBox({ id, title, period }: { id: string; title: string; period: PeriodSummary }) {
+function PeriodBox({
+  id,
+  title,
+  period,
+  highlighted = false,
+}: {
+  id: string
+  title: string
+  period: PeriodSummary
+  highlighted?: boolean
+}) {
   return (
-    <section aria-labelledby={id} className="rounded border border-stone-300 bg-white p-4">
-      <h2 id={id} className="font-medium">
-        {title}
-      </h2>
-      <p className="text-sm text-stone-600">
-        {formatDay(period.start)} a {formatDay(period.end)}
-      </p>
-      <p className="mt-2 text-2xl font-semibold">{formatMinutes(period.minutes)}</p>
-      <p className="text-stone-600">{countReviewed(period.cards)}</p>
-    </section>
+    <Card
+      aria-labelledby={id}
+      tone={highlighted ? 'inverse' : 'surface'}
+      className={`animate-rise flex flex-col gap-7 ${highlighted ? '' : '[--order:1]'}`}
+    >
+      <div>
+        <h2 id={id}>{title}</h2>
+        <p className={`text-caption ${highlighted ? 'text-on-inverse-2' : 'text-ink-2'}`}>
+          {formatDay(period.start)} a {formatDay(period.end)}
+        </p>
+      </div>
+      <PeriodStats period={period} />
+    </Card>
   )
 }
 
 function SessionList({ sessions, onAction }: { sessions: SessionDetails[]; onAction: (action: Action) => void }) {
   const [limit, setLimit] = useState(PAGE)
-  if (sessions.length === 0) return <p className="text-stone-600">Nenhuma sessão registrada ainda.</p>
+  if (sessions.length === 0) return (
+      <EmptyState title="Nenhuma sessão registrada ainda.">Ouviu algo no idioma? Registre a primeira.</EmptyState>
+    )
   return (
     <>
-      <ol aria-label="Sessões de MAR" className="flex flex-col gap-3">
-        {sessions.slice(0, limit).map((session, index) => (
-          <SessionItem key={session.id} session={session} position={index + 1} onAction={onAction} />
-        ))}
-      </ol>
+      <Card aria-labelledby="sessions-title" className="animate-rise flex flex-col gap-5 [--order:2]">
+        <h2 id="sessions-title">Sessões</h2>
+        <ol aria-label="Sessões de MAR" className="-mx-3 -mb-3 flex flex-col gap-2">
+          {sessions.slice(0, limit).map((session, index) => (
+            <SessionItem key={session.id} session={session} position={index + 1} onAction={onAction} />
+          ))}
+        </ol>
+      </Card>
       {sessions.length > limit && (
-        <div>
+        <div className="text-center">
           <Button onClick={() => setLimit(limit + PAGE)}>
             Mostrar mais ({countSessions(sessions.length - limit)})
           </Button>
@@ -131,24 +147,32 @@ function SessionItem({
 }) {
   const { title, link, date, minutes, comprehension, notes } = session
   return (
-    <li className="flex flex-col gap-2 rounded border border-stone-300 bg-white p-4">
-      {title && <p className="font-medium break-words">{title}</p>}
-      {link && (
-        <p className="min-w-0 break-all">
-          <ExternalLink href={link}>{link}</ExternalLink>
+    <li className="flex items-start gap-3 rounded-tile px-3 py-3 transition-colors duration-200 hover:bg-canvas sm:gap-5 sm:px-4">
+      <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+        {title && <p className="text-lg leading-snug font-semibold break-words">{title}</p>}
+        {link && (
+          <p className="break-all">
+            <ExternalLink href={link}>{link}</ExternalLink>
+          </p>
+        )}
+        <p className="text-caption text-ink-2">
+          {formatDay(date)} · {formatMinutes(minutes)} · <Tag>Compreensão {comprehension} de 5</Tag>
         </p>
-      )}
-      <p className="text-sm text-stone-600">
-        {formatDay(date)} · {formatMinutes(minutes)} · Compreensão {comprehension} de 5
-      </p>
-      {notes && <MarkdownText>{notes}</MarkdownText>}
-      <div className="ml-auto flex gap-2">
-        <Button onClick={() => onAction({ type: 'edit', session })} aria-label={`Editar sessão ${position}`}>
-          Editar
-        </Button>
-        <Button onClick={() => onAction({ type: 'delete', session })} aria-label={`Excluir sessão ${position}`}>
-          Excluir
-        </Button>
+        {notes && <MarkdownText>{notes}</MarkdownText>}
+      </div>
+      <div className="flex shrink-0 gap-1">
+        <IconButton
+          icon={Pencil}
+          label={`Editar sessão ${position}`}
+          tone="quiet"
+          onClick={() => onAction({ type: 'edit', session })}
+        />
+        <IconButton
+          icon={Trash2}
+          label={`Excluir sessão ${position}`}
+          tone="quiet"
+          onClick={() => onAction({ type: 'delete', session })}
+        />
       </div>
     </li>
   )
