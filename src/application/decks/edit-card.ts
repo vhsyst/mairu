@@ -1,8 +1,9 @@
 import { isBlankCard } from '../../domain/decks/card'
 import type { AudioFilesPort, VaultFilesPort, VaultIndexPort } from '../ports'
 import { type AudioChange, prepareAudio, releaseAudios, type ReleaseAudioDeps } from './audio'
-import { findItem } from './find-item'
-import { CHANGED_OUTSIDE, explainFailure, type SaveOutcome } from './outcome'
+import { findItem } from '../vaults/find-item'
+import { CHANGED_OUTSIDE, explainFailure } from '../vaults/outcome'
+import type { SaveOutcome } from './outcome'
 
 /** O id não muda, e por isso o histórico de revisão continua valendo (RN-14). */
 export async function editCard(

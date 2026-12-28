@@ -1,6 +1,6 @@
 import type { Rating } from '../../domain/history/history-event'
 import { formatDateTime } from '../../domain/vaults/date-time'
-import { findItem } from '../decks/find-item'
+import { findItem } from '../vaults/find-item'
 import type { VaultIndexPort } from '../ports'
 import { type HistoryProblem, recordEvent, type RecordEventDeps } from './record-event'
 

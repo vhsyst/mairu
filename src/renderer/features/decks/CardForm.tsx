@@ -1,8 +1,9 @@
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react'
 import type { AudioChange, CardDetails, ChosenAudio } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { SAVE_ERROR } from '../../components/failure-messages'
 import { TextArea } from '../../components/TextField'
-import { audioName, describeSaveFailure, SAVE_ERROR } from './messages'
+import { audioName, describeSaveFailure } from './messages'
 
 /** Cria cards em sequência no deck, ou edita `card` como ele estava ao abrir o formulário. */
 export function CardForm({

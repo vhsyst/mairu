@@ -5,6 +5,7 @@ import { undoAnswer } from '../../application/review/undo-answer'
 import { createId } from '../../infrastructure/vault/create-id'
 import { type AnswerOutcome, IPC_CHANNELS, type Rating, type ReviewState, type UndoOutcome } from '../../shared/ipc'
 import type { OpenVault } from '../open-vault'
+import { text } from './input'
 
 export function registerReviewIpc(vaults: OpenVault): void {
   const now = () => new Date()
@@ -31,11 +32,6 @@ export function registerReviewIpc(vaults: OpenVault): void {
     const answerId = text(input)
     return vaults.run((deps) => undoAnswer({ ...deps, ...creation }, { answerId }))
   })
-}
-
-function text(value: unknown): string {
-  if (typeof value !== 'string') throw new Error('Texto inválido')
-  return value
 }
 
 function reviewDeck(value: unknown): ReviewDeck {

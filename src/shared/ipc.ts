@@ -123,17 +123,21 @@ export interface CardText {
   back: string
 }
 
+/** Um arquivo impediu a ação. Nada foi gravado. */
+export type BlockedByFile =
+  | { status: 'changed-outside' }
+  /** `path` é o arquivo com problema, relativo ao vault. */
+  | { status: 'problem'; path: string; reason: string }
+
 export type DeckRefusal =
   | {
       status: 'refused'
       reason: 'empty-name' | 'empty-card' | 'marker-in-text' | 'audio-missing' | 'audio-unsupported'
     }
-  | { status: 'changed-outside' }
-  /** `path` é o arquivo com problema, relativo ao vault. */
-  | { status: 'problem'; path: string; reason: string }
+  | BlockedByFile
 
 export type SaveOutcome = { status: 'saved'; id: string } | DeckRefusal
-export type DeleteOutcome = { status: 'deleted' } | DeckRefusal
+export type DeleteOutcome = { status: 'deleted' } | BlockedByFile
 
 /** `today` é o deck do dia, e `again`, o "Rever hoje". */
 export type ReviewDeck = 'today' | 'again'

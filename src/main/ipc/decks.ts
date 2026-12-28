@@ -23,6 +23,8 @@ import {
   type SaveOutcome,
 } from '../../shared/ipc'
 import type { OpenVault, VaultActionDeps } from '../open-vault'
+import { number, text } from './input'
+import { runItemAction } from './run-item-action'
 
 export function registerDecksIpc(vaults: OpenVault): void {
   // A tela não recebe nem envia caminhos: só o id de um arquivo que saiu da janela do sistema.
@@ -33,12 +35,8 @@ export function registerDecksIpc(vaults: OpenVault): void {
     return path
   }
 
-  async function run<T extends SaveOutcome | DeleteOutcome>(action: (deps: VaultActionDeps) => Promise<T>): Promise<T> {
-    const outcome = await vaults.run(action)
-    // A tela ainda mostra a versão antiga do que mudou por fora.
-    if (outcome.status === 'changed-outside') void vaults.refresh()
-    return outcome
-  }
+  const run = <T extends SaveOutcome | DeleteOutcome>(action: (deps: VaultActionDeps) => Promise<T>) =>
+    runItemAction(vaults, action)
 
   const creation = { now: () => new Date(), newId: createId }
 
@@ -59,8 +57,7 @@ export function registerDecksIpc(vaults: OpenVault): void {
     return run<SaveOutcome>((deps) => editDeck(deps, deck))
   })
   ipcMain.handle(IPC_CHANNELS.deleteDeck, (_event, id: unknown, cards: unknown) => {
-    if (typeof cards !== 'number') throw new Error('Quantidade inválida')
-    const deck = { id: text(id), cards }
+    const deck = { id: text(id), cards: number(cards) }
     return run<DeleteOutcome>((deps) => deleteDeck(deps, deck))
   })
   ipcMain.handle(IPC_CHANNELS.chooseCardAudio, async (event): Promise<ChosenAudio | null> => {
@@ -88,11 +85,6 @@ export function registerDecksIpc(vaults: OpenVault): void {
     const card = { id: text(id), revision: text(revision) }
     return run<DeleteOutcome>((deps) => deleteCard(deps, card))
   })
-}
-
-function text(value: unknown): string {
-  if (typeof value !== 'string') throw new Error('Texto inválido')
-  return value
 }
 
 function deckText(input: unknown): DeckText {

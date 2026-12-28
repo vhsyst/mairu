@@ -1,8 +1,8 @@
 import { useState } from 'react'
-import type { DeleteOutcome } from '../../../shared/ipc'
-import { Button } from '../../components/Button'
-import { Dialog } from '../../components/Dialog'
-import { DELETE_ERROR, describeDeleteFailure } from './messages'
+import type { DeleteOutcome } from '../../shared/ipc'
+import { Button } from './Button'
+import { Dialog } from './Dialog'
+import { DELETE_ERROR, describeBlockedDeletion } from './failure-messages'
 
 export function DeleteConfirmation({
   title,
@@ -26,7 +26,7 @@ export function DeleteConfirmation({
     try {
       const result = await onConfirm()
       if (result.status === 'deleted') onDeleted()
-      else setMessage(describeDeleteFailure(result))
+      else setMessage(describeBlockedDeletion(result))
     } catch {
       setMessage(DELETE_ERROR)
     } finally {

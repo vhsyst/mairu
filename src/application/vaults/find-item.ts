@@ -1,7 +1,7 @@
-import type { StoredItemOf, VaultIndexPort } from '../ports'
+import type { ItemKind, StoredItemOf, VaultIndexPort } from '../ports'
 
 /** `null` se o item não existe mais ou é de outro tipo. */
-export function findItem<K extends 'deck' | 'card'>(
+export function findItem<K extends ItemKind>(
   index: Pick<VaultIndexPort, 'item'>,
   kind: K,
   id: string,

@@ -2,8 +2,9 @@ import { isBlankCard } from '../../domain/decks/card'
 import { formatDateTime } from '../../domain/vaults/date-time'
 import type { AudioFilesPort, VaultFilesPort, VaultIndexPort } from '../ports'
 import { prepareAudio } from './audio'
-import { findItem } from './find-item'
-import { CHANGED_OUTSIDE, explainFailure, type SaveOutcome } from './outcome'
+import { findItem } from '../vaults/find-item'
+import { CHANGED_OUTSIDE, explainFailure } from '../vaults/outcome'
+import type { SaveOutcome } from './outcome'
 
 /** Cria um card em um deck (RN-10). `audioSource` é o arquivo a copiar, se houver (RN-34, RN-35). */
 export async function createCard(

@@ -1,6 +1,7 @@
 import type { VaultFilesPort, VaultIndexPort } from '../ports'
-import { findItem } from './find-item'
-import { CHANGED_OUTSIDE, explainFailure, type SaveOutcome } from './outcome'
+import { findItem } from '../vaults/find-item'
+import { CHANGED_OUTSIDE, explainFailure } from '../vaults/outcome'
+import type { SaveOutcome } from './outcome'
 
 export async function editDeck(
   deps: { files: Pick<VaultFilesPort, 'save'>; index: Pick<VaultIndexPort, 'item' | 'saveItem'> },

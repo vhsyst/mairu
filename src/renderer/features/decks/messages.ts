@@ -1,4 +1,5 @@
 import type { DeckRefusal } from '../../../shared/ipc'
+import { describeBlockedSave } from '../../components/failure-messages'
 
 const REFUSALS: Record<Extract<DeckRefusal, { status: 'refused' }>['reason'], string> = {
   'empty-name': 'Escreva um nome para o deck.',
@@ -9,24 +10,9 @@ const REFUSALS: Record<Extract<DeckRefusal, { status: 'refused' }>['reason'], st
 }
 
 export function describeSaveFailure(refusal: DeckRefusal): string {
-  switch (refusal.status) {
-    case 'refused':
-      return REFUSALS[refusal.reason]
-    case 'changed-outside':
-      return 'O arquivo mudou fora do app, e nada foi gravado. Copie o seu texto, cancele e abra de novo.'
-    case 'problem':
-      return `Nada foi gravado: o arquivo ${refusal.path} tem um problema. Corrija-o e tente de novo.`
-  }
+  return refusal.status === 'refused' ? REFUSALS[refusal.reason] : describeBlockedSave(refusal)
 }
 
-export function describeDeleteFailure(refusal: DeckRefusal): string {
-  if (refusal.status === 'problem')
-    return `Nada foi excluído: o arquivo ${refusal.path} tem um problema. Corrija-o e tente de novo.`
-  return 'Algo mudou fora do app, e nada foi excluído. Confira e tente de novo.'
-}
-
-export const SAVE_ERROR = 'Não foi possível salvar. Confira se há espaço no disco e se você pode gravar na pasta do vault.'
-export const DELETE_ERROR = 'Não foi possível mover para a lixeira. Nada foi excluído.'
 export const LOAD_ERROR = 'Não foi possível ler os decks. Feche o app e abra de novo.'
 
 export function countCards(cards: number): string {

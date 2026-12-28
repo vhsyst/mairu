@@ -1,8 +1,9 @@
 import { type FormEvent, useState } from 'react'
 import type { DeckDetails } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { SAVE_ERROR } from '../../components/failure-messages'
 import { TextArea, TextField } from '../../components/TextField'
-import { describeSaveFailure, SAVE_ERROR } from './messages'
+import { describeSaveFailure } from './messages'
 
 /** Cria um deck, ou edita `deck` como ele estava ao abrir o formulário. */
 export function DeckForm({

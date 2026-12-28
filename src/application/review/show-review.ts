@@ -1,9 +1,8 @@
 import { buildDailyQueue } from '../../domain/review/daily-queue'
-import { studyDayOf } from '../../domain/review/study-day'
-import { formatDateTime } from '../../domain/vaults/date-time'
 import type { ReviewSettings } from '../../domain/vaults/vault'
-import { findItem } from '../decks/find-item'
+import { findItem } from '../vaults/find-item'
 import type { VaultIndexPort } from '../ports'
+import { currentStudyDay } from './current-study-day'
 
 /** `today` é o deck do dia, e `again`, o "Rever hoje". */
 export type ReviewDeck = 'today' | 'again'
@@ -31,9 +30,8 @@ export function showReview(
   deps: { index: Pick<VaultIndexPort, 'cards' | 'item'>; limits: ReviewLimits; now: () => Date },
   deck: ReviewDeck,
 ): ReviewState {
-  const now = deps.now()
   const { newPerDay, dayStart } = deps.limits
-  const today = studyDayOf(formatDateTime(now, -now.getTimezoneOffset()), dayStart)
+  const today = currentStudyDay(deps.now(), dayStart)
   const queue = buildDailyQueue(deps.index.cards(), { today, newPerDay })
 
   const next = deck === 'again' ? queue.reviewAgain[0] : (queue.due[0] ?? queue.new[0])

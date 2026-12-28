@@ -1,5 +1,5 @@
 import type { VaultIndexPort } from '../ports'
-import { findItem } from './find-item'
+import { findItem } from '../vaults/find-item'
 
 export interface CardDetails {
   id: string

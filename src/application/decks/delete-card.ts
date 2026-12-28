@@ -1,7 +1,7 @@
 import type { VaultFilesPort, VaultIndexPort } from '../ports'
 import { releaseAudios, type ReleaseAudioDeps } from './audio'
-import { findItem } from './find-item'
-import { blockedBy, CHANGED_OUTSIDE, type DeleteOutcome } from './outcome'
+import { findItem } from '../vaults/find-item'
+import { blockedBy, CHANGED_OUTSIDE, type DeleteOutcome } from '../vaults/outcome'
 
 export async function deleteCard(
   deps: ReleaseAudioDeps & {

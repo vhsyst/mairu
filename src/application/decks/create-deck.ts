@@ -1,6 +1,7 @@
 import { formatDateTime } from '../../domain/vaults/date-time'
 import type { VaultFilesPort, VaultIndexPort } from '../ports'
-import { explainFailure, type SaveOutcome } from './outcome'
+import { explainFailure } from '../vaults/outcome'
+import type { SaveOutcome } from './outcome'
 
 export async function createDeck(
   deps: {
