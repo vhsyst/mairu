@@ -190,7 +190,10 @@ Uma linha JSON por evento. A pasta é o mês do evento, no fuso escrito nele, e 
 | Estado do FSRS | Aplicar as revisões do card em ordem, sem variação aleatória (`enableFuzz: false`) |
 | Em "Rever hoje" | A última revisão válida do card é Pular |
 | Vencimento exibido | O do FSRS, mas nunca antes do próximo dia de estudo (RN-27) |
-| Novos já usados hoje | Cards cuja primeira revisão foi no dia de estudo atual |
+| Dia de estudo de uma revisão e do seu vencimento | No fuso escrito na revisão, para duas máquinas calcularem o mesmo. Só "hoje" usa o fuso da máquina |
+| Deck do dia | Cards fora de "Rever hoje" que vencem hoje ou antes, do vencimento mais antigo ao mais novo. Depois, os novos, do criado primeiro ao último |
+| Ordem de "Rever hoje" | Do Pular mais antigo ao mais novo |
+| Novos já usados hoje | Cards cuja primeira revisão foi no dia de estudo atual, inclusive os pulados |
 | Parte lida | Último evento da parte é `part_read` e veio depois do último `story_reread` |
 | Estado da história | Último evento de história; `part_read` em uma não iniciada também a coloca em andamento |
 

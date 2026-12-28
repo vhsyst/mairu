@@ -82,12 +82,12 @@ export interface HistoryPort {
 export interface CardIndexPort {
   addEvent(event: HistoryEvent): void
   reviewsOf(cardId: string): ReviewEvent[]
-  updateSchedule(cardId: string, schedule: Schedule): void
+  updateSchedule(cardId: string, schedule: Schedule | null): void
 }
 
 // application/review/answer-card.ts: a ação
 export async function answerCard(
-  deps: { history: HistoryPort; index: CardIndexPort; now: () => string; newId: () => string },
+  deps: { history: HistoryPort; index: CardIndexPort; scheduler: ReviewScheduler; now: () => string; newId: () => string },
   input: { cardId: string; rating: Rating },
 ) {
   const event: ReviewEvent = {
@@ -101,7 +101,7 @@ export async function answerCard(
   if (result.status !== 'saved') return result
   deps.index.addEvent(event)
   const reviews = deps.index.reviewsOf(input.cardId)
-  const schedule = await calculateSchedule(reviews)
+  const schedule = deps.scheduler.scheduleOf(reviews)
   deps.index.updateSchedule(input.cardId, schedule)
   return { status: 'saved', schedule }
 }

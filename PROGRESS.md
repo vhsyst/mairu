@@ -6,8 +6,8 @@ Atualizado em: 2026-12-28
 
 - **Etapa:** 1, vault, flashcards e MAR
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-08, domínio da revisão
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-08 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, as RN-16 a RN-29 e RN-50 em `docs/planejamento.md`, `src/domain/history/` e o README instalado do `ts-fsrs`.
+- **Próxima tarefa:** T-09, índice
+- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. A T-09 ainda não tem plano: comece lendo-a em `docs/tarefas.md`, "Índice local" em `docs/formato-do-vault.md`, as decisões abaixo que citam a T-09, `src/domain/review/` e o protótipo `scripts/perf/open-vault.ts`.
 
 ## Tarefas
 
@@ -25,7 +25,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 
 - [x] T-06 Leitura e escrita do vault
 - [x] T-07 Histórico
-- [ ] T-08 Domínio da revisão
+- [x] T-08 Domínio da revisão
 - [ ] T-09 Índice
 - [ ] T-10 Prova de sincronismo
 - [ ] T-11 Início e vaults
@@ -63,6 +63,8 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `HistoryFiles` (`infrastructure/vault`) cumpre a `HistoryPort` e recebe o id da instalação por parâmetro. A T-11 cria e guarda esse id, com 12 caracteres, na pasta de dados do app.
 - 2026-12-28: `readAll` do histórico devolve os eventos por arquivo, e `mergeHistory` (`domain/history`) os junta. Na T-09, o índice precisa seguir as mesmas regras de id repetido e `undo`, e ignorar eventos de itens excluídos.
 - 2026-12-28: para gerar o `at` de um evento, use `formatDateTime(date, -date.getTimezoneOffset())`, de `domain/vaults/date-time.ts`.
+- 2026-12-28: `createScheduler` (`domain/review`) é criado uma vez por vault e calcula o `Schedule` de cada card; `buildDailyQueue` monta as filas. O índice pode guardar o `Schedule`, mas precisa recalcular tudo se `retention`, `weights` ou `dayStart` mudarem.
+- 2026-12-28: `buildDailyQueue` recebe todos os cards do vault, porque os respondidos hoje contam no limite de novos. Para obter "hoje", use `studyDayOf` com o `at` atual, no fuso da máquina.
 
 ## Problemas conhecidos
 
@@ -71,17 +73,18 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - O áudio por `media://` ainda não foi verificado no Linux.
 - O grifo ainda não foi verificado no Linux.
 - Uma palavra comum grifada e apagada ainda pode pular para outra igual que tenha a mesma vizinha, como "in the".
+- Pesos do FSRS em quantidade certa, mas com valores absurdos, fazem o `ts-fsrs` lançar erro ao calcular. Só ocorre editando o `mairu.json` à mão. Tratar na T-09, ao montar o índice.
 - Refazer o índice de um vault grande leva cerca de 13 s no Windows, perto da meta de 15 s, e travaria o processo principal. Na T-09, avaliar fazer isso fora dele e mostrar o andamento.
 
 ## Últimas sessões
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-08 concluída e testada no Windows: vencimento, dia de estudo, deck do dia, limite de novos e "Rever hoje". Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-07 concluída e testada no Windows: acréscimo, leitura e junção do histórico, e desfazer. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-06 concluída e testada no Windows: leitura e gravação de todos os tipos de arquivo, menos o histórico. Ainda não está ligada ao app. Pendente: rodar os testes no Linux.
 - 2026-12-28: T-05 concluída. Windows: instalado, testado com SQLite, ícones conferidos e desinstalado, sem apagar os dados. Linux: AppImage gerado e aberto com janela no Fedora do WSL. Pendente: CachyOS.
 - 2026-12-28: T-04 concluída no Windows: com o vault grande, o app abre em 1,0 s (p95 1,2 s, meta 3 s). Números em `docs/performance.md`.
-- 2026-12-28: T-03 concluída e verificada no Windows, em dev e no build: negrito no meio, texto inserido antes, trecho repetido e trecho apagado. Testada também pelo usuário. T-04 planejada, sem código. Pendente: Linux.
 
 ---
 

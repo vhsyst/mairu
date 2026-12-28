@@ -32,7 +32,7 @@ As páginas de teste de T-02 e T-03 são descartáveis. A lógica de grifo e o p
   - Regras: RN-23, RN-49, RN-51.
   - Pronto quando: o resultado é o mesmo em qualquer ordem de leitura dos arquivos, inclusive com fusos diferentes.
 - **T-08 Domínio da revisão.** FSRS, dia de estudo, deck do dia, limite de novos e "Rever hoje".
-  - Regras: RN-16 a RN-29, RN-50.
+  - Regras: RN-16, RN-19 a RN-22, RN-24 a RN-29, RN-50. A RN-23 vem do histórico (T-07).
   - Pronto quando: cada regra tem teste, incluindo estudo à 1h da manhã e "Rever hoje" pendente de um dia para o outro.
 - **T-09 Índice.** Montar, atualizar só o que mudou e refazer do zero.
   - Requisitos: RF-51, RNF-04.
@@ -46,7 +46,7 @@ As páginas de teste de T-02 e T-03 são descartáveis. A lógica de grifo e o p
 - **T-11 Início e vaults.** Criar, abrir, trocar e reabrir o último. Requisitos: RF-48, RF-49, RF-50. Regras: RN-45, RN-46, RN-47, RN-53.
 - **T-12 Decks e cards.** Criar, editar, excluir e ver todos, com áudio já na criação. Requisitos: RF-22, RF-24, RF-25. Regras: RN-10, RN-14, RN-15, RN-34, RN-35. A ligação com histórias (RF-23) entra na etapa 2.
 - **T-13 Player.** Componente único, usado depois nas histórias. Requisitos: RF-35, RF-36, RF-37. Regra: RN-36.
-- **T-14 Revisão.** Virar o card, quatro ações, progresso da sessão e "Rever hoje". Requisitos: RF-27, RF-29. Incluir teclado (RF-30) e desfazer (RF-31), que são baratos aqui.
+- **T-14 Revisão.** Virar o card, quatro ações, progresso da sessão e "Rever hoje". Requisitos: RF-27, RF-29. Regras: RN-17, RN-18, RN-23. Incluir teclado (RF-30) e desfazer (RF-31), que são baratos aqui.
 - **T-15 MAR.** Registrar, listar, editar, excluir e ver o resumo da semana e do mês. Requisitos: RF-43, RF-44, RF-45, RNF-14. Regras: RN-37 a RN-44.
 - **T-16 Painel.** Deck do dia, "Rever hoje" e MAR, com espaço reservado para a história atual. Requisitos: RF-01, RF-02, RNF-06, RNF-07.
 - **T-17 Teste de ponta a ponta.** Criar vault, deck e cards, revisar com um Pular, registrar MAR, fechar e reabrir. Vale para `test:e2e` e `test:package`. Depois, gerar a primeira versão com a skill `build`.
