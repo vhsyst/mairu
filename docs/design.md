@@ -140,7 +140,7 @@ Use `gap` no elemento pai em vez de `margin` nos filhos.
 | Post-it, popup, área de texto, botão de nota | 24 |
 | Quadro pequeno dentro de um card | 16 a 20 |
 | Barra de gráfico | 12 |
-| Checkbox e grifo | 8 |
+| Checkbox | 8 |
 
 - Um elemento interno nunca tem raio maior que o do card que o contém. Pílulas são a exceção.
 - Cards não têm borda: o tom já os separa do fundo.
@@ -209,7 +209,7 @@ Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A 
 - **Diálogo:** até 480 px de largura, raio 36, espaço interno 32, fundo `rgb(30 8 70 / .55)`. `Esc` fecha e o foco volta para onde estava.
 - **Popup de nota:** 260 px, `inverse`, raio 24, ao lado do trecho grifado e sempre dentro da janela.
 - **Lista:** linhas de pelo menos 56 px, com raio 20 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.
-- **Grifo:** fundo `mark`, texto `on-mark`, raio 8. Com a nota aberta, fica `ink` com texto `surface`.
+- **Grifo:** fundo `mark`, texto `on-mark`, com cantos retos, porque a CSS Custom Highlight API não aceita raio. Com a nota aberta, fica `ink` com texto `surface`.
 - **Vazio:** a mascote, uma frase em Lemonada, uma linha de apoio e um botão para começar.
 
 ### Mascote e logo
@@ -246,6 +246,8 @@ A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodap
 - **Painel:** o deck do dia é o bloco `inverse`, com número de 88 px, manchas, a mascote lendo à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Abaixo, "Rever hoje" (só se houver cards), o resumo da semana e as demais histórias, com as concluídas no fim em `soft`.
 - **Revisão:** tela limpa, com o progresso no topo e o flashcard no centro, até 760 px. Atrás dele aparecem as bordas dos próximos. A frente é `surface` e o verso, `inverse` com manchas nos cantos. As quatro notas têm o mesmo peso visual e uma legenda: Pular "Não lembrei", Difícil "Lembrei com muito esforço", Moderado "Lembrei com algum esforço", Fácil "Lembrei na hora". Antes de virar, só Pular fica ativo (RN-17 e RN-18).
 - **História:** título, player geral e um card por parte. Lida é `soft` com o checkbox marcado. A atual tem contorno de 2 px `accent` e a etiqueta "Você está aqui". As que faltam ficam em `surface`. As notas ficam em uma coluna de 260 px, que pode ser escondida.
+- **Histórias:** grade de cards como a dos decks, com título, estado e progresso em segmentos. As em andamento vêm primeiro e as concluídas no fim, em `soft`. "Nova história" fica no topo.
+- **Editor de história:** título e áudio geral em um card, e um card por parte, com texto, prévia, áudio e os botões de subir, descer e excluir. "Adicionar parte" e "Dividir um texto" ficam depois da última. Salvar e Cancelar ficam sempre à vista, no fim da janela. Sair com mudanças não salvas pede confirmação.
 - **Decks:** grade de cards com nome, quantidade e histórias ligadas. Dentro do deck, lista com frente e verso.
 - **MAR:** resumo no topo e lista de sessões abaixo. O registro é um diálogo de quatro campos, aberto do painel.
 - **Início e vaults:** a primeira tela que se vê. A mascote, a logo, uma frase, criar ou abrir vault, e os recentes.

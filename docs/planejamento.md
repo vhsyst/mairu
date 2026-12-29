@@ -107,7 +107,7 @@ A definição de MAR vem das capturas da sua conversa com o Gemini. Não encontr
   2. concluída com releitura vencida;
   3. não iniciada, começando pela mais antiga;
   4. se nada disso existir, a concluída há mais tempo sem leitura.
-- **RN-08** **(sugestão)** A releitura vence 7, 30 e 90 dias após a última conclusão, conforme o número de vezes que você já concluiu. O FSRS não se aplica a histórias.
+- **RN-08** A releitura vence 7, 30 e 90 dias após a última conclusão, conforme o número de vezes que você já concluiu. Reabrir desfaz a última conclusão, que deixa de contar. O FSRS não se aplica a histórias.
 - **RN-09** Você pode ignorar a recomendação e abrir qualquer história.
 
 ### Decks e cards
@@ -150,8 +150,8 @@ A definição de MAR vem das capturas da sua conversa com o Gemini. Não encontr
 ### Grifos, post-its e áudio
 
 - **RN-30** Um grifo pode existir sem nota. Um grifo tem no máximo uma nota.
-- **RN-31** Um grifo fica dentro de uma única parte.
-- **RN-32** Se uma edição apagar o trecho grifado, a nota **não é perdida**: ela vira um post-it da história, com o texto original citado.
+- **RN-31** Um grifo fica dentro de uma única parte. Dois grifos não se sobrepõem: selecionar sobre um grifo abre o que já existe.
+- **RN-32** Se uma edição apagar o trecho grifado, a nota **não é perdida**: ela vira um post-it da história, com o texto original citado. Se o grifo não tinha nota, ele aparece como "sem lugar" na coluna de notas, com a opção de remover.
 - **RN-33** Remover um grifo com nota pede confirmação.
 - **RN-34** Cada história, parte e card aceita um áudio, sempre opcional.
 - **RN-35** O arquivo anexado é **copiado** para dentro do vault. Mover ou apagar o original não quebra o player.
@@ -329,7 +329,7 @@ Versões consultadas em 28/12/2026.
 | Índice local | SQLite com better-sqlite3 13 | Consultas e buscas rápidas, sem ir para o git |
 | Agendamento | ts-fsrs 6 | Implementa o FSRS-7 e é mantido pela comunidade do algoritmo |
 | Leitura do Markdown | react-markdown 10 | Não executa HTML do texto por padrão |
-| Edição do Markdown | CodeMirror 6 | Editor leve, com destaque de sintaxe |
+| Edição do Markdown | Campo de texto com prévia | Sem dependência e leve com muitas partes |
 | Áudio | Elemento `<audio>` com controles próprios | Já tem velocidade e posição, sem biblioteca extra |
 | Testes | Vitest 5 e Playwright | Regras de negócio e fluxo completo |
 | Instaladores | electron-builder 26 | Gera `.exe`, AppImage, `.deb` e `.dmg` |
@@ -462,12 +462,15 @@ Não achei app de idiomas com esse nome, embora existam ferramentas para program
 - [x] **Registro de MAR:** entra no projeto.
 - [x] **Nome:** Mairú.
 - [x] **Vaults:** um por idioma, em pasta escolhida por você e compatível com git. Exportação e backup ficam para a etapa final.
+- [x] **Releitura de histórias:** após 7, 30 e 90 dias (RN-08).
+- [x] **Editor de histórias:** campo de texto com prévia, sem CodeMirror.
+- [x] **Grifos:** não se sobrepõem (RN-31), e o que perde o trecho e não tem nota fica "sem lugar" (RN-32).
+- [x] **Depois das etapas 2 e 3:** criar card a partir de um trecho (RF-21) e busca (RF-05).
 
 **Em aberto** (segui a opção indicada; mude o que não combinar com você)
 
 - [ ] **Horas de MAR:** contam só as sessões registradas, sem o áudio das histórias (RN-41).
 - [ ] **Deck de uma história:** serve só para consultar e folhear, sem afetar o FSRS (RN-12).
-- [ ] **Releitura de histórias:** após 7, 30 e 90 dias (RN-08).
 - [ ] **Cards novos por dia:** 10 (RN-20).
 - [ ] **Card:** um único áudio, disponível na frente e no verso.
 

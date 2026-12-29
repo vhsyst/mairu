@@ -86,7 +86,7 @@ The light was already on.
 ```
 
 - A ordem no arquivo é a ordem das partes.
-- Texto antes do primeiro marcador, ou arquivo sem marcadores, é tratado como uma parte. O id é gravado no próximo salvamento.
+- Texto antes do primeiro marcador, ou arquivo sem marcadores, é tratado como uma parte. O id é gravado no próximo salvamento, ou antes de a parte ser marcada como lida ou grifada.
 - `audio` é opcional nos dois níveis.
 
 ## Nota: grifo ou post-it
@@ -112,7 +112,7 @@ created: 2026-12-28T10:12:00-03:00
 - `quote`, `before`, `after` e `position` se referem ao texto já renderizado, sem símbolos de Markdown. `before` e `after` têm até 32 caracteres. Espaços e quebras de linha seguidos contam como um espaço.
 - Para localizar: procurar o trecho onde a palavra vizinha, antes ou depois, continua a mesma, e desempatar pelo contexto mais parecido, depois pela posição. Um trecho de palavras inteiras não casa com parte de outra palavra.
 - Se nenhuma vizinha combinar, vale só uma frase, de duas ou mais palavras, que apareça uma única vez. Nos outros casos, o trecho conta como apagado: um "the" grifado não pode pular para outra frase.
-- Se não achar, com nota vira `sticky` com o trecho citado; sem nota, vai para a lista de problemas (RN-32).
+- Se não achar, com nota vira `sticky` com o trecho citado; sem nota, o arquivo fica como está e o app o mostra como "sem lugar" (RN-32).
 
 ## Deck e card
 
@@ -214,10 +214,11 @@ Os caminhos usam `/`, são relativos ao vault e não podem apontar para fora del
 
 ## Exclusão
 
-Cards, decks e sessões de MAR excluídos no app vão para a lixeira do sistema. Se ela falhar, nada é excluído. O histórico de revisão continua no vault e só conta no resumo de MAR.
+Histórias, notas, cards, decks e sessões de MAR excluídos no app vão para a lixeira do sistema. Se ela falhar, nada é excluído. O histórico de revisão continua no vault e só conta no resumo de MAR.
 
 - Excluir um deck leva a pasta inteira, com os cards. Se a quantidade de cards não for a que foi confirmada, nada é excluído.
-- Um deck com arquivo em problema não é excluído até o arquivo ser corrigido.
+- Excluir uma história leva a pasta inteira, com as notas. Os decks não mudam: o id dela em `stories` passa a ser ignorado (RN-06).
+- Um deck ou uma história com arquivo em problema na pasta não é excluído até o arquivo ser corrigido.
 - Um arquivo alterado por fora depois de lido não é excluído.
 
 ## Arquivos do git
@@ -255,6 +256,6 @@ Fica em `<dados do app>/indexes/<hash do caminho do vault>.sqlite`, fora do vaul
 
 ## Problemas
 
-Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter, campo ou marcador inválido, texto que não é UTF-8, id repetido (todos os arquivos envolvidos) e grifo sem lugar.
+Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter, campo ou marcador inválido, texto que não é UTF-8, e id repetido (todos os arquivos envolvidos). O grifo sem lugar não entra aqui: ele aparece na coluna de notas da história.
 
 Se o problema for no `mairu.json`, o vault não abre: sem ele, não dá para saber a versão do formato (RN-54). Isso inclui `weights` na quantidade certa, mas com valores que o FSRS não consegue usar.

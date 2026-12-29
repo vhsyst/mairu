@@ -1,4 +1,4 @@
-# Tarefas: etapas 0 e 1
+# Tarefas: etapas 0 a 3
 
 Este arquivo diz **o que** cada tarefa entrega. O andamento fica em `PROGRESS.md`.
 
@@ -111,4 +111,59 @@ O `~/Downloads/mairu-previa-cores.html` é a mesma prévia em um arquivo só, e 
 
 Depois da T-18, gerar a versão 0.1.0 com a skill `build`.
 
-**Fim da etapa:** use o app por uma semana antes de começar as histórias. Anote o que incomodar.
+**Fim da etapa:** a semana de uso antes das histórias foi dispensada pelo usuário em 28/12/2026.
+
+## Etapa 2: histórias
+
+História e deck são independentes, e a ligação é opcional (RN-11). As telas esperam a aprovação do usuário ao fim de cada tarefa.
+
+- **T-19 Domínio e índice.** Estado, partes lidas, parte atual, conclusões e releitura, calculados do histórico. O índice busca os eventos por história.
+  - Regras: RN-01 a RN-05, RN-08.
+  - Pronto quando: cada regra tem teste, e o índice atualizado é igual ao refeito do zero.
+- **T-20 Criar, editar e excluir.** Lista e editor, com áudio geral e por parte, reordenar partes e dividir um texto pelas linhas em branco. Requisitos: RF-06 a RF-10. Regras: RN-01, RN-06, RN-34, RN-35.
+  - Pronto quando: uma história com áudios é criada em um vault vazio, sem deck, e excluí-la mantém os decks e os áudios ainda usados.
+- **T-21 Leitura.** Players, marcar como lida, "Você está aqui", abrir na primeira parte não lida, tamanho da fonte, concluir, reabrir e reler. Requisitos: RF-11 a RF-15, RF-33, RF-34. Regras: RN-02 a RN-05, RN-36.
+  1. Ações em `application/stories`: marcar e desmarcar parte, começar, concluir, reabrir e reler. Todas gravam com `recordEvent`, e recusam a ação se o estado mudou desde que a tela o leu, para um clique duplo não gravar dois eventos. Mover `recordEvent` para fora de `application/review`, porque deixa de ser só da revisão.
+  2. Parte com `id: null`, de arquivo feito à mão: salvar a história com o id já preenchido antes de gravar o evento. Salvar sem mudar nada não regrava o arquivo.
+  3. `StoryScreen`: lida em `soft` com o checkbox marcado, atual com contorno `accent` e a etiqueta "Você está aqui" em `mark`, e as outras em `surface`. Abrir já rolado até a parte atual. O checkbox compartilhado ainda não existe.
+  4. `AudioPlayer` ganha o tom `inverse`, para o áudio da história inteira. É o bloco de destaque da tela.
+  5. "Começar", "Concluir", "Reabrir" e "Reler". Com todas as partes lidas, a tela sugere concluir. Se faltar alguma, pede confirmação (RN-04).
+  6. Fonte por botão e por `Ctrl +`, `Ctrl -` e `Ctrl 0`, guardada na máquina com `AppDataFile`, e não no vault. O menu padrão do Electron usa esses atalhos para o zoom da janela: conferir se não disputam.
+  - Pronto quando: dá para estudar uma história inteira, fechar o app no meio e continuar da mesma parte.
+- **T-22 Painel e decks.** História atual e "Continuar", demais histórias, recomendação, ligar decks a histórias e folhear. Requisitos: RF-03, RF-04, RF-23, RF-26. Regras: RN-07 a RN-09, RN-11, RN-12.
+  1. Recomendação em `domain/stories`, com `progressOf` e `rereadDayOf`, que já existem. Ela é calculada, nunca salva.
+  2. Painel: história recomendada ao lado do deck do dia, com o progresso em segmentos (`StoryProgress`) e "Continuar", que abre a leitura. As demais ficam abaixo, com as concluídas no fim. Sem histórias, o painel oferece criar a primeira. Rever o lugar do MAR, que hoje ocupa esse espaço.
+  3. Ligar pelo formulário do deck. A ligação fica só no campo `stories` do `deck.md`, e ids de histórias excluídas são ignorados. Mostrar as histórias no deck, e os decks na história.
+  4. Folhear todos os cards do deck a partir da história, sem notas e sem gravar evento.
+  - Pronto quando: cada passo da RN-07 tem teste, e folhear não grava nada no histórico.
+
+## Etapa 3: anotações
+
+Um grifo e um post-it são arquivos em `notes/`, no formato de `docs/formato-do-vault.md`. A leitura, a gravação, o índice (`notesOf`) e a busca do trecho (`domain/notes/highlight-anchor.ts`) já existem. Faltam as ações, o IPC e as telas.
+
+- **T-23 Grifos.** Grifar com ou sem nota, nota flutuante e remoção. Requisitos: RF-16 a RF-18. Regras: RN-30, RN-31, RN-33.
+  1. Ações em `application/notes`: criar grifo, salvar a nota e excluir. Excluir precisa de `removeNote` na `VaultFilesPort` e vai para a lixeira. A cor é sempre `yellow`.
+  2. Ao selecionar texto de uma única parte, aparece "Grifar" e "Grifar e anotar". Seleção que passa de uma parte não oferece nada. Seleção sobre um grifo abre o que já existe.
+  3. Pintar com `features/notes/text-highlight.ts`, que hoje pinta um trecho por nome: precisa aceitar vários grifos e o que está aberto, em `ink` com texto `surface`.
+  4. O grifo pintado não é um elemento da página. Achar o clique pela posição do texto, e oferecer um caminho pelo teclado e pelo leitor de tela, como uma lista de grifos na coluna de notas.
+  5. Popup de 260 px ao lado do trecho, sempre dentro da janela, com ler, editar e remover. Remover com nota pede confirmação (RN-33).
+  6. Remover a página de teste: `features/highlight-test`, `main/ipc/highlight-test.ts`, `highlightTest` no IPC, `MAIRU_TEST_HIGHLIGHT` e o que o `App.tsx` usa dela.
+  - Pronto quando: os grifos reaparecem ao reabrir a história e são alcançáveis pelo teclado.
+- **T-24 Post-its.** Coluna lateral em Markdown, que se esconde e, em janela estreita, vira painel recolhido. Requisitos: RF-19, RF-20, RNF-06.
+  1. Criar, editar e excluir post-its (`type: sticky`), do mais antigo ao mais novo.
+  2. Botão de esconder no topo da história. A escolha fica na máquina, como o tamanho da fonte.
+  3. A coluna também mostra os grifos sem nota que perderam o trecho, como "sem lugar", com a opção de remover.
+  - Pronto quando: tudo funciona em 1360, 900 e 480 px, e um texto não salvo não se perde ao esconder a coluna.
+- **T-25 Edição sem perder notas.** Regra: RN-32.
+  1. O editor desenha cada parte e envia o texto renderizado ao salvar, porque o `domain` não conhece Markdown.
+  2. Gravar a história primeiro. Depois, procurar cada grifo: se achou, atualizar a âncora; se não, com nota vira `sticky`, com o trecho citado antes do texto; sem nota, o arquivo fica como está.
+  3. Tratar também a parte excluída e a edição feita por fora: abrir a história nunca grava, e a conversão só acontece no próximo salvamento.
+  4. No editor, a confirmação de excluir uma parte diz quantas notas ela tem.
+  - Pronto quando: apagar o trecho, ou a parte inteira, nunca perde uma nota, mesmo se o app fechar entre as duas gravações.
+- **T-26 Fechamento.**
+  1. Teste de ponta a ponta: criar, ler, grifar, anotar, editar, concluir, fechar, reabrir e refazer o índice.
+  2. Ampliar `tests/vault-sync.test.ts`: partes lidas, notas e partes diferentes alteradas em dois clones.
+  3. Medir no `npm run perf` a lista e a abertura de uma história, com 500 histórias, e registrar em `docs/performance.md`. Refazer as medições antigas, porque o índice mudou na T-19.
+  4. Atualizar o `README.md`, que ainda diz que as histórias são uma próxima etapa, e as fotos.
+  5. Gerar a versão com a skill `build` e rodar `test:package`. Testar no Linux.
+  - Pronto quando: o app instalado passa em tudo, e as metas de desempenho são cumpridas.
