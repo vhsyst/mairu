@@ -253,3 +253,9 @@
   background-color: var(--mark);
   color: var(--on-mark);
 }
+
+/* O grifo com a nota aberta. */
+::highlight(note-open) {
+  background-color: var(--ink);
+  color: var(--surface);
+}

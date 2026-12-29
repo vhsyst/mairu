@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createHighlightAnchor, locateHighlight } from './highlight-anchor'
+import { createHighlightAnchor, locateHighlight, rangesOverlap } from './highlight-anchor'
 
 function anchorOf(text: string, quote: string, occurrence = 0) {
   let start = text.indexOf(quote)
@@ -88,6 +88,13 @@ describe('locateHighlight', () => {
     const anchor = anchorOf('He ran.\nShe ran  too.', 'ran.\nShe ran')
     expect(anchor.quote).toBe('ran. She ran')
     expect(locateHighlight('He ran.\n\n  She ran too.', anchor)).toEqual({ start: 3, end: 18 })
+  })
+
+  it('RN-31: ranges overlap when they share a character, and not when they only touch', () => {
+    expect(rangesOverlap({ start: 0, end: 5 }, { start: 4, end: 8 })).toBe(true)
+    expect(rangesOverlap({ start: 2, end: 3 }, { start: 0, end: 9 })).toBe(true)
+    expect(rangesOverlap({ start: 0, end: 5 }, { start: 5, end: 8 })).toBe(false)
+    expect(rangesOverlap({ start: 5, end: 8 }, { start: 0, end: 5 })).toBe(false)
   })
 
   it('works in languages without spaces between words', () => {

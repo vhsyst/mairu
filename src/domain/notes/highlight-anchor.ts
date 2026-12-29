@@ -19,13 +19,27 @@ const SPACED_LETTER =
 // O idioma não muda a separação das palavras; fixo para não depender do sistema.
 const wordSegmenter = new Intl.Segmenter('en', { granularity: 'word' })
 
+/** Grifos não se sobrepõem (RN-31). Encostados, eles são aceitos. */
+export function rangesOverlap(a: TextRange, b: TextRange): boolean {
+  return a.start < b.end && b.start < a.end
+}
+
+/** O trecho sem os espaços das pontas, ou `null` se ele só tiver espaços. */
+export function trimRange(text: string, { start, end }: TextRange): TextRange | null {
+  const selected = text.slice(start, end)
+  if (selected.trim() === '') return null
+  return {
+    start: start + (selected.length - selected.trimStart().length),
+    end: start + selected.trimEnd().length,
+  }
+}
+
 /** Cria a âncora do trecho selecionado, ou `null` se ele só tiver espaços. */
 export function createHighlightAnchor(text: string, range: TextRange): HighlightAnchor | null {
-  const selected = text.slice(range.start, range.end)
-  if (selected.trim() === '') return null
+  const trimmed = trimRange(text, range)
+  if (!trimmed) return null
 
-  const start = range.start + (selected.length - selected.trimStart().length)
-  const end = range.start + selected.trimEnd().length
+  const { start, end } = trimmed
   const { value, offsets } = collapseSpaces(text)
   const position = offsets.findIndex((offset) => offset >= start)
   const next = offsets.findIndex((offset) => offset >= end)

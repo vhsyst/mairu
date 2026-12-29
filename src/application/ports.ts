@@ -111,6 +111,8 @@ export interface VaultFilesPort {
   removeCard(card: FileVersion): Promise<RemoveResult>
   /** Move o arquivo da sessão de MAR para a lixeira do sistema. */
   removeListening(session: FileVersion): Promise<RemoveResult>
+  /** Move o arquivo do grifo ou post-it para a lixeira do sistema. */
+  removeNote(note: FileVersion): Promise<RemoveResult>
   /** Move a pasta do deck para a lixeira. `cards` são todos os cards que devem estar nela. */
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult>
   /** Move a pasta da história para a lixeira. `notes` são todas as notas que devem estar nela. */

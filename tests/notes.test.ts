@@ -1,0 +1,179 @@
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { basename, dirname, join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { createHighlight } from '../src/application/notes/create-highlight'
+import { deleteNote } from '../src/application/notes/delete-note'
+import { editNote } from '../src/application/notes/edit-note'
+import { listHighlights } from '../src/application/notes/list-highlights'
+import { createStory } from '../src/application/stories/create-story'
+import { showStory, type StoryDetails } from '../src/application/stories/show-story'
+import { indexPathOf } from '../src/infrastructure/index/index-path'
+import { syncIndex } from '../src/infrastructure/index/sync-index'
+import { VaultIndex } from '../src/infrastructure/index/vault-index'
+import { createId } from '../src/infrastructure/vault/create-id'
+import { OpenVault } from '../src/main/open-vault'
+
+const TEXT = 'The old man climbed the stairs.'
+const SECOND = 'He opened the door.'
+const SAVED = { status: 'saved', id: expect.any(String) as string }
+const CHANGED = { status: 'changed-outside' }
+
+let folder: string
+let root: string
+let trash: string
+let trashFails: boolean
+let vaults: OpenVault
+let index: VaultIndex
+let story: string
+
+const creation = { now: () => new Date(Date.UTC(2026, 11, 28, 12)), newId: createId }
+
+beforeEach(async () => {
+  folder = mkdtempSync(join(tmpdir(), 'mairu-notes-'))
+  root = join(folder, 'vault')
+  trash = join(folder, 'trash')
+  trashFails = false
+  mkdirSync(root)
+  mkdirSync(trash)
+  vaults = new OpenVault({
+    dataFolder: join(folder, 'data'),
+    computer: 'DESKTOP',
+    createIndex: (dataFolder, path) => (index = new VaultIndex(path, indexPathOf(dataFolder, path), syncIndex)),
+    moveToTrash: async (path) => {
+      if (trashFails) throw new Error('No trash')
+      renameSync(path, join(trash, basename(path)))
+    },
+    onChange: () => {},
+  })
+  await vaults.create(root, 'Inglês')
+  const parts = [TEXT, SECOND].map((text) => ({ id: null, text, audio: { type: 'keep' } as const }))
+  const created = await vaults.run((deps) =>
+    createStory({ ...deps, ...creation }, { title: 'Tale', audio: { type: 'keep' }, parts }),
+  )
+  if (created.status !== 'saved') throw new Error(created.status)
+  story = created.id
+})
+afterEach(async () => {
+  await index.close()
+  rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
+})
+
+const storyOf = (id = story) => showStory(index, id) as StoryDetails
+const highlight = (quote: string, { note = '', position = 0, id = story, revision = storyOf(id).revision } = {}) => {
+  const text = storyOf(id).parts[position]!.text
+  const start = text.indexOf(quote)
+  const range = { start, end: start + quote.length }
+  return vaults.run((deps) =>
+    createHighlight({ ...deps, ...creation }, { storyId: id, revision, position, text, range, note }),
+  )
+}
+const list = (id = story) => {
+  const texts = storyOf(id).parts.flatMap((part) => (part.id ? [{ partId: part.id, text: part.text }] : []))
+  return listHighlights(index, { storyId: id, texts })
+}
+const edit = (id: string, revision: string, text: string) => vaults.run((deps) => editNote(deps, { id, revision, text }))
+const remove = (id: string, revision: string) => vaults.run((deps) => deleteNote(deps, { id, revision }))
+const pathOf = (id: string) => join(root, index.item(id)!.path)
+const noteFiles = (id = story) => {
+  const notes = join(dirname(pathOf(id)), 'notes')
+  return existsSync(notes) ? readdirSync(notes) : []
+}
+
+describe('highlights', () => {
+  it('RF-16, RF-17, RN-30: highlights with and without a note, and finds them again after a rebuild', async () => {
+    expect(await highlight('the stairs')).toEqual(SAVED)
+    expect(await highlight('old man', { note: '**old** here' })).toEqual(SAVED)
+    expect(await highlight('opened', { position: 1 })).toEqual(SAVED)
+    const expected = [
+      { quote: 'old man', note: '**old** here', range: { start: 4, end: 11 } },
+      { quote: 'the stairs', note: '', range: { start: 20, end: 30 } },
+      { quote: 'opened', note: '', range: { start: 3, end: 9 } },
+    ]
+    expect(list()).toMatchObject(expected)
+    expect(readFileSync(pathOf(list()[0]!.id), 'utf8')).toContain('color: yellow')
+    await index.rebuild()
+    expect(list()).toMatchObject(expected)
+    expect(storyOf().notes).toBe(3)
+  })
+
+  it('RN-31: refuses an overlap, also from a double click, and accepts neighbors and other parts', async () => {
+    const twice = [highlight('old man'), highlight('old man')]
+    expect(await Promise.all(twice)).toEqual([SAVED, { status: 'refused', reason: 'overlap' }])
+    expect(await highlight('man climbed')).toEqual({ status: 'refused', reason: 'overlap' })
+    expect(await highlight(' climbed ')).toEqual(SAVED)
+    expect(await highlight('the door', { position: 1 })).toEqual(SAVED)
+    expect(noteFiles()).toHaveLength(3)
+  })
+
+  it('refuses an empty selection and a story that changed outside', async () => {
+    expect(await highlight(' ')).toEqual({ status: 'refused', reason: 'empty-selection' })
+    const { revision } = storyOf()
+    writeFileSync(pathOf(story), readFileSync(pathOf(story), 'utf8').replace('stairs', 'hill'))
+    await vaults.refresh()
+    expect(await highlight('old man', { revision })).toEqual(CHANGED)
+    expect(noteFiles()).toEqual([])
+  })
+
+  it('saves the id of a part written by hand before the highlight', async () => {
+    const id = 'k3f9a1b2c3d4'
+    const path = join(root, `stories/tale-${id}`)
+    mkdirSync(path, { recursive: true })
+    const text = `---\nid: ${id}\ntitle: Tale\ncreated: 2026-12-28T10:00:00-03:00\n---\n\nWritten by hand.\n`
+    writeFileSync(join(path, 'story.md'), text)
+    await vaults.refresh()
+    expect(storyOf(id).parts[0]!.id).toBeNull()
+    expect(await highlight('by hand', { id })).toEqual(SAVED)
+    const partId = storyOf(id).parts[0]!.id
+    expect(partId).toMatch(/^[a-z0-9]{12}$/)
+    expect(list(id)).toMatchObject([{ partId, quote: 'by hand', range: { start: 8, end: 15 } }])
+  })
+
+  it('RN-32: lists a lost quote last, without changing its file', async () => {
+    await highlight('old man', { note: 'Keep me.' })
+    await highlight('the stairs')
+    const [lost] = list()
+    const before = readFileSync(pathOf(lost!.id), 'utf8')
+    writeFileSync(pathOf(story), readFileSync(pathOf(story), 'utf8').replace('The old man', 'She'))
+    await vaults.refresh()
+    expect(list()).toMatchObject([{ quote: 'the stairs' }, { quote: 'old man', note: 'Keep me.', range: null }])
+    expect(readFileSync(pathOf(lost!.id), 'utf8')).toBe(before)
+  })
+})
+
+describe('note of a highlight', () => {
+  it('RN-30: adds, changes and clears the note, and the highlight stays', async () => {
+    await highlight('old man')
+    for (const note of ['First.', 'Second.', '']) {
+      const [{ id, revision }] = list() as [ReturnType<typeof list>[number]]
+      expect(await edit(id, revision, note)).toEqual({ status: 'saved', id })
+      expect(list()).toMatchObject([{ id, note, range: { start: 4, end: 11 } }])
+    }
+  })
+
+  it('never overwrites or deletes a note changed outside the app', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    const [{ id, revision }] = list() as [ReturnType<typeof list>[number]]
+    writeFileSync(pathOf(id), readFileSync(pathOf(id), 'utf8').replace('Mine.', 'Outside.'))
+    // Também antes de o app perceber a mudança.
+    expect(await edit(id, revision, 'New.')).toEqual(CHANGED)
+    expect(await remove(id, revision)).toEqual(CHANGED)
+    await vaults.refresh()
+    expect(await edit(id, revision, 'New.')).toEqual(CHANGED)
+    expect(await remove(id, revision)).toEqual(CHANGED)
+    expect(list()).toMatchObject([{ note: 'Outside.' }])
+  })
+
+  it('moves the file to the trash, and deletes nothing if the trash fails', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    const [{ id, revision }] = list() as [ReturnType<typeof list>[number]]
+    trashFails = true
+    await expect(remove(id, revision)).rejects.toThrow('No trash')
+    expect(list()).toHaveLength(1)
+    trashFails = false
+    expect(await remove(id, revision)).toEqual({ status: 'deleted' })
+    expect(list()).toEqual([])
+    expect(noteFiles()).toEqual([])
+    expect(readdirSync(trash)).toHaveLength(1)
+  })
+})

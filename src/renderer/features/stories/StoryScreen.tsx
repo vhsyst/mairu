@@ -9,6 +9,8 @@ import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { SAVE_ERROR } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
 import { Tag } from '../../components/Tag'
+import { leaveScreen } from '../../components/unsaved-changes'
+import { HighlightedStory } from '../notes/HighlightedStory'
 import { useVaultData } from '../vaults/use-vault-data'
 import { FinishConfirmation } from './FinishConfirmation'
 import { describeDeletion, describeStudyFailure, LOAD_ERROR, STATUS_NAMES } from './messages'
@@ -123,7 +125,7 @@ export function StoryScreen({
   return (
     <>
       <header className="flex flex-wrap items-center gap-3">
-        <IconButton icon={ArrowLeft} label="Voltar para as histórias" onClick={onClose} />
+        <IconButton icon={ArrowLeft} label="Voltar para as histórias" onClick={() => leaveScreen(onClose)} />
         {story && (
           <>
             <h1 className="min-w-0 flex-1 basis-48 break-words">{story.title}</h1>
@@ -142,7 +144,7 @@ export function StoryScreen({
                 disabled={fontSize?.canIncrease === false}
                 onClick={() => changeFont('increase')}
               />
-              <IconButton icon={Pencil} label="Editar história" onClick={() => onEdit(story)} />
+              <IconButton icon={Pencil} label="Editar história" onClick={() => leaveScreen(() => onEdit(story))} />
               <IconButton icon={Trash2} label="Excluir história" onClick={() => openDialog('delete', story)} />
             </div>
           </>
@@ -178,48 +180,50 @@ export function StoryScreen({
             </div>
             <AlertMessage>{failureAt('top')}</AlertMessage>
           </section>
-          {story.decks.length > 0 && <LinkedDecks decks={story.decks} onOpen={onOpenDeck} onBrowse={onBrowse} />}
-          <ol aria-label="Partes" className="flex flex-col gap-4">
-            {story.parts.map((part, index) => {
-              const current = story.status === 'reading' && index === story.currentPart
-              return (
-                <li key={part.id ?? index} aria-current={current ? 'step' : undefined}>
-                  <StoryPartCard
-                    ref={current ? currentPartRef : undefined}
-                    part={part}
-                    position={index + 1}
-                    read={story.read[index] ?? false}
-                    current={current}
-                    fontSize={fontSize.size}
-                    failure={failureAt(index)}
-                    onMark={(read) => markPart(story, index, read)}
-                  />
-                </li>
-              )
-            })}
-          </ol>
-          {story.status !== 'new' && (
-            <section
-              ref={endRef}
-              tabIndex={-1}
-              aria-label="Fim da história"
-              className="flex flex-col items-center gap-4 p-3 text-center outline-none"
-            >
-              {story.status === 'finished' && <p className="text-phrase font-semibold">História concluída!</p>}
-              {story.status === 'reading' && story.currentPart === null && (
-                <>
-                  <p role="status">Você leu todas as partes. Que tal concluir a história?</p>
-                  <Button variant="highlight" onClick={() => changeStatus(story, 'finish')}>
-                    Concluir
-                  </Button>
-                </>
-              )}
-              {story.status === 'reading' && story.currentPart !== null && (
-                <Button onClick={() => openDialog('finish', story)}>Concluir</Button>
-              )}
-              <AlertMessage>{failureAt('end')}</AlertMessage>
-            </section>
-          )}
+          {story.decks.length > 0 && <LinkedDecks decks={story.decks} onOpen={onOpenDeck} onBrowse={(deckId) => leaveScreen(() => onBrowse(deckId))} />}
+          <HighlightedStory story={story}>
+            <ol aria-label="Partes" className="flex flex-col gap-4">
+              {story.parts.map((part, index) => {
+                const current = story.status === 'reading' && index === story.currentPart
+                return (
+                  <li key={part.id ?? index} aria-current={current ? 'step' : undefined}>
+                    <StoryPartCard
+                      ref={current ? currentPartRef : undefined}
+                      part={part}
+                      position={index + 1}
+                      read={story.read[index] ?? false}
+                      current={current}
+                      fontSize={fontSize.size}
+                      failure={failureAt(index)}
+                      onMark={(read) => markPart(story, index, read)}
+                    />
+                  </li>
+                )
+              })}
+            </ol>
+            {story.status !== 'new' && (
+              <section
+                ref={endRef}
+                tabIndex={-1}
+                aria-label="Fim da história"
+                className="flex flex-col items-center gap-4 p-3 text-center outline-none"
+              >
+                {story.status === 'finished' && <p className="text-phrase font-semibold">História concluída!</p>}
+                {story.status === 'reading' && story.currentPart === null && (
+                  <>
+                    <p role="status">Você leu todas as partes. Que tal concluir a história?</p>
+                    <Button variant="highlight" onClick={() => changeStatus(story, 'finish')}>
+                      Concluir
+                    </Button>
+                  </>
+                )}
+                {story.status === 'reading' && story.currentPart !== null && (
+                  <Button onClick={() => openDialog('finish', story)}>Concluir</Button>
+                )}
+                <AlertMessage>{failureAt('end')}</AlertMessage>
+              </section>
+            )}
+          </HighlightedStory>
         </>
       )}
       {dialog?.type === 'finish' && (

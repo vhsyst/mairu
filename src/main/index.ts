@@ -4,9 +4,9 @@ import { app, BrowserWindow, shell } from 'electron'
 import { IPC_CHANNELS } from '../shared/ipc'
 import { registerAudioIpc } from './ipc/audio'
 import { registerDecksIpc } from './ipc/decks'
-import { registerHighlightTestIpc } from './ipc/highlight-test'
 import { registerLinksIpc } from './ipc/links'
 import { registerListeningIpc } from './ipc/listening'
+import { registerNotesIpc } from './ipc/notes'
 import { registerReadingIpc } from './ipc/reading'
 import { registerReviewIpc } from './ipc/review'
 import { registerStoriesIpc } from './ipc/stories'
@@ -47,12 +47,12 @@ function start(): void {
   registerVaultsIpc(vaults, vaults.start())
   const audios = registerAudioIpc()
   registerStoriesIpc(vaults, audios)
+  registerNotesIpc(vaults)
   registerReadingIpc(app.getPath('userData'))
   registerDecksIpc(vaults, audios)
   registerReviewIpc(vaults)
   registerListeningIpc(vaults)
   registerLinksIpc()
-  registerHighlightTestIpc()
   handleMediaRequests(() => vaults.parts?.root ?? null)
   createMainWindow()
 

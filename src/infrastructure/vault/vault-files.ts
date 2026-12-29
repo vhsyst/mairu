@@ -184,6 +184,13 @@ export class VaultFiles implements VaultFilesPort {
     })
   }
 
+  removeNote(note: FileVersion): Promise<RemoveResult> {
+    return this.#inOrder(async () => {
+      if (kindOfPath(note.path) !== 'note') throw new Error(`Not a note: ${note.path}`)
+      return (await this.#findChange([note])) ?? this.#remove(note.path)
+    })
+  }
+
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult> {
     if (kindOfPath(deck.path) !== 'deck') throw new Error(`Not a deck: ${deck.path}`)
     return this.#removeFolder(deck, cards)

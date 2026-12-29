@@ -16,6 +16,10 @@ export const IPC_CHANNELS = {
   deleteStory: 'stories:delete',
   markPart: 'stories:mark-part',
   changeStoryStatus: 'stories:change-status',
+  listHighlights: 'highlights:list',
+  createHighlight: 'highlights:create',
+  editNote: 'notes:edit',
+  deleteNote: 'notes:delete',
   showFontSize: 'reading:show-font-size',
   changeFontSize: 'reading:change-font-size',
   listDecks: 'decks:list',
@@ -35,22 +39,12 @@ export const IPC_CHANNELS = {
   editSession: 'listening:edit',
   deleteSession: 'listening:delete',
   openLink: 'links:open',
-  isHighlightTestEnabled: 'highlight-test:is-enabled',
-  createTestHighlight: 'highlight-test:create',
-  locateTestHighlight: 'highlight-test:locate',
 } as const
 
 /** Posições no texto renderizado. `end` não entra no trecho. */
 export interface TextRange {
   start: number
   end: number
-}
-
-export interface HighlightAnchor {
-  quote: string
-  before: string
-  after: string
-  position: number
 }
 
 export interface VaultSummary {
@@ -232,6 +226,41 @@ export type SeenStory = Pick<StoryDetails, 'id' | 'revision' | 'progressVersion'
 export type StoryStatusChange = 'start' | 'finish' | 'reopen' | 'reread'
 export type StudyStoryOutcome = { status: 'saved' } | BlockedByFile
 
+/** O texto renderizado de uma parte, como a tela o mostra. */
+export interface RenderedPart {
+  partId: string
+  text: string
+}
+
+export interface HighlightDetails {
+  id: string
+  /** Devolva ao salvar ou excluir, para não passar por cima de uma mudança feita por fora. */
+  revision: string
+  partId: string
+  quote: string
+  /** Em Markdown. Vazia em um grifo sem nota (RN-30). */
+  note: string
+  /** Onde o trecho está no texto enviado. `null` se ele não foi encontrado. */
+  range: TextRange | null
+}
+
+export interface HighlightInput {
+  storyId: string
+  /** A `revision` da história que a tela mostra. */
+  revision: string
+  /** A posição da parte na história. */
+  position: number
+  /** O texto renderizado da parte. */
+  text: string
+  range: TextRange
+  note: string
+}
+
+export type SaveNoteOutcome =
+  | { status: 'saved'; id: string }
+  | { status: 'refused'; reason: 'empty-selection' | 'overlap' | 'marker-in-text' }
+  | BlockedByFile
+
 export type FontSizeChange = 'increase' | 'decrease' | 'reset'
 
 export interface FontSizeState {
@@ -367,6 +396,16 @@ export interface MairuApi {
     markPart(story: SeenStory, position: number, read: boolean): Promise<StudyStoryOutcome>
     changeStatus(story: SeenStory, change: StoryStatusChange): Promise<StudyStoryOutcome>
   }
+  highlights: {
+    /** Na ordem do texto, com os que perderam o trecho no fim. */
+    list(storyId: string, texts: RenderedPart[]): Promise<HighlightDetails[]>
+    create(input: HighlightInput): Promise<SaveNoteOutcome>
+  }
+  /** A nota de um grifo. */
+  notes: {
+    edit(id: string, revision: string, text: string): Promise<SaveNoteOutcome>
+    delete(id: string, revision: string): Promise<DeleteOutcome>
+  }
   /** Escolhas de leitura desta máquina. */
   reading: {
     showFontSize(): Promise<FontSizeState>
@@ -403,11 +442,5 @@ export interface MairuApi {
   links: {
     /** Abre no navegador do sistema, só `http` e `https` (RN-44). */
     open(link: string): Promise<void>
-  }
-  /** Descartável: prova técnica da T-03. */
-  highlightTest: {
-    isEnabled(): Promise<boolean>
-    create(text: string, range: TextRange): Promise<HighlightAnchor | null>
-    locate(text: string, anchor: HighlightAnchor): Promise<TextRange | null>
   }
 }

@@ -32,6 +32,14 @@ const api: MairuApi = {
     markPart: (story, position, read) => ipcRenderer.invoke(IPC_CHANNELS.markPart, seen(story), position, read),
     changeStatus: (story, change) => ipcRenderer.invoke(IPC_CHANNELS.changeStoryStatus, seen(story), change),
   },
+  highlights: {
+    list: (storyId, texts) => ipcRenderer.invoke(IPC_CHANNELS.listHighlights, storyId, texts),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createHighlight, input),
+  },
+  notes: {
+    edit: (id, revision, text) => ipcRenderer.invoke(IPC_CHANNELS.editNote, id, revision, text),
+    delete: (id, revision) => ipcRenderer.invoke(IPC_CHANNELS.deleteNote, id, revision),
+  },
   reading: {
     showFontSize: () => ipcRenderer.invoke(IPC_CHANNELS.showFontSize),
     changeFontSize: (change) => ipcRenderer.invoke(IPC_CHANNELS.changeFontSize, change),
@@ -64,11 +72,6 @@ const api: MairuApi = {
   },
   links: {
     open: (link) => ipcRenderer.invoke(IPC_CHANNELS.openLink, link),
-  },
-  highlightTest: {
-    isEnabled: () => ipcRenderer.invoke(IPC_CHANNELS.isHighlightTestEnabled),
-    create: (text, range) => ipcRenderer.invoke(IPC_CHANNELS.createTestHighlight, text, range),
-    locate: (text, anchor) => ipcRenderer.invoke(IPC_CHANNELS.locateTestHighlight, text, anchor),
   },
 }
 

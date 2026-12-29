@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { AlertMessage } from './components/AlertMessage'
 import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
-import { HighlightTestPage } from './features/highlight-test/HighlightTestPage'
 import { HomeScreen } from './features/vaults/HomeScreen'
 import { describeProgress } from './features/vaults/messages'
 import { VaultProblemNotice } from './features/vaults/VaultProblemNotice'
@@ -11,18 +10,9 @@ import { VaultScreens } from './VaultScreens'
 
 export function App() {
   const { state, failed } = useVaults()
-  const [highlightTest, setHighlightTest] = useState(false)
 
   useEffect(followVaults, [])
-  useEffect(() => {
-    let active = true
-    void window.mairu.highlightTest.isEnabled().then((enabled) => active && setHighlightTest(enabled))
-    return () => {
-      active = false
-    }
-  }, [])
 
-  if (highlightTest) return <HighlightTestPage />
   if (failed) return (
       <main className="p-6">
         <AlertMessage>Não foi possível ler os dados do app. Feche-o e abra de novo.</AlertMessage>

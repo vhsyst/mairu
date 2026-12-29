@@ -6,6 +6,7 @@ import { Card } from '../../components/Card'
 import { Checkbox } from '../../components/Checkbox'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Tag } from '../../components/Tag'
+import { PART_TEXT } from '../notes/text-highlight'
 
 /** Uma parte da história: lida, a atual ou uma que falta (RF-12). */
 export function StoryPartCard({
@@ -55,7 +56,7 @@ export function StoryPartCard({
       </div>
       <AlertMessage>{failure}</AlertMessage>
       {part.text && (
-        <div className="leading-[1.75]" style={{ fontSize }}>
+        <div {...{ [PART_TEXT]: position - 1 }} className="leading-[1.75]" style={{ fontSize }}>
           <MarkdownText>{part.text}</MarkdownText>
         </div>
       )}
