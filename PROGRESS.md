@@ -5,9 +5,9 @@ Atualizado em: 2026-12-28
 ## Agora
 
 - **Etapa:** 2, histórias
-- **Tarefa em construção:** nenhuma. A T-20 foi aprovada pelo usuário
-- **Próxima tarefa:** T-21, pelo passo 1 de `docs/tarefas.md`. A tela de partida é `features/stories/StoryScreen.tsx`, que por ora só mostra o texto e os players
-- **Como continuar:** o passo a passo de cada tarefa, da T-21 à T-26, está em `docs/tarefas.md`. O plano já foi aprovado: faça uma tarefa por vez, na ordem, e espere a aprovação das telas ao fim de cada uma. Não gere versão entre a T-23 e a T-25, porque até lá editar uma história pode deixar grifos sem lugar.
+- **Tarefa em construção:** nenhuma. A T-21 foi aprovada pelo usuário
+- **Próxima tarefa:** T-22, pelo passo 1 de `docs/tarefas.md`
+- **Como continuar:** o passo a passo de cada tarefa, da T-22 à T-26, está em `docs/tarefas.md`. O plano já foi aprovado: faça uma tarefa por vez, na ordem, e espere a aprovação das telas ao fim de cada uma. Não gere versão entre a T-23 e a T-25, porque até lá editar uma história pode deixar grifos sem lugar.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
 
 ## Tarefas
@@ -22,7 +22,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 
 - [x] T-19 Domínio e índice
 - [x] T-20 Criar, editar e excluir
-- [ ] T-21 Leitura: marcar como lida, "Você está aqui", continuar de onde parou, fonte, concluir, reabrir e reler
+- [x] T-21 Leitura: marcar como lida, "Você está aqui", continuar de onde parou, fonte, concluir, reabrir e reler
 - [ ] T-22 Painel e decks: história recomendada, "Continuar", ligar decks a histórias e folhear sem afetar o FSRS
 
 **Etapa 3: anotações**
@@ -40,8 +40,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 - 2026-12-28: TypeScript 6.0.3, e não o 7, porque o `typescript-eslint` 8 só aceita versões abaixo da 6.1.
 - 2026-12-28: as camadas são conferidas por `eslint-plugin-boundaries`. `tests/architecture.test.ts` testa todas as combinações; ao mudar a tabela do `AGENTS.md`, mude também `eslint.config.js` e esse teste.
-- 2026-12-28: o `postinstall` roda `install-electron`, porque o Electron 45 não baixa mais o executável sozinho.
-- 2026-12-28: o better-sqlite3 13 já traz o binário pronto, igual para Node e Electron. O script que o recompilaria está recusado em `allowScripts`.
+- 2026-12-28: o `postinstall` roda `install-electron`, porque o Electron 45 não baixa mais o executável sozinho. O better-sqlite3 13 já traz o binário pronto, igual para Node e Electron. O script que o recompilaria está recusado em `allowScripts`.
 - 2026-12-28: o preload é gerado em CommonJS (`index.cjs`), exigência do `sandbox`. A CSP só entra no build, porque o Vite usa scripts inline em desenvolvimento.
 - 2026-12-28: `AudioPlayer` (`renderer/components`) recebe o caminho do áudio no vault. `audio-playback.ts` garante um som por vez e guarda a velocidade, que vale para todos os players e volta a 1x ao fechar o app. Quem abrir algo por cima de um player chama `pausePlayback`.
 - 2026-12-28: o Chromium guarda a falha de cada endereço de áudio. Por isso, tentar de novo usa `?retry=`, que o `media://` ignora.
@@ -75,7 +74,6 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: só uma janela do app por pasta de dados, porque dois processos gravariam no mesmo histórico. O `npm run dev` usa `Mairú Dev`, para rodar junto com o app instalado.
 - 2026-12-28: a tela não envia caminhos livres: só abre pastas dos recentes ou escolhidas na janela do sistema.
 - 2026-12-28: para responder, a tela devolve o `lastReviewAt` que recebeu com o card. Se ele mudou, a resposta é recusada: um clique duplo ou um `git pull` não conta uma nota a mais.
-- 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/review`), que cuida da ordem arquivo e depois índice. As histórias devem usá-lo também.
 - 2026-12-28: `parts.reviewLimits` traz o limite de novos e a virada do dia, relidos do `mairu.json` a cada atualização.
 - 2026-12-28: `useVaultData` agora fica em `features/vaults`. `useFocusCount` faz buscar de novo quando a janela recebe o foco, porque "hoje" muda sem nenhum arquivo mudar.
 - 2026-12-28: `DashboardScreen` (`features/dashboard`) é a tela inicial do vault e abre a revisão, o MAR e os decks. O progresso e o desfazer da revisão valem só para a sessão aberta.
@@ -88,7 +86,9 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `progressOf` (`domain/stories`) calcula o progresso com os eventos de `storyEvents` ou `allStoryEvents`, do índice. Reabrir uma história desfaz a última conclusão, para um clique por engano não adiantar a releitura (RN-08).
 - 2026-12-28: `StoriesScreen` alterna entre lista, história e editor. O editor protege o texto com `useProtectChanges`, e quem troca de tela ou de vault passa por `leaveScreen` (`renderer/components/unsaved-changes.ts`).
 - 2026-12-28: a escolha de áudio é uma só para cards e histórias: `AudioField` na tela, `main/ipc/audio.ts` e `application/audio`.
-- 2026-12-28: salvar uma história sem mudanças não regrava o arquivo, então uma parte sem id continua sem. A T-21 precisa dar o id antes de marcá-la como lida. Toda parte precisa de texto ou de áudio.
+- 2026-12-28: salvar uma história sem mudanças não regrava o arquivo. Por isso, `markPart` preenche o id que falta antes de salvar e só depois grava o evento. Toda parte precisa de texto ou de áudio.
+- 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/history`), que cuida da ordem arquivo e depois índice. As ações da leitura recebem de volta a `revision` e o `progressVersion` (quantidade de eventos e id do último) e são recusadas se um deles mudou.
+- 2026-12-28: o tamanho da fonte fica em `reading.json` (`ReadingSettingsFile`), que a T-24 pode ampliar. Na leitura, a tela segura `Ctrl +`, `Ctrl -` e `Ctrl 0`, e o menu do Electron não dá zoom. Nas outras telas, ele continua dando.
 
 ## Problemas conhecidos
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-21 concluída no Windows, com as telas aprovadas: leitura com progresso, conclusão, releitura e tamanho da fonte. `validate` e os 13 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: etapas 2 e 3 planejadas (T-19 a T-26). T-19 concluída: progresso das histórias e eventos por história no índice, que é refeito ao atualizar o app. T-20 construída no Windows: lista, editor e exclusão de histórias. `validate` e os 12 testes de `test:e2e` passam. Telas aprovadas, e T-21 a T-26 detalhadas em `docs/tarefas.md`. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: versão 0.1.0 gerada no Windows a partir do commit `8716fcb` e instalada para o usuário. `validate`, `test:e2e` e `test:package` passam, este também na cópia instalada. Pendente: AppImage com o design novo e testar no Linux.
 - 2026-12-28: T-18 concluída no Windows: design e logo novos em todas as telas, com o material em `docs/design/`. As metas do `perf` continuam cumpridas (resumo de MAR: 155 ms, p95, meta 200 ms). `validate`, `test:e2e` e `test:package` passam, e os ícones novos aparecem no app e no instalador. `README.md` criado, com fotos em `docs/imagens/`. Pendente: testar no Linux.
 - 2026-12-28: T-18 especificada, sem código: `docs/design.md` entrou no repositório, e a tarefa registra as etapas, os limites, a origem da logo e os pontos em que as imagens divergem do app. A primeira versão passou para depois dela. Pendente: tudo da T-18, a começar por copiar as imagens e a marca.
-- 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: testar no Linux.
 
 ---
 
