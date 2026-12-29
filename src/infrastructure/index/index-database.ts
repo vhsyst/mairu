@@ -1,6 +1,6 @@
 import Database from 'better-sqlite3'
 import type { IndexedCard, ItemKind, StoredItem, VaultProblem } from '../../application/ports'
-import type { HistoryEvent, ReviewEvent } from '../../domain/history/history-event'
+import type { HistoryEvent, ReviewEvent, StoryHistoryEvent } from '../../domain/history/history-event'
 import { type EffectiveEvent, mergeHistory } from '../../domain/history/merge-history'
 import type { Period } from '../../domain/review/period'
 import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
@@ -8,7 +8,7 @@ import { nextDay } from '../../domain/review/study-day'
 import { HISTORY_FOLDER } from '../vault/vault-paths'
 
 /** Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. */
-const INDEX_VERSION = 2
+const INDEX_VERSION = 3
 
 /** A partir daqui, juntar todo o histórico de uma vez é mais rápido do que buscar card por card. */
 const MANY_CARDS = 1000
@@ -24,7 +24,7 @@ const SCHEMA = `
     created TEXT, value TEXT NOT NULL
   );
   CREATE TABLE events (
-    id TEXT NOT NULL, path TEXT NOT NULL, card TEXT, target TEXT, data TEXT NOT NULL
+    id TEXT NOT NULL, path TEXT NOT NULL, card TEXT, target TEXT, story TEXT, data TEXT NOT NULL
   );
   CREATE TABLE schedules (
     card TEXT PRIMARY KEY, dueAt TEXT NOT NULL, dueDay TEXT NOT NULL, firstReviewDay TEXT NOT NULL,
@@ -42,6 +42,7 @@ const INDEXES = `
   CREATE INDEX events_by_id ON events (id);
   CREATE INDEX events_by_path ON events (path);
   CREATE INDEX events_by_card ON events (card) WHERE card IS NOT NULL;
+  CREATE INDEX events_by_story ON events (story) WHERE story IS NOT NULL;
   CREATE INDEX events_by_target ON events (target) WHERE target IS NOT NULL;
 `
 
@@ -199,8 +200,7 @@ export class IndexDatabase {
   }
 
   cardsOf(deckPath: string): StoredItem[] {
-    const sql = `SELECT * FROM items WHERE parent = ? AND kind = 'card' AND ${IS_UNIQUE} ORDER BY path`
-    return this.#all<ItemRow>(sql, deckPath).map(toItem)
+    return this.#childrenOf(deckPath, 'card')
   }
 
   cardCounts(): Map<string, number> {
@@ -248,6 +248,14 @@ export class IndexDatabase {
     return this.#mergeReviews('path >= ? AND path < ? AND +card IS NOT NULL', from, until)
   }
 
+  storyEvents(story: string): StoryHistoryEvent[] {
+    return this.#mergeStoryEvents('story = ?', story).filter((event) => event.story === story)
+  }
+
+  allStoryEvents(): Map<string, StoryHistoryEvent[]> {
+    return Map.groupBy(this.#mergeStoryEvents('story IS NOT NULL'), ({ story }) => story)
+  }
+
   problems(): VaultProblem[] {
     const rows = this.#all<Omit<VaultProblem, 'line'> & { line: number | null }>(
       `SELECT path, line, reason, detail FROM problems
@@ -255,6 +263,11 @@ export class IndexDatabase {
        ORDER BY path, line`,
     )
     return rows.map(({ line, ...problem }) => (line === null ? problem : { ...problem, line }))
+  }
+
+  #childrenOf(parent: string, kind: ItemKind): StoredItem[] {
+    const sql = `SELECT * FROM items WHERE parent = ? AND kind = ? AND ${IS_UNIQUE} ORDER BY path`
+    return this.#all<ItemRow>(sql, parent, kind).map(toItem)
   }
 
   #deleteFile(path: string): void {
@@ -299,7 +312,8 @@ export class IndexDatabase {
   #insertEvent(path: string, event: HistoryEvent, data: string): void {
     const card = event.type === 'review' ? event.card : null
     const target = event.type === 'undo' ? event.target : null
-    this.#run('INSERT INTO events VALUES (?, ?, ?, ?, ?)', event.id, path, card, target, data)
+    const story = 'story' in event ? event.story : null
+    this.#run('INSERT INTO events VALUES (?, ?, ?, ?, ?, ?)', event.id, path, card, target, story, data)
   }
 
   #eventsWithId(id: string): HistoryEvent[] {
@@ -330,6 +344,13 @@ export class IndexDatabase {
       ...values,
     ).map(toEvent)
     return mergeHistory([events]).filter(isReview)
+  }
+
+  /** Busca também as cópias de cada evento, para `mergeHistory` escolher a que vale. */
+  #mergeStoryEvents(condition: string, ...values: string[]): StoryHistoryEvent[] {
+    const sql = `SELECT data FROM events WHERE id IN (SELECT id FROM events WHERE ${condition})`
+    const events = this.#all<{ data: string }>(sql, ...values).map(toEvent)
+    return mergeHistory([events]).filter((event) => event.type !== 'review')
   }
 
   #all<Row>(sql: string, ...values: unknown[]): Row[] {

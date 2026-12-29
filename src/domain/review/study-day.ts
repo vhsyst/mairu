@@ -10,7 +10,11 @@ export function studyDayOf(at: string, dayStart: string): string {
 }
 
 export function nextDay(day: string): string {
-  return toDay(Date.parse(day) + DAY)
+  return addDays(day, 1)
+}
+
+export function addDays(day: string, days: number): string {
+  return toDay(Date.parse(day) + days * DAY)
 }
 
 /** Instante em que um dia de estudo começa, em um fuso dado em minutos. */

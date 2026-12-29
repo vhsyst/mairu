@@ -31,4 +31,7 @@ export interface StoryEvent extends EventBase {
   story: string
 }
 
-export type HistoryEvent = ReviewEvent | UndoEvent | PartEvent | StoryEvent
+/** Os eventos de que sai o progresso de uma história. */
+export type StoryHistoryEvent = PartEvent | StoryEvent
+
+export type HistoryEvent = ReviewEvent | UndoEvent | StoryHistoryEvent

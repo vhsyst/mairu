@@ -230,6 +230,27 @@ describe('sync', () => {
     await expectSameAsRebuilt()
   })
 
+  it('RN-50: finds the events of each story, in order, wherever they are', async () => {
+    await index.sync()
+    const files = await new HistoryFiles(root, DEVICES[0]).readAll()
+    const events = mergeHistory(files.map(({ events }) => events)).filter((event) => event.type !== 'review')
+    const { id } = index.items('story')[0]!.value
+    expect(events.length).toBeGreaterThan(0)
+    expect(index.storyEvents(id)).toEqual(events.filter((event) => event.story === id))
+    expect([...index.allStoryEvents().values()].flat()).toHaveLength(events.length)
+
+    // Um id repetido em outro arquivo, com data anterior, vale no lugar do primeiro.
+    const finished = { id: 'finish000000', type: 'story_finished', story: id, at: AT } as const
+    append(OLD_HISTORY, finished)
+    append(OTHER_HISTORY, { ...finished, at: '2026-11-30T19:00:00.000-03:00' })
+    await index.sync()
+    expect(index.storyEvents(id).filter((event) => event.id === finished.id)).toMatchObject([
+      { at: '2026-11-30T19:00:00.000-03:00' },
+    ])
+    expect(index.storyEvents('zzzzzzzzzzzz')).toEqual([])
+    await expectSameAsRebuilt()
+  })
+
   it('RN-50: recalculates every card touched by a repeated event id', async () => {
     const [first, second, third] = listCards().map(idOf)
     const later = '2026-11-30T21:00:00.000-03:00'

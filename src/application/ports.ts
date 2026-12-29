@@ -1,6 +1,6 @@
 import type { Card } from '../domain/decks/card'
 import type { Deck } from '../domain/decks/deck'
-import type { HistoryEvent, ReviewEvent } from '../domain/history/history-event'
+import type { HistoryEvent, ReviewEvent, StoryHistoryEvent } from '../domain/history/history-event'
 import type { ListeningSession } from '../domain/listening/listening-session'
 import type { Note } from '../domain/notes/note'
 import type { Period } from '../domain/review/period'
@@ -206,6 +206,10 @@ export interface VaultIndexPort {
    * mesmos meses: confira o dia de cada uma.
    */
   reviewsWithin(period: Period): ReviewEvent[]
+  /** Os eventos válidos de uma história, do mais antigo ao mais novo. */
+  storyEvents(storyId: string): StoryHistoryEvent[]
+  /** O mesmo, de todas as histórias de uma vez, também das excluídas. */
+  allStoryEvents(): Map<string, StoryHistoryEvent[]>
   problems(): VaultProblem[]
   /** Um item que `VaultFilesPort` acabou de salvar. */
   saveItem(item: StoredItem): Promise<void>
