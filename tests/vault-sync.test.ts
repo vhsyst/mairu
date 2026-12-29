@@ -8,6 +8,7 @@ import type { Card } from '../src/domain/decks/card'
 import type { Rating, ReviewEvent } from '../src/domain/history/history-event'
 import { buildDailyQueue } from '../src/domain/review/daily-queue'
 import { createScheduler } from '../src/domain/review/schedule'
+import { progressOf } from '../src/domain/stories/progress'
 import type { Vault } from '../src/domain/vaults/vault'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -268,6 +269,43 @@ it('RNF-15, RN-50: parallel changes merge cleanly, and both sides get the same d
     'The young man climbed the stairs.',
     'The light was off.',
   ])
+})
+
+it('RNF-15: parts read, notes and different parts edited on both sides come together', async () => {
+  const created = at('09:00')
+  const base = { kind: 'note', parentPath: STORY_PATH } as const
+  const anchor = { quote: 'old man', before: 'The ', after: ' climbed the stairs.', position: 4 }
+  const event = (name: string, time: string) => ({ id: id(name), story: id('story'), at: at(time) })
+
+  await a.create({
+    ...base,
+    value: { id: id('notea'), type: 'highlight', part: id('part1'), anchor, color: 'yellow', created, text: 'From A.' },
+  })
+  await a.editPart(1, 'The light was off.')
+  await a.answer(
+    { ...event('a1', '09:00'), type: 'story_started' },
+    { ...event('a2', '09:01'), type: 'part_read', part: id('part1') },
+  )
+  a.commit()
+
+  await b.create({ ...base, value: { id: id('noteb'), type: 'sticky', created, text: 'From B.' } })
+  await b.editPart(0, 'The old man climbed the hill.')
+  await b.answer({ ...event('b1', '08:00'), type: 'part_read', part: id('part2') })
+  b.commit()
+
+  syncBoth()
+  const shown = await a.open()
+  expect(await b.open()).toEqual(shown)
+  expect(shown.problems).toEqual([])
+  for (const { index } of [a, b]) {
+    const [story] = index.items('story')
+    expect(story!.value.parts.map(({ text }) => text)).toEqual(['The old man climbed the hill.', 'The light was off.'])
+    expect(index.notesOf(STORY_PATH).map(({ value }) => value.text).sort()).toEqual(['From A.', 'From B.'])
+    expect(progressOf(story!.value.parts, index.storyEvents(id('story')))).toMatchObject({
+      status: 'reading',
+      read: [true, true],
+    })
+  }
 })
 
 it('RNF-16: the files keep LF after a clone, even with autocrlf', () => {
