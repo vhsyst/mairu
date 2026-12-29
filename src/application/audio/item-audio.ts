@@ -1,11 +1,11 @@
 import type { AddAudioResult, AudioFilesPort, VaultIndexPort } from '../ports'
 
-/** O que fazer com o áudio de um card ao salvá-lo. `source` é o arquivo escolhido pelo usuário. */
+/** O que fazer com o áudio de um card, história ou parte ao salvar. `source` é o arquivo escolhido pelo usuário. */
 export type AudioChange = { type: 'keep' } | { type: 'remove' } | { type: 'replace'; source: string }
 
 type PreparedAudio = { status: 'ready'; path: string | null; isNew: boolean } | Exclude<AddAudioResult, { status: 'added' }>
 
-/** Copia o áudio novo, se houver, e diz qual caminho gravar no card. */
+/** Copia o áudio novo, se houver, e diz qual caminho gravar no item. */
 export async function prepareAudio(
   audio: Pick<AudioFilesPort, 'add'>,
   change: AudioChange,

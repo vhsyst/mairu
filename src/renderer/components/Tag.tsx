@@ -2,6 +2,8 @@ import type { ReactNode } from 'react'
 
 const TONES = {
   soft: 'bg-soft',
+  /** Sobre um card `soft`. */
+  surface: 'bg-surface',
   /** Dentro do bloco de destaque. */
   inverse: 'bg-inverse-2 text-on-inverse',
 }

@@ -13,11 +13,16 @@ export function TextField({ label, ...props }: Omit<ComponentProps<'input'>, 'cl
   )
 }
 
-export function TextArea({ label, ...props }: Omit<ComponentProps<'textarea'>, 'className'> & { label: string }) {
+/** Com `grow`, o campo cresce com o texto, até quase a altura da janela. */
+export function TextArea({
+  label,
+  grow = false,
+  ...props
+}: Omit<ComponentProps<'textarea'>, 'className'> & { label: string; grow?: boolean }) {
   return (
     <label className={LABEL}>
       {label}
-      <textarea rows={3} {...props} className={`min-h-27 rounded-note py-4 ${FIELD}`} />
+      <textarea rows={3} {...props} className={`min-h-27 rounded-note py-4 ${grow ? 'field-sizing-content max-h-[60vh]' : ''} ${FIELD}`} />
     </label>
   )
 }

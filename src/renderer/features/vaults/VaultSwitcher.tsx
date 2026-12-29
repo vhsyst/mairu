@@ -3,6 +3,7 @@ import { useRef, useState } from 'react'
 import type { VaultSummary } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { leaveScreen } from '../../components/unsaved-changes'
 import { CreateVaultForm } from './CreateVaultForm'
 import { RecentVaultList } from './RecentVaultList'
 
@@ -52,8 +53,8 @@ export function VaultSwitcher({ current, recent }: { current: VaultSummary; rece
           </>
         )}
         <div className={`flex flex-wrap gap-3 ${others.length > 0 ? 'mt-3' : ''}`}>
-          <Button onClick={startCreating}>Criar vault</Button>
-          <Button onClick={() => window.mairu.vaults.openFolder()}>Abrir pasta</Button>
+          <Button onClick={() => leaveScreen(startCreating)}>Criar vault</Button>
+          <Button onClick={() => leaveScreen(() => void window.mairu.vaults.openFolder())}>Abrir pasta</Button>
         </div>
       </div>
       {creating && (

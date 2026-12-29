@@ -1,6 +1,6 @@
 import { isBlankCard } from '../../domain/decks/card'
 import type { AudioFilesPort, VaultFilesPort, VaultIndexPort } from '../ports'
-import { type AudioChange, prepareAudio, releaseAudios, type ReleaseAudioDeps } from './audio'
+import { type AudioChange, prepareAudio, releaseAudios, type ReleaseAudioDeps } from '../audio/item-audio'
 import { findItem } from '../vaults/find-item'
 import { CHANGED_OUTSIDE, explainFailure } from '../vaults/outcome'
 import type { SaveOutcome } from './outcome'

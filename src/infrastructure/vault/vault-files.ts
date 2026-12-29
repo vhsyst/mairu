@@ -185,16 +185,26 @@ export class VaultFiles implements VaultFilesPort {
   }
 
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult> {
+    if (kindOfPath(deck.path) !== 'deck') throw new Error(`Not a deck: ${deck.path}`)
+    return this.#removeFolder(deck, cards)
+  }
+
+  removeStory(story: FileVersion, notes: readonly FileVersion[]): Promise<RemoveResult> {
+    if (kindOfPath(story.path) !== 'story') throw new Error(`Not a story: ${story.path}`)
+    return this.#removeFolder(story, notes)
+  }
+
+  /** A pasta de `item`, que só pode ter ele e `children`. */
+  #removeFolder(item: FileVersion, children: readonly FileVersion[]): Promise<RemoveResult> {
     return this.#inOrder(async () => {
-      if (kindOfPath(deck.path) !== 'deck') throw new Error(`Not a deck: ${deck.path}`)
-      const folder = dirname(deck.path)
+      const folder = dirname(item.path)
       const { paths, problems } = await listItemsIn(this.#root, [folder])
       if (problems[0]) return { status: 'problem', problem: problems[0] }
 
-      const expected = [deck, ...cards]
+      const expected = [item, ...children]
       const known = new Set(expected.map(({ path }) => path))
       const added = paths.filter((path) => !known.has(path))
-      // Um card que apareceu depois da confirmação não pode ir junto (RN-15).
+      // Um card ou uma nota que apareceu depois da confirmação não pode ir junto (RN-15).
       if (added.length > 0) return { status: 'changed-outside' }
       return (await this.#findChange(expected)) ?? this.#remove(folder)
     })

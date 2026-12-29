@@ -2,11 +2,13 @@ import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, shell } from 'electron'
 import { IPC_CHANNELS } from '../shared/ipc'
+import { registerAudioIpc } from './ipc/audio'
 import { registerDecksIpc } from './ipc/decks'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
 import { registerLinksIpc } from './ipc/links'
 import { registerListeningIpc } from './ipc/listening'
 import { registerReviewIpc } from './ipc/review'
+import { registerStoriesIpc } from './ipc/stories'
 import { registerVaultsIpc } from './ipc/vaults'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
 import { OpenVault } from './open-vault'
@@ -42,7 +44,9 @@ function start(): void {
   })
 
   registerVaultsIpc(vaults, vaults.start())
-  registerDecksIpc(vaults)
+  const audios = registerAudioIpc()
+  registerStoriesIpc(vaults, audios)
+  registerDecksIpc(vaults, audios)
   registerReviewIpc(vaults)
   registerListeningIpc(vaults)
   registerLinksIpc()

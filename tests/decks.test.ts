@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { basename, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { AudioChange } from '../src/application/decks/audio'
+import type { AudioChange } from '../src/application/audio/item-audio'
 import { createCard } from '../src/application/decks/create-card'
 import { createDeck } from '../src/application/decks/create-deck'
 import { deleteCard } from '../src/application/decks/delete-card'

@@ -59,6 +59,10 @@ export class VaultIndex implements VaultIndexPort {
     return this.#ready().db.cardsOf(deckPath) as StoredItemOf<'card'>[]
   }
 
+  notesOf(storyPath: string): StoredItemOf<'note'>[] {
+    return this.#ready().db.notesOf(storyPath) as StoredItemOf<'note'>[]
+  }
+
   cardCounts(): Map<string, number> {
     return this.#ready().db.cardCounts()
   }

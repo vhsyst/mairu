@@ -1,13 +1,17 @@
-import { Headphones, House, Layers, WalletCards } from 'lucide-react'
+import { BookOpen, Headphones, House, Layers, WalletCards } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import type { ReviewDeck } from '../shared/ipc'
 import { Navigation } from './components/Navigation'
+import { leaveScreen } from './components/unsaved-changes'
 import { DashboardScreen } from './features/dashboard/DashboardScreen'
 import { DecksScreen } from './features/decks/DecksScreen'
 import { ListeningScreen } from './features/listening/ListeningScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
+import { StoriesScreen } from './features/stories/StoriesScreen'
 
-type Screen = { type: 'dashboard' } | { type: 'review'; deck: ReviewDeck } | { type: 'listening' } | { type: 'decks' }
+type Screen =
+  | { type: 'dashboard' | 'stories' | 'decks' | 'listening' }
+  | { type: 'review'; deck: ReviewDeck }
 
 /** A navegação e a tela aberta. Use o caminho do vault como `key`. `children` são os avisos do vault. */
 export function VaultScreens({ switcher, children }: { switcher: ReactNode; children: ReactNode }) {
@@ -16,7 +20,8 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
     screen: { type: 'dashboard' },
     visit: 0,
   })
-  const open = (next: Screen) => setOpened(({ visit }) => ({ screen: next, visit: visit + 1 }))
+  const open = (next: Screen) =>
+    leaveScreen(() => setOpened(({ visit }) => ({ screen: next, visit: visit + 1 })))
   const openDashboard = () => open({ type: 'dashboard' })
   const startReview = (deck: ReviewDeck) => open({ type: 'review', deck })
 
@@ -31,6 +36,12 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
             active: screen.type === 'review',
             // Recomeçar perderia o progresso e o desfazer da sessão aberta.
             onOpen: () => screen.type !== 'review' && startReview('today'),
+          },
+          {
+            name: 'Histórias',
+            icon: BookOpen,
+            active: screen.type === 'stories',
+            onOpen: () => open({ type: 'stories' }),
           },
           { name: 'Decks', icon: WalletCards, active: screen.type === 'decks', onOpen: () => open({ type: 'decks' }) },
           {
@@ -56,6 +67,7 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
         {screen.type === 'review' && (
           <ReviewScreen key={visit} deck={screen.deck} onClose={openDashboard} onStart={startReview} />
         )}
+        {screen.type === 'stories' && <StoriesScreen key={visit} />}
         {screen.type === 'listening' && <ListeningScreen key={visit} />}
         {screen.type === 'decks' && <DecksScreen key={visit} />}
       </main>

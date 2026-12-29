@@ -1,7 +1,7 @@
 import type { VaultFilesPort, VaultIndexPort } from '../ports'
-import { releaseAudios, type ReleaseAudioDeps } from './audio'
+import { releaseAudios, type ReleaseAudioDeps } from '../audio/item-audio'
 import { findItem } from '../vaults/find-item'
-import { blockedBy, CHANGED_OUTSIDE, type DeleteOutcome } from '../vaults/outcome'
+import { blockedBy, CHANGED_OUTSIDE, type DeleteOutcome, findProblemBeside } from '../vaults/outcome'
 
 /** Exclui o deck e seus cards (RN-15). `cards` é a quantidade que o usuário viu ao confirmar. */
 export async function deleteDeck(
@@ -15,9 +15,8 @@ export async function deleteDeck(
   const deck = findItem(deps.index, 'deck', input.id)
   if (!deck) return CHANGED_OUTSIDE
 
-  const folder = deck.path.slice(0, deck.path.lastIndexOf('/') + 1)
   // Um card com problema não aparece na contagem, e iria para a lixeira sem o usuário saber.
-  const problem = deps.index.problems().find(({ path }) => `${path}/`.startsWith(folder))
+  const problem = findProblemBeside(deps.index.problems(), deck.path)
   if (problem) return blockedBy(problem)
 
   const cards = deps.index.cardsOf(deck.path)

@@ -113,6 +113,8 @@ export interface VaultFilesPort {
   removeListening(session: FileVersion): Promise<RemoveResult>
   /** Move a pasta do deck para a lixeira. `cards` são todos os cards que devem estar nela. */
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult>
+  /** Move a pasta da história para a lixeira. `notes` são todas as notas que devem estar nela. */
+  removeStory(story: FileVersion, notes: readonly FileVersion[]): Promise<RemoveResult>
 }
 
 export type AddAudioResult =
@@ -194,6 +196,8 @@ export interface VaultIndexPort {
   item(id: string): StoredItem | null
   /** Os cards de um deck, sem ler os outros. */
   cardsOf(deckPath: string): StoredItemOf<'card'>[]
+  /** Os grifos e post-its de uma história. */
+  notesOf(storyPath: string): StoredItemOf<'note'>[]
   /** Quantos cards há em cada deck, pelo caminho do deck. Os vazios não aparecem. */
   cardCounts(): Map<string, number>
   /** Se algum card, história ou parte usa o áudio. */

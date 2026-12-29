@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, dialog } from 'electron'
 
 // O Windows usa o .ico, que tem um desenho próprio para tamanhos pequenos.
 const ICON_PATH = join(
@@ -29,6 +29,20 @@ export function createMainWindow(): void {
   // O app tem uma página só: nada abre outra janela nem navega para fora.
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (event) => event.preventDefault())
+  // A tela segura a janela quando há mudanças não salvas, e só aqui dá para perguntar.
+  window.webContents.on('will-prevent-unload', (event) => {
+    const choice = dialog.showMessageBoxSync(window, {
+      type: 'warning',
+      message: 'Fechar sem salvar?',
+      detail: 'As mudanças da tela aberta serão perdidas.',
+      buttons: ['Continuar editando', 'Fechar sem salvar'],
+      defaultId: 0,
+      cancelId: 0,
+      noLink: true,
+    })
+    // Aqui, impedir o aviso é deixar a janela fechar.
+    if (choice === 1) event.preventDefault()
+  })
   window.once('ready-to-show', () => window.show())
 
   const devServerUrl = process.env['ELECTRON_RENDERER_URL']

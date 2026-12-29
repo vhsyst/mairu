@@ -7,12 +7,17 @@ export const IPC_CHANNELS = {
   openVault: 'vaults:open',
   removeRecentVault: 'vaults:remove-recent',
   dismissVaultProblem: 'vaults:dismiss-problem',
+  chooseAudio: 'audio:choose',
+  listStories: 'stories:list',
+  showStory: 'stories:show',
+  createStory: 'stories:create',
+  editStory: 'stories:edit',
+  deleteStory: 'stories:delete',
   listDecks: 'decks:list',
   showDeck: 'decks:show',
   createDeck: 'decks:create',
   editDeck: 'decks:edit',
   deleteDeck: 'decks:delete',
-  chooseCardAudio: 'cards:choose-audio',
   createCard: 'cards:create',
   editCard: 'cards:edit',
   deleteCard: 'cards:delete',
@@ -145,6 +150,58 @@ export type DeckRefusal =
 export type SaveOutcome = { status: 'saved'; id: string } | DeckRefusal
 export type DeleteOutcome = { status: 'deleted' } | BlockedByFile
 
+/** Não iniciada, em andamento ou concluída (RN-02). */
+export type StoryStatus = 'new' | 'reading' | 'finished'
+
+export interface StorySummary {
+  id: string
+  title: string
+  status: StoryStatus
+  /** Se cada parte está lida, na ordem de leitura. */
+  read: boolean[]
+  /** Posição da primeira parte não lida. `null` se todas estão lidas. */
+  currentPart: number | null
+}
+
+export interface StoryPart {
+  /** `null` se a parte ainda não tem marcador no arquivo. */
+  id: string | null
+  text: string
+  /** Caminho dentro do vault. */
+  audio: string | null
+}
+
+export interface StoryDetails extends StorySummary {
+  /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
+  revision: string
+  audio: string | null
+  parts: StoryPart[]
+  /** Quantos grifos e post-its ela tem. */
+  notes: number
+}
+
+export interface StoryInput {
+  title: string
+  audio: AudioChange
+  /** Na ordem de leitura. O `id` é `null` nas partes novas. */
+  parts: { id: string | null; text: string; audio: AudioChange }[]
+}
+
+export type StoryRefusal =
+  | {
+      status: 'refused'
+      reason:
+        | 'empty-title'
+        | 'no-parts'
+        | 'empty-part'
+        | 'marker-in-text'
+        | 'audio-missing'
+        | 'audio-unsupported'
+    }
+  | BlockedByFile
+
+export type SaveStoryOutcome = { status: 'saved'; id: string } | StoryRefusal
+
 /** Título e link vazios contam como ausentes, mas um dos dois é obrigatório (RN-37). */
 export interface SessionInput {
   /** Como `2026-12-28`. */
@@ -252,6 +309,20 @@ export interface MairuApi {
     removeRecent(path: string): Promise<void>
     dismissProblem(): Promise<void>
   }
+  audio: {
+    /** Pergunta qual áudio usar. `null` se o usuário cancelar. Só é copiado ao salvar o item. */
+    choose(): Promise<ChosenAudio | null>
+  }
+  stories: {
+    /** Em andamento primeiro e concluídas no fim. */
+    list(): Promise<StorySummary[]>
+    /** `null` se a história não existe mais. */
+    show(id: string): Promise<StoryDetails | null>
+    create(input: StoryInput): Promise<SaveStoryOutcome>
+    edit(id: string, revision: string, input: StoryInput): Promise<SaveStoryOutcome>
+    /** Exclui também as notas. `notes` é a quantidade mostrada na confirmação (RN-06). */
+    delete(id: string, revision: string, notes: number): Promise<DeleteOutcome>
+  }
   decks: {
     list(): Promise<DeckSummary[]>
     /** `null` se o deck não existe mais. */
@@ -262,8 +333,6 @@ export interface MairuApi {
     delete(id: string, cards: number): Promise<DeleteOutcome>
   }
   cards: {
-    /** Pergunta qual áudio usar. `null` se o usuário cancelar. Só é copiado ao salvar o card. */
-    chooseAudio(): Promise<ChosenAudio | null>
     create(deckId: string, text: CardText, chosenAudioId: string | null): Promise<SaveOutcome>
     edit(id: string, revision: string, text: CardText, audio: AudioChange): Promise<SaveOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>

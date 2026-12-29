@@ -16,6 +16,16 @@ const api: MairuApi = {
     removeRecent: (path) => ipcRenderer.invoke(IPC_CHANNELS.removeRecentVault, path),
     dismissProblem: () => ipcRenderer.invoke(IPC_CHANNELS.dismissVaultProblem),
   },
+  audio: {
+    choose: () => ipcRenderer.invoke(IPC_CHANNELS.chooseAudio),
+  },
+  stories: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.listStories),
+    show: (id) => ipcRenderer.invoke(IPC_CHANNELS.showStory, id),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createStory, input),
+    edit: (id, revision, input) => ipcRenderer.invoke(IPC_CHANNELS.editStory, id, revision, input),
+    delete: (id, revision, notes) => ipcRenderer.invoke(IPC_CHANNELS.deleteStory, id, revision, notes),
+  },
   decks: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listDecks),
     show: (id) => ipcRenderer.invoke(IPC_CHANNELS.showDeck, id),
@@ -24,7 +34,6 @@ const api: MairuApi = {
     delete: (id, cards) => ipcRenderer.invoke(IPC_CHANNELS.deleteDeck, id, cards),
   },
   cards: {
-    chooseAudio: () => ipcRenderer.invoke(IPC_CHANNELS.chooseCardAudio),
     create: (deckId, text, chosenAudioId) =>
       ipcRenderer.invoke(IPC_CHANNELS.createCard, deckId, text, chosenAudioId),
     edit: (id, revision, text, audio) => ipcRenderer.invoke(IPC_CHANNELS.editCard, id, revision, text, audio),

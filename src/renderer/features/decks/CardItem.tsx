@@ -1,10 +1,10 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { memo } from 'react'
 import type { CardDetails } from '../../../shared/ipc'
+import { audioName } from '../../components/audio-change'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { IconButton } from '../../components/IconButton'
 import { MarkdownText } from '../../components/MarkdownText'
-import { audioName } from './messages'
 
 /** A cada mudança, a lista inteira vem de novo: só o card com outra versão é redesenhado. */
 export const CardItem = memo(

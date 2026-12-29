@@ -1,0 +1,40 @@
+import type { StoryRefusal, StoryStatus } from '../../../shared/ipc'
+import { describeBlockedSave } from '../../components/failure-messages'
+
+const REFUSALS: Record<Extract<StoryRefusal, { status: 'refused' }>['reason'], string> = {
+  'empty-title': 'Escreva um título para a história.',
+  'no-parts': 'A história precisa de pelo menos uma parte.',
+  'empty-part': 'Toda parte precisa de texto ou de áudio. Preencha ou exclua a que está vazia.',
+  'marker-in-text':
+    'Um texto tem uma linha que começa com <!-- part:, que o app usa para separar as partes. Tire essa linha.',
+  'audio-missing': 'Um dos áudios escolhidos não existe mais. Escolha outro.',
+  'audio-unsupported': 'Um dos áudios é de um tipo não aceito. Use MP3, M4A, OGG, OPUS, WAV ou FLAC.',
+}
+
+export function describeSaveFailure(refusal: StoryRefusal): string {
+  return refusal.status === 'refused' ? REFUSALS[refusal.reason] : describeBlockedSave(refusal)
+}
+
+export const STATUS_NAMES: Record<StoryStatus, string> = {
+  new: 'Não iniciada',
+  reading: 'Em andamento',
+  finished: 'Concluída',
+}
+
+export const LOAD_ERROR = 'Não foi possível ler as histórias. Feche o app e abra de novo.'
+
+export function countParts(parts: number): string {
+  return parts === 1 ? '1 parte' : `${parts.toLocaleString('pt-BR')} partes`
+}
+
+export function describeProgress(read: readonly boolean[]): string {
+  const done = read.filter(Boolean).length
+  return `${done} de ${countParts(read.length)} ${done === 1 ? 'lida' : 'lidas'}`
+}
+
+export function describeDeletion(notes: number): string {
+  const kept = 'Os decks ligados a ela continuam existindo.'
+  if (notes === 0) return `A história e as suas partes vão para a lixeira do sistema. ${kept}`
+  const count = notes === 1 ? '1 nota' : `${notes.toLocaleString('pt-BR')} notas`
+  return `A história, as suas partes e ${count} vão para a lixeira do sistema. ${kept}`
+}

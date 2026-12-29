@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AlertMessage } from './components/AlertMessage'
+import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
 import { HighlightTestPage } from './features/highlight-test/HighlightTestPage'
 import { HomeScreen } from './features/vaults/HomeScreen'
 import { describeProgress } from './features/vaults/messages'
@@ -50,6 +51,7 @@ export function App() {
       >
         {problem && <VaultProblemNotice problem={problem} />}
       </VaultScreens>
+      <UnsavedChangesDialog />
       <p
         role="status"
         className="fixed top-5 right-5 z-10 rounded-full text-caption font-semibold tabular-nums not-empty:bg-soft not-empty:px-4 not-empty:py-2"

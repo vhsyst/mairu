@@ -1,5 +1,5 @@
 import type { VaultFilesPort, VaultIndexPort } from '../ports'
-import { releaseAudios, type ReleaseAudioDeps } from './audio'
+import { releaseAudios, type ReleaseAudioDeps } from '../audio/item-audio'
 import { findItem } from '../vaults/find-item'
 import { blockedBy, CHANGED_OUTSIDE, type DeleteOutcome } from '../vaults/outcome'
 

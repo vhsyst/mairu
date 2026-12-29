@@ -203,6 +203,10 @@ export class IndexDatabase {
     return this.#childrenOf(deckPath, 'card')
   }
 
+  notesOf(storyPath: string): StoredItem[] {
+    return this.#childrenOf(storyPath, 'note')
+  }
+
   cardCounts(): Map<string, number> {
     const rows = this.#all<{ parent: string; count: number }>(
       `SELECT parent, COUNT(*) AS count FROM items WHERE kind = 'card' AND ${IS_UNIQUE} GROUP BY parent`,

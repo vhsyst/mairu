@@ -1,6 +1,4 @@
-import { basename } from 'node:path'
-import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron'
-import type { AudioChange as FileAudioChange } from '../../application/decks/audio'
+import { ipcMain } from 'electron'
 import { createCard } from '../../application/decks/create-card'
 import { createDeck } from '../../application/decks/create-deck'
 import { deleteCard } from '../../application/decks/delete-card'
@@ -9,12 +7,10 @@ import { editCard } from '../../application/decks/edit-card'
 import { editDeck } from '../../application/decks/edit-deck'
 import { listDecks } from '../../application/decks/list-decks'
 import { showDeck } from '../../application/decks/show-deck'
-import { AUDIO_EXTENSIONS } from '../../infrastructure/audio/resolve-audio-path'
 import { createId } from '../../infrastructure/vault/create-id'
 import {
   type AudioChange,
   type CardText,
-  type ChosenAudio,
   type DeckDetails,
   type DeckSummary,
   type DeckText,
@@ -23,18 +19,11 @@ import {
   type SaveOutcome,
 } from '../../shared/ipc'
 import type { OpenVault, VaultActionDeps } from '../open-vault'
+import type { ChosenAudios } from './audio'
 import { number, text } from './input'
 import { runItemAction } from './run-item-action'
 
-export function registerDecksIpc(vaults: OpenVault): void {
-  // A tela não recebe nem envia caminhos: só o id de um arquivo que saiu da janela do sistema.
-  const chosenAudios = new Map<string, string>()
-  const sourceOf = (id: unknown): string => {
-    const path = chosenAudios.get(text(id))
-    if (path === undefined) throw new Error('Áudio desconhecido')
-    return path
-  }
-
+export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void {
   const run = <T extends SaveOutcome | DeleteOutcome>(action: (deps: VaultActionDeps) => Promise<T>) =>
     runItemAction(vaults, action)
 
@@ -60,23 +49,15 @@ export function registerDecksIpc(vaults: OpenVault): void {
     const deck = { id: text(id), cards: number(cards) }
     return run<DeleteOutcome>((deps) => deleteDeck(deps, deck))
   })
-  ipcMain.handle(IPC_CHANNELS.chooseCardAudio, async (event): Promise<ChosenAudio | null> => {
-    const path = await chooseAudio(event)
-    if (path === null) return null
-    const id = createId()
-    chosenAudios.set(id, path)
-    return { id, name: basename(path) }
-  })
   ipcMain.handle(IPC_CHANNELS.createCard, (_event, deckId: unknown, input: unknown, chosenId: unknown) => {
-    const audioSource = chosenId === null ? null : sourceOf(chosenId)
+    const audioSource = chosenId === null ? null : audios.sourceOf(chosenId)
     const card = { deckId: text(deckId), ...cardText(input), audioSource }
     return run<SaveOutcome>((deps) => createCard({ ...deps, ...creation }, card))
   })
   ipcMain.handle(
     IPC_CHANNELS.editCard,
     (_event, id: unknown, revision: unknown, input: unknown, change: AudioChange) => {
-      const audio: FileAudioChange =
-        change.type === 'replace' ? { type: 'replace', source: sourceOf(change.chosenId) } : { type: change.type }
+      const audio = audios.toFileChange(change)
       const card = { id: text(id), revision: text(revision), ...cardText(input), audio }
       return run<SaveOutcome>((deps) => editCard(deps, card))
     },
@@ -95,16 +76,4 @@ function deckText(input: unknown): DeckText {
 function cardText(input: unknown): CardText {
   const { front, back } = input as CardText
   return { front: text(front), back: text(back) }
-}
-
-async function chooseAudio(event: IpcMainInvokeEvent): Promise<string | null> {
-  const window = BrowserWindow.fromWebContents(event.sender)
-  const options: OpenDialogOptions = {
-    title: 'Escolha o áudio do card',
-    buttonLabel: 'Usar este áudio',
-    filters: [{ name: 'Áudio', extensions: AUDIO_EXTENSIONS.map((extension) => extension.slice(1)) }],
-    properties: ['openFile'],
-  }
-  const result = await (window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options))
-  return result.canceled ? null : (result.filePaths[0] ?? null)
 }

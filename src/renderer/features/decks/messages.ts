@@ -18,8 +18,3 @@ export const LOAD_ERROR = 'Não foi possível ler os decks. Feche o app e abra d
 export function countCards(cards: number): string {
   return cards === 1 ? '1 card' : `${cards.toLocaleString('pt-BR')} cards`
 }
-
-/** `audio/climb-5a6b7c8d.mp3` vira `climb-5a6b7c8d.mp3`. */
-export function audioName(path: string): string {
-  return path.slice(path.lastIndexOf('/') + 1)
-}
