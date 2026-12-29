@@ -5,9 +5,9 @@ Atualizado em: 2026-12-28
 ## Agora
 
 - **Etapa:** 2, histórias
-- **Tarefa em construção:** nenhuma. A T-21 foi aprovada pelo usuário
-- **Próxima tarefa:** T-22, pelo passo 1 de `docs/tarefas.md`
-- **Como continuar:** o passo a passo de cada tarefa, da T-22 à T-26, está em `docs/tarefas.md`. O plano já foi aprovado: faça uma tarefa por vez, na ordem, e espere a aprovação das telas ao fim de cada uma. Não gere versão entre a T-23 e a T-25, porque até lá editar uma história pode deixar grifos sem lugar.
+- **Tarefa em construção:** nenhuma. A T-22 foi aprovada pelo usuário
+- **Próxima tarefa:** T-23, pelo passo 1 de `docs/tarefas.md`
+- **Como continuar:** o passo a passo de cada tarefa, da T-23 à T-26, está em `docs/tarefas.md`. O plano já foi aprovado: faça uma tarefa por vez, na ordem, e espere a aprovação das telas ao fim de cada uma. Não gere versão entre a T-23 e a T-25, porque até lá editar uma história pode deixar grifos sem lugar.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
 
 ## Tarefas
@@ -23,7 +23,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-19 Domínio e índice
 - [x] T-20 Criar, editar e excluir
 - [x] T-21 Leitura: marcar como lida, "Você está aqui", continuar de onde parou, fonte, concluir, reabrir e reler
-- [ ] T-22 Painel e decks: história recomendada, "Continuar", ligar decks a histórias e folhear sem afetar o FSRS
+- [x] T-22 Painel e decks: história recomendada, "Continuar", ligar decks a histórias e folhear sem afetar o FSRS
 
 **Etapa 3: anotações**
 
@@ -56,8 +56,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `HistoryFiles` (`infrastructure/vault`) cumpre a `HistoryPort` e recebe o id da instalação por parâmetro, vindo de `loadInstallationId` (`infrastructure/app-data`).
 - 2026-12-28: `readAll` do histórico devolve os eventos por arquivo, e `mergeHistory` (`domain/history`) os junta. O índice usa a mesma função, em vez de repetir a regra em SQL.
 - 2026-12-28: para gerar o `at` de um evento, use `formatDateTime(date, -date.getTimezoneOffset())`, de `domain/vaults/date-time.ts`.
-- 2026-12-28: `createScheduler` (`domain/review`) é criado uma vez por vault e calcula o `Schedule` de cada card; `buildDailyQueue` monta as filas.
-- 2026-12-28: `buildDailyQueue` recebe todos os cards do vault, porque os respondidos hoje contam no limite de novos. Para obter "hoje", use `studyDayOf` com o `at` atual, no fuso da máquina.
+- 2026-12-28: `createScheduler` (`domain/review`) é criado uma vez por vault e calcula o `Schedule` de cada card; `buildDailyQueue` monta as filas. `buildDailyQueue` recebe todos os cards do vault, porque os respondidos hoje contam no limite de novos. Para obter "hoje", use `studyDayOf` com o `at` atual, no fuso da máquina.
 - 2026-12-28: `VaultIndex` (`infrastructure/index`) cumpre a `VaultIndexPort`. Quem grava um arquivo chama depois `saveItem` ou `addEvent`. O `OpenVault` chama `sync` ao abrir e ao voltar para a janela. Quem salvar o `mairu.json` precisa chamá-lo também.
 - 2026-12-28: a atualização do índice roda em um worker (`main/vault-index.ts`), e as consultas, no processo principal. O WAL deixa consultar o índice anterior enquanto o novo é gravado.
 - 2026-12-28: quem exclui um arquivo chama depois `removeItems` no índice. O histórico do item excluído continua guardado.
@@ -89,6 +88,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: salvar uma história sem mudanças não regrava o arquivo. Por isso, `markPart` preenche o id que falta antes de salvar e só depois grava o evento. Toda parte precisa de texto ou de áudio.
 - 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/history`), que cuida da ordem arquivo e depois índice. As ações da leitura recebem de volta a `revision` e o `progressVersion` (quantidade de eventos e id do último) e são recusadas se um deles mudou.
 - 2026-12-28: o tamanho da fonte fica em `reading.json` (`ReadingSettingsFile`), que a T-24 pode ampliar. Na leitura, a tela segura `Ctrl +`, `Ctrl -` e `Ctrl 0`, e o menu do Electron não dá zoom. Nas outras telas, ele continua dando.
+- 2026-12-28: a recomendação (`recommendStory`, `domain/stories`) é recalculada a cada consulta: ao concluir a história, o painel já sugere a próxima. Aprovado pelo usuário, assim como o limite de 6 em "Outras histórias". `storyIds`, no deck, traz também os ids de histórias que não existem, e o formulário os devolve ao salvar, porque a história pode chegar em um `git pull`. Um id novo só é gravado se a história existir (`linkedStories`). `BrowseScreen` (`features/decks`) folheia o deck só com `decks.show` e reaproveita o `ReviewCard`. `StoriesScreen` e `DecksScreen` recebem de `VaultScreens` o que abrir primeiro.
 
 ## Problemas conhecidos
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-22 concluída no Windows, com as telas aprovadas: recomendação, painel, ligação entre decks e histórias, e folhear. `validate` e os 14 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: T-21 concluída no Windows, com as telas aprovadas: leitura com progresso, conclusão, releitura e tamanho da fonte. `validate` e os 13 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: etapas 2 e 3 planejadas (T-19 a T-26). T-19 concluída: progresso das histórias e eventos por história no índice, que é refeito ao atualizar o app. T-20 construída no Windows: lista, editor e exclusão de histórias. `validate` e os 12 testes de `test:e2e` passam. Telas aprovadas, e T-21 a T-26 detalhadas em `docs/tarefas.md`. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: versão 0.1.0 gerada no Windows a partir do commit `8716fcb` e instalada para o usuário. `validate`, `test:e2e` e `test:package` passam, este também na cópia instalada. Pendente: AppImage com o design novo e testar no Linux.
 - 2026-12-28: T-18 concluída no Windows: design e logo novos em todas as telas, com o material em `docs/design/`. As metas do `perf` continuam cumpridas (resumo de MAR: 155 ms, p95, meta 200 ms). `validate`, `test:e2e` e `test:package` passam, e os ícones novos aparecem no app e no instalador. `README.md` criado, com fotos em `docs/imagens/`. Pendente: testar no Linux.
-- 2026-12-28: T-18 especificada, sem código: `docs/design.md` entrou no repositório, e a tarefa registra as etapas, os limites, a origem da logo e os pontos em que as imagens divergem do app. A primeira versão passou para depois dela. Pendente: tudo da T-18, a começar por copiar as imagens e a marca.
 
 ---
 
