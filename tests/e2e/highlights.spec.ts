@@ -59,11 +59,15 @@ test('RF-16 to RF-18, RN-30, RN-31, RN-33: highlights, annotates and removes', a
   const notes = () => readdirSync(notesFolder).map((file) => readFileSync(join(notesFolder, file), 'utf8'))
 
   let { app, close } = await launchApp(packaged, data)
+  let window: Page
   const resize = async (width: number, height: number) => {
     await app.evaluate(({ BrowserWindow }, [w, h]) => BrowserWindow.getAllWindows()[0]?.setSize(w!, h!), [width, height])
+    // Antes de a mudança chegar à página, os trechos ainda estariam em outro lugar.
+    await expect.poll(() => window.evaluate('outerWidth')).toBe(width)
+    await window.evaluate('new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)))')
   }
   try {
-    let window = await app.firstWindow()
+    window = await app.firstWindow()
     await resize(1360, 900)
     await openStory(window)
 
@@ -103,7 +107,11 @@ test('RF-16 to RF-18, RN-30, RN-31, RN-33: highlights, annotates and removes', a
     expect(notes()).toHaveLength(2)
 
     // Uma seleção entre duas partes não oferece nada.
+    // Os dois trechos precisam caber na janela: rolar até o segundo deslocaria o primeiro.
+    await window.evaluate(`scrollBy(0, ${(await placeOf(window, 'opened the door')).y - 130})`)
+    const scrolled = await window.evaluate('scrollY')
     const [start, end] = [await placeOf(window, 'opened the door'), await placeOf(window, 'Nobody')]
+    expect(await window.evaluate('scrollY')).toBe(scrolled)
     expect(end.y).toBeGreaterThan(start.y)
     await drag(window, start, { x: end.right, y: end.y })
     expect(await window.evaluate('String(getSelection())')).toContain('Nobody')
