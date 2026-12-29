@@ -1,12 +1,25 @@
 # Mairú
 
-App desktop pessoal e offline para estudar idiomas. Você cria flashcards, com áudio se quiser, o app decide quando revisar cada um e guarda suas horas de escuta. Cada idioma fica em um **vault**, uma pasta de arquivos comuns no seu computador.
+App desktop pessoal e offline para estudar idiomas. Você lê e ouve histórias em partes, grifa e anota, cria flashcards que o app decide quando revisar, e guarda suas horas de escuta. Cada idioma fica em um **vault**, uma pasta de arquivos comuns no seu computador.
 
-![Painel do Mairú, com o deck do dia e as horas de escuta da semana](docs/imagens/painel.png)
+![Painel do Mairú, com o deck do dia, a história em andamento e as horas de escuta da semana](docs/imagens/painel.png)
 
-> Em desenvolvimento. Vaults, flashcards, revisão e registro de escuta já funcionam. Histórias com áudio em partes e anotações são as próximas etapas.
+> Em desenvolvimento. Vaults, histórias, anotações, flashcards, revisão e registro de escuta já funcionam. A próxima etapa é o acabamento.
 
 ## O que ele faz
+
+### Histórias em partes
+
+Cole um texto e divida-o em partes. A história inteira e cada parte podem ter um áudio. Você marca o que já leu, e o app abre onde você parou. Ao concluir, dá para reler do começo sem perder as notas. O painel recomenda qual história continuar.
+
+![Uma história com áudio, trechos grifados e a coluna de notas](docs/imagens/historia.png)
+
+Selecione um trecho com o mouse para grifar, com ou sem nota. Os post-its guardam notas gerais ao lado do texto. Se você editar a história, os grifos acompanham o texto. Se o trecho sumir, a nota vira um post-it que o cita, e nunca é perdida.
+
+| Tecla | Ação |
+|---|---|
+| Ctrl + e Ctrl - | Aumentar e diminuir a fonte |
+| Ctrl + 0 | Voltar ao tamanho normal |
 
 ### Revisão com FSRS
 
@@ -27,7 +40,7 @@ Um card pulado vai para "Rever hoje" e fica lá até você lembrar. Se fechar o 
 
 ### Decks e cards
 
-Frente e verso aceitam Markdown, e cada card pode ter um áudio, com velocidade ajustável. O arquivo de áudio é copiado para dentro do vault.
+Frente e verso aceitam Markdown, e cada card pode ter um áudio, com velocidade ajustável. Um deck pode ser ligado a histórias e folheado sem afetar a revisão. O arquivo de áudio é copiado para dentro do vault.
 
 ![Um deck com quatro cards](docs/imagens/deck.png)
 
@@ -42,6 +55,8 @@ MAR é a escuta contínua de conteúdo autêntico, como podcasts e séries, sem 
 ```text
 <vault>/
 ├── mairu.json                  nome e configuração da revisão
+├── stories/<história>/story.md
+├── stories/<história>/notes/<id>.md
 ├── decks/<deck>/deck.md
 ├── decks/<deck>/cards/<id>.md
 ├── listening/<ano>/<data>-<id>.md
@@ -72,7 +87,7 @@ npm run dev
 | `npm run validate` | Confere tipos, lint e testes |
 | `npm run build` | Compila o app em `out/` |
 | `npm run test:e2e` | Testa o app compilado de ponta a ponta. Rode o `build` antes |
-| `npm run perf` | Mede os tempos com um vault de 20 mil cards |
+| `npm run perf` | Mede os tempos com um vault de 500 histórias e 20 mil cards |
 | `npm run dist` | Gera o instalador do sistema atual em `dist/` |
 
 O app é testado no Windows 11. No Linux, o AppImage só foi aberto no Fedora do WSL até agora, e no macOS nada foi testado. O instalador não é assinado, então o Windows pode avisar que o autor é desconhecido.

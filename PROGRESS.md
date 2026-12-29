@@ -5,9 +5,9 @@ Atualizado em: 2026-12-28
 ## Agora
 
 - **Etapa:** 3, anotações
-- **Tarefa em construção:** nenhuma. A T-24 foi aprovada pelo usuário
-- **Próxima tarefa:** T-25, pelo passo 1 de `docs/tarefas.md`
-- **Como continuar:** o passo a passo de cada tarefa, da T-25 à T-26, está em `docs/tarefas.md`. O plano já foi aprovado: faça uma tarefa por vez, na ordem, e espere a aprovação das telas ao fim de cada uma. Não gere versão antes de concluir a T-25, porque até lá editar uma história pode deixar grifos sem lugar.
+- **Tarefa em construção:** T-26. A T-25 foi aprovada pelo usuário
+- **Próxima tarefa:** escrever as tarefas da etapa 4, depois da T-26
+- **Como continuar:** o usuário vai pedir novas mudanças: comece por elas. Da T-26 (`docs/tarefas.md`), os passos 1 a 4 estão prontos no Windows. Falta o passo 5: gerar a versão com a skill `build`, rodar `test:package` e testar no Linux. Foi proposta a 0.2.0, ainda sem resposta.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
 
 ## Tarefas
@@ -29,8 +29,8 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 
 - [x] T-23 Grifos: grifar com ou sem nota, nota flutuante, remover, e tirar a página de teste
 - [x] T-24 Post-its: coluna lateral que se esconde, com os grifos sem lugar
-- [ ] T-25 Edição sem perder notas: a nota cujo trecho sumiu vira post-it
-- [ ] T-26 Fechamento: ponta a ponta, git, `perf`, README, Linux e nova versão
+- [x] T-25 Edição sem perder notas: a nota cujo trecho sumiu vira post-it
+- [~] T-26 Fechamento: ponta a ponta, git, `perf`, README, Linux e nova versão
 
 **Próxima etapa:** 4, acabamento. As tarefas serão escritas ao fim da etapa 3.
 
@@ -88,7 +88,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: eventos do histórico são gravados por `recordEvent` (`application/history`), que cuida da ordem arquivo e depois índice. As ações da leitura recebem de volta a `revision` e o `progressVersion` (quantidade de eventos e id do último) e são recusadas se um deles mudou.
 - 2026-12-28: o tamanho da fonte fica em `reading.json` (`ReadingSettingsFile`), que a T-24 pode ampliar. Na leitura, a tela segura `Ctrl +`, `Ctrl -` e `Ctrl 0`, e o menu do Electron não dá zoom. Nas outras telas, ele continua dando.
 - 2026-12-28: a recomendação (`recommendStory`, `domain/stories`) é recalculada a cada consulta: ao concluir a história, o painel já sugere a próxima. Aprovado pelo usuário, assim como o limite de 6 em "Outras histórias". `storyIds`, no deck, traz também os ids de histórias que não existem, e o formulário os devolve ao salvar, porque a história pode chegar em um `git pull`. Um id novo só é gravado se a história existir (`linkedStories`). `BrowseScreen` (`features/decks`) folheia o deck só com `decks.show` e reaproveita o `ReviewCard`. `StoriesScreen` e `DecksScreen` recebem de `VaultScreens` o que abrir primeiro.
-- 2026-12-28: `HighlightedStory` (`features/notes`) envolve as partes da leitura e cuida de seleção, pintura, popup e lista. `highlights.list` recebe o texto renderizado de cada parte (`data-part-text`) e devolve as posições; abrir a história nunca grava. "Grifar e anotar" só cria o arquivo ao salvar. `FloatingBox` é um popover manual, para um clique fora não perder uma nota não salva. Criar um grifo exige o mouse, porque o Electron não seleciona texto comum pelo teclado; a lista cobre abrir, editar e remover. `ensurePartIds` (`application/stories`) preenche o id que falta antes de gravar algo sobre uma parte. `NotesColumn` junta post-its e grifos, e continua na página quando escondida, para não perder um texto não salvo. O aviso de texto não salvo é um só para o app, então `HighlightedStory` nunca deixa o popup e um post-it em edição abertos juntos. `useNotesVisibility` guarda em `reading.json` só a escolha da janela larga.
+- 2026-12-28: `HighlightedStory` (`features/notes`) envolve as partes da leitura e cuida de seleção, pintura, popup e lista. `highlights.list` recebe o texto renderizado de cada parte (`data-part-text`) e devolve as posições; abrir a história nunca grava. "Grifar e anotar" só cria o arquivo ao salvar. `FloatingBox` é um popover manual, para um clique fora não perder uma nota não salva. Criar um grifo exige o mouse, porque o Electron não seleciona texto comum pelo teclado; a lista cobre abrir, editar e remover. `ensurePartIds` (`application/stories`) preenche o id que falta antes de gravar algo sobre uma parte. `NotesColumn` junta post-its e grifos, e continua na página quando escondida, para não perder um texto não salvo. O aviso de texto não salvo é um só para o app, então `HighlightedStory` nunca deixa o popup e um post-it em edição abertos juntos. `useNotesVisibility` guarda em `reading.json` só a escolha da janela larga. Ao salvar uma história, `renderPartTexts` (`features/notes`) desenha as partes fora da página, e `editStory` recusa salvar se faltar o texto de uma parte mantida, para nunca converter uma nota por engano. `relocateHighlight` (`domain/notes`) decide o que gravar de cada grifo. Uma nota que falha ao gravar não impede a história de ser salva: o próximo salvamento tenta de novo. Um trecho levado para outra parte conta como apagado, e um post-it convertido não volta a ser grifo. Aprovado pelo usuário no plano.
 
 ## Problemas conhecidos
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: T-25 concluída no Windows, com as telas aprovadas: ao salvar, os grifos seguem o texto, e a nota sem trecho vira post-it. `validate` e `test:e2e` passam. Na T-26, feitos o teste de ponta a ponta das histórias, os clones do git, o `perf`, dentro das metas, e o README. Pendente: versão, `test:package` e Linux.
 - 2026-12-28: T-24 concluída no Windows, com as telas aprovadas: coluna de notas com post-its, esconder e mostrar, e grifos sem lugar. `validate` e os 16 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: T-23 concluída no Windows, com as telas aprovadas: grifar com ou sem nota, popup, lista de grifos, remoção e saída da página de teste. `validate` e os 15 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: T-22 concluída no Windows, com as telas aprovadas: recomendação, painel, ligação entre decks e histórias, e folhear. `validate` e os 14 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: T-21 concluída no Windows, com as telas aprovadas: leitura com progresso, conclusão, releitura e tamanho da fonte. `validate` e os 13 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
-- 2026-12-28: etapas 2 e 3 planejadas (T-19 a T-26). T-19 concluída: progresso das histórias e eventos por história no índice, que é refeito ao atualizar o app. T-20 construída no Windows: lista, editor e exclusão de histórias. `validate` e os 12 testes de `test:e2e` passam. Telas aprovadas, e T-21 a T-26 detalhadas em `docs/tarefas.md`. Pendente: `perf`, `test:package` e Linux, na T-26.
 
 ---
 
