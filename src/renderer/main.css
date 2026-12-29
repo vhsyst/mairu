@@ -99,9 +99,8 @@
   --animate-drift-back: drift 19s ease-in-out infinite alternate-reverse;
   /* O próximo card sobe da pilha. */
   --animate-deal: deal 320ms var(--ease-smooth) backwards;
-  /* O fim da revisão: o bloco cresce e a mascote sobe com mola. */
+  /* O fim da revisão. */
   --animate-bloom: bloom 480ms var(--ease-smooth) backwards;
-  --animate-pop: pop 700ms var(--ease-spring) 200ms backwards;
   @keyframes deal {
     from {
       opacity: 0.4;
@@ -112,13 +111,6 @@
     from {
       opacity: 0;
       scale: 0.9;
-    }
-  }
-  @keyframes pop {
-    from {
-      opacity: 0;
-      translate: 0 60px;
-      scale: 0.7;
     }
   }
   @keyframes rise {

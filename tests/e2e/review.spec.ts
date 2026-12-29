@@ -104,14 +104,14 @@ test('RF-27, RF-29, RF-30, RF-31: reviews with the keyboard and resumes "Rever h
     await expect(front()).toHaveText('run')
     await window.keyboard.press('1')
     await expect(window.getByText('3 de 3')).toBeVisible()
-    await expect(heading('Nenhum card falta neste deck')).toBeFocused()
+    await expect(heading('Revisão concluída')).toBeFocused()
     await screenshot(window, 'review-end')
 
     // Também na tela final.
     await press(window, 'Desfazer última resposta')
     await expect(front()).toHaveText('run')
     await window.keyboard.press('1')
-    await expect(window.getByText('Rever hoje: 2 cards')).toBeVisible()
+    await expect(window.getByRole('button', { name: 'Rever os 2 pulados' })).toBeVisible()
     expect(history(vault)).toEqual([3, 'undo', 4, 1, 1, 'undo', 1])
 
     // RN-29: continua pendente ao reabrir, e aparece primeiro.

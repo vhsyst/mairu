@@ -10,6 +10,9 @@ const VARIANTS = {
   primary: 'h-12 bg-accent px-6 text-on-accent',
   secondary:
     'h-12 border-[1.5px] border-accent px-6 text-accent enabled:hover:bg-accent enabled:hover:text-on-accent',
+  /** O secundário, dentro do bloco de destaque. */
+  'inverse-secondary':
+    'h-12 border-[1.5px] border-on-inverse px-6 text-on-inverse enabled:hover:bg-on-inverse enabled:hover:text-inverse',
   quiet: 'h-12 px-6 text-accent enabled:hover:bg-soft',
 }
 const CIRCLES: Partial<Record<keyof typeof VARIANTS, string>> = {

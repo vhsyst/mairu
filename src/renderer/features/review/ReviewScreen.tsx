@@ -191,7 +191,9 @@ export function ReviewScreen({
             <RatingButtons flipped={flipped} onAnswer={answer} />
           </>
         )}
-        {review && !card && <SessionEnd deck={deck} remaining={review.remaining} onStart={onStart} />}
+        {review && !card && (
+          <SessionEnd deck={deck} done={done} remaining={review.remaining} onStart={onStart} onClose={onClose} />
+        )}
       </div>
     </div>
   )

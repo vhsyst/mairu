@@ -97,7 +97,7 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     const skipped = await answer(window, '1 de 3', '1', false)
     const last = await answer(window, '2 de 3', '4', true)
     expect([first, skipped, last].sort()).toEqual(FRONTS)
-    await expect(window.getByText('Rever hoje: 1 card')).toBeVisible()
+    await expect(window.getByRole('button', { name: 'Rever o pulado' })).toBeVisible()
     await press(window, 'Início')
 
     await press(window, 'Registrar sessão de MAR')

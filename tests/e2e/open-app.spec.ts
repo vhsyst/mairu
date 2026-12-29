@@ -6,7 +6,8 @@ test('opens the window on the home screen', async ({}, testInfo) => {
   const { app, close } = await launchApp(packaged)
   try {
     const window = await app.firstWindow()
-    await expect(window.getByRole('heading', { name: 'Mairú' })).toBeVisible()
+    await expect(window.getByRole('img', { name: 'Mairú' })).toBeVisible()
+    await expect(window.getByRole('heading', { name: 'Vamos começar?' })).toBeVisible()
     await expect(window.getByRole('button', { name: 'Criar vault' })).toBeVisible()
     // Garante que o teste abriu mesmo a versão empacotada, e não a de desenvolvimento.
     expect(await app.evaluate(({ app }) => app.isPackaged)).toBe(packaged)

@@ -1,11 +1,11 @@
 import type { ReviewDeck } from '../../../shared/ipc'
-import mascot from '../../assets/mairu-mascote-animada.svg'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CountUp } from '../../components/CountUp'
 import { useFocusCount } from '../vaults/use-focus-count'
 import { useVaultData } from '../vaults/use-vault-data'
+import { BESIDE_PILE, CardPile } from './CardPile'
 import { DECK_NAMES, LOAD_ERROR } from './messages'
 
 const loadToday = () => window.mairu.review.show('today')
@@ -49,15 +49,11 @@ function AgainEntry({ cards, onStart }: { cards: number; onStart: () => void }) 
 /** O deck do dia é o destaque do painel (RF-01). `null` guarda o lugar enquanto os dados não chegam. */
 function TodayEntry({ cards, onStart }: { cards: number | null; onStart: () => void }) {
   return (
-    <Card tone="inverse" className="animate-rise @container min-h-85 lg:col-span-7">
+    <Card tone="inverse" className="group/deck animate-rise @container min-h-85 lg:col-span-7">
       {cards !== null && (
         <>
-          <img
-            src={mascot}
-            alt=""
-            className="pointer-events-none absolute right-3 bottom-4 -z-10 h-54 @lg:right-7 @lg:h-76"
-          />
-          <div className="flex flex-col items-start gap-6 pr-46 @lg:pr-66">
+          {cards > 0 && <CardPile />}
+          <div className={`flex flex-col items-start gap-6 ${cards > 0 ? BESIDE_PILE : ''}`}>
             <h2>{DECK_NAMES.today}</h2>
             {cards > 0 ? (
               <>
