@@ -1,4 +1,4 @@
-import type { BlockedByFile, StoryRefusal, StoryStatus, StorySummary } from '../../../shared/ipc'
+import type { BlockedByFile, PartHighlights, StoryRefusal, StoryStatus, StorySummary } from '../../../shared/ipc'
 import { describeBlockedSave } from '../../components/failure-messages'
 
 const REFUSALS: Record<Extract<StoryRefusal, { status: 'refused' }>['reason'], string> = {
@@ -52,6 +52,17 @@ export function countStories(stories: number): string {
 export function describeProgress(read: readonly boolean[]): string {
   const done = read.filter(Boolean).length
   return `${done} de ${countParts(read.length)} ${done === 1 ? 'lida' : 'lidas'}`
+}
+
+/** O que acontece com os grifos de uma parte excluída (RN-32). Vazio se ela não tem nenhum. */
+export function describeLostHighlights({ withNote, withoutNote }: PartHighlights): string {
+  const sentences: string[] = []
+  if (withNote === 1) sentences.push('1 nota dela vira um post-it da história, com o trecho citado.')
+  if (withNote > 1)
+    sentences.push(`${withNote.toLocaleString('pt-BR')} notas dela viram post-its da história, com o trecho citado.`)
+  if (withoutNote === 1) sentences.push('1 grifo sem nota fica sem lugar.')
+  if (withoutNote > 1) sentences.push(`${withoutNote.toLocaleString('pt-BR')} grifos sem nota ficam sem lugar.`)
+  return sentences.join(' ')
 }
 
 export function describeDeletion(notes: number): string {

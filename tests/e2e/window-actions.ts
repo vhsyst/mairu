@@ -17,3 +17,11 @@ export async function screenshot(window: Page, name: string, fullPage = false): 
   const folder = process.env['MAIRU_SCREENSHOTS']
   if (folder) await window.screenshot({ path: join(folder, `${name}.png`), fullPage })
 }
+
+/** A foto só depois da animação de entrada. */
+export async function settled(window: Page, name: string): Promise<void> {
+  await window.evaluate(`Promise.all(
+    [...document.querySelectorAll('[popover], dialog')].flatMap((box) => box.getAnimations()).map(({ finished }) => finished),
+  ).then(() => undefined)`)
+  await screenshot(window, name)
+}

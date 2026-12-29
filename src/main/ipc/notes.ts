@@ -11,13 +11,13 @@ import {
   type HighlightDetails,
   type HighlightInput,
   IPC_CHANNELS,
-  type RenderedPart,
   type SaveNoteOutcome,
   type StickyDetails,
   type TextRange,
 } from '../../shared/ipc'
 import type { OpenVault } from '../open-vault'
 import { number, text } from './input'
+import { renderedParts } from './rendered-parts'
 import { runItemAction } from './run-item-action'
 
 export function registerNotesIpc(vaults: OpenVault): void {
@@ -49,11 +49,6 @@ export function registerNotesIpc(vaults: OpenVault): void {
     const note = { id: text(id), revision: text(revision) }
     return runItemAction<DeleteOutcome>(vaults, (deps) => deleteNote(deps, note))
   })
-}
-
-function renderedParts(value: unknown): RenderedPart[] {
-  if (!Array.isArray(value)) throw new Error('Textos inválidos')
-  return value.map((part: RenderedPart) => ({ partId: text(part.partId), text: text(part.text) }))
 }
 
 function highlightInput(value: unknown): HighlightInput {

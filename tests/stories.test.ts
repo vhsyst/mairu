@@ -71,7 +71,9 @@ const unchanged = ({ title, parts }: StoryDetails): StoryInput => ({
 })
 const change = (id: string, input: (story: StoryInput) => Partial<StoryInput>, revision = storyOf(id).revision) => {
   const current = unchanged(storyOf(id))
-  return vaults.run((deps) => editStory(deps, { id, revision, ...current, ...input(current) }))
+  const story = { ...current, ...input(current) }
+  const texts = story.parts.flatMap((part) => (part.id === null ? [] : [{ partId: part.id, text: part.text }]))
+  return vaults.run((deps) => editStory(deps, { id, revision, ...story, texts }))
 }
 const remove = (id: string, notes = 0) => {
   const { revision } = storyOf(id)

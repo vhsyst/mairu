@@ -189,6 +189,12 @@ export interface StoryPart {
   audio: string | null
 }
 
+/** Quantos grifos uma parte tem, com e sem nota. */
+export interface PartHighlights {
+  withNote: number
+  withoutNote: number
+}
+
 export interface StoryDetails extends StorySummary {
   /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
   revision: string
@@ -198,6 +204,8 @@ export interface StoryDetails extends StorySummary {
   parts: StoryPart[]
   /** Quantos grifos e post-its ela tem. */
   notes: number
+  /** Os grifos de cada parte, na ordem de `parts`. */
+  partHighlights: PartHighlights[]
   /** Os decks ligados a ela, em ordem alfabética (RN-11). */
   decks: Pick<DeckSummary, 'id' | 'name' | 'cards'>[]
 }
@@ -402,7 +410,8 @@ export interface MairuApi {
     /** `null` se a história não existe mais. */
     show(id: string): Promise<StoryDetails | null>
     create(input: StoryInput): Promise<SaveStoryOutcome>
-    edit(id: string, revision: string, input: StoryInput): Promise<SaveStoryOutcome>
+    /** `texts` traz todas as partes que já têm id, para reencontrar os grifos (RN-32). */
+    edit(id: string, revision: string, input: StoryInput, texts: RenderedPart[]): Promise<SaveStoryOutcome>
     /** Exclui também as notas. `notes` é a quantidade mostrada na confirmação (RN-06). */
     delete(id: string, revision: string, notes: number): Promise<DeleteOutcome>
     /** Marca ou desmarca como lida a parte que está em `position`. */

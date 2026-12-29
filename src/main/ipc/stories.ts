@@ -24,6 +24,7 @@ import {
 import type { OpenVault } from '../open-vault'
 import type { ChosenAudios } from './audio'
 import { boolean, number, text } from './input'
+import { renderedParts } from './rendered-parts'
 import { runItemAction } from './run-item-action'
 
 export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): void {
@@ -60,8 +61,8 @@ export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): voi
     const story = storyInput(input)
     return runItemAction<SaveStoryOutcome>(vaults, (deps) => createStory({ ...deps, ...creation }, story))
   })
-  ipcMain.handle(IPC_CHANNELS.editStory, (_event, id: unknown, revision: unknown, input: unknown) => {
-    const story = { id: text(id), revision: text(revision), ...storyInput(input) }
+  ipcMain.handle(IPC_CHANNELS.editStory, (_event, id: unknown, revision: unknown, input: unknown, texts: unknown) => {
+    const story = { id: text(id), revision: text(revision), ...storyInput(input), texts: renderedParts(texts) }
     return runItemAction<SaveStoryOutcome>(vaults, (deps) => editStory(deps, story))
   })
   ipcMain.handle(IPC_CHANNELS.deleteStory, (_event, id: unknown, revision: unknown, notes: unknown) => {

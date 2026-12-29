@@ -113,7 +113,9 @@ created: 2026-12-28T10:12:00-03:00
 - `quote`, `before`, `after` e `position` se referem ao texto já renderizado, sem símbolos de Markdown. `before` e `after` têm até 32 caracteres. Espaços e quebras de linha seguidos contam como um espaço.
 - Para localizar: procurar o trecho onde a palavra vizinha, antes ou depois, continua a mesma, e desempatar pelo contexto mais parecido, depois pela posição. Um trecho de palavras inteiras não casa com parte de outra palavra.
 - Se nenhuma vizinha combinar, vale só uma frase, de duas ou mais palavras, que apareça uma única vez. Nos outros casos, o trecho conta como apagado: um "the" grifado não pode pular para outra frase.
-- Se não achar, com nota vira `sticky` com o trecho citado; sem nota, o arquivo fica como está e o app o mostra como "sem lugar" (RN-32).
+- Ao salvar a história no app, o grifo encontrado tem `quote`, `before`, `after` e `position` atualizados. Se não achar, ou se a parte foi excluída, com nota vira `sticky`; sem nota, o arquivo fica como está e o app o mostra como "sem lugar" (RN-32).
+- Esse `sticky` mantém `id` e `created`. O corpo é `> trecho`, com os símbolos de Markdown escapados, uma linha vazia e a nota.
+- A história é gravada primeiro. Uma nota que não pôde ser gravada fica como está e é ajustada no próximo salvamento. Abrir uma história, mesmo alterada por fora, nunca grava.
 
 ## Deck e card
 

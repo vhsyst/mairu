@@ -14,7 +14,8 @@ import { MarkdownText } from '../../components/MarkdownText'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { TextArea, TextField } from '../../components/TextField'
 import { leaveScreen, useProtectChanges } from '../../components/unsaved-changes'
-import { describeSaveFailure } from './messages'
+import { renderPartTexts } from '../notes/render-part-texts'
+import { describeLostHighlights, describeSaveFailure } from './messages'
 import { SplitTextForm } from './SplitTextForm'
 
 interface PartDraft {
@@ -32,6 +33,9 @@ type Draft = Pick<StoryInput, 'title'> & { audio: AudioDraft; parts: PartDraft[]
 const MODES = ['Escrever', 'Prévia'] as const
 
 const isBlank = ({ text, audio, audioDraft }: PartDraft) => text.trim() === '' && !audioNameOf(audioDraft, audio)
+
+const textsOf = (parts: readonly PartDraft[]) =>
+  renderPartTexts(parts.flatMap(({ id, text }) => (id === null ? [] : [{ id, text }])))
 
 /** Cria uma história, ou edita `story` como ela estava ao abrir o editor. */
 export function StoryEditor({
@@ -66,6 +70,10 @@ export function StoryEditor({
   useProtectChanges(dirty)
 
   const { title, audio, parts } = draft
+  const lostHighlightsOf = ({ id }: PartDraft) => {
+    const highlights = original?.partHighlights[original.parts.findIndex((part) => part.id === id)]
+    return id !== null && highlights ? describeLostHighlights(highlights) : ''
+  }
   const markChanged = () => {
     setDirty(true)
     // O aviso era sobre o que estava escrito antes.
@@ -147,7 +155,7 @@ export function StoryEditor({
         parts: parts.map(({ id, text, audioDraft }) => ({ id, text, audio: audioChangeOf(audioDraft) })),
       }
       const result = original
-        ? await window.mairu.stories.edit(original.id, original.revision, input)
+        ? await window.mairu.stories.edit(original.id, original.revision, input, textsOf(parts))
         : await window.mairu.stories.create(input)
       if (result.status === 'saved') onSaved(result.id)
       else setMessage(describeSaveFailure(result))
@@ -163,6 +171,9 @@ export function StoryEditor({
     event.preventDefault()
     formRef.current?.requestSubmit()
   }
+
+  const partToDelete = dialog?.type === 'delete-part' && parts.find(({ key }) => key === dialog.key)
+  const lostHighlights = partToDelete ? lostHighlightsOf(partToDelete) : ''
 
   return (
     <>
@@ -229,7 +240,9 @@ export function StoryEditor({
                         tone="quiet"
                         disabled={parts.length === 1}
                         onClick={() =>
-                          isBlank(part) ? deletePart(part.key) : setDialog({ type: 'delete-part', key: part.key })
+                          isBlank(part) && !lostHighlightsOf(part)
+                            ? deletePart(part.key)
+                            : setDialog({ type: 'delete-part', key: part.key })
                         }
                       />
                     </div>
@@ -294,6 +307,7 @@ export function StoryEditor({
               Excluir a parte {parts.findIndex(({ key }) => key === dialog.key) + 1}?
             </h2>
             <p>O texto dela sai do editor. A história só muda quando você salvar.</p>
+            {lostHighlights && <p>{lostHighlights}</p>}
             <div className="flex flex-wrap gap-3">
               <Button autoFocus onClick={() => setDialog(null)}>
                 Cancelar

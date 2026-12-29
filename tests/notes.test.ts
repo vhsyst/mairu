@@ -9,6 +9,7 @@ import { editNote } from '../src/application/notes/edit-note'
 import { listHighlights } from '../src/application/notes/list-highlights'
 import { listStickies } from '../src/application/notes/list-stickies'
 import { createStory } from '../src/application/stories/create-story'
+import { editStory } from '../src/application/stories/edit-story'
 import { showStory, type StoryDetails } from '../src/application/stories/show-story'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
@@ -140,6 +141,100 @@ describe('highlights', () => {
     await vaults.refresh()
     expect(list()).toMatchObject([{ quote: 'the stairs' }, { quote: 'old man', note: 'Keep me.', range: null }])
     expect(readFileSync(pathOf(lost!.id), 'utf8')).toBe(before)
+  })
+})
+
+describe('editing the story', () => {
+  /** Salva a história só com estas partes. O texto é simples, igual ao renderizado. */
+  const save = (parts: { id: string; text: string }[], texts = parts.map(({ id, text }) => ({ partId: id, text }))) => {
+    const { revision, title } = storyOf()
+    const input = parts.map((part) => ({ ...part, audio: { type: 'keep' } as const }))
+    return vaults.run((deps) =>
+      editStory(deps, { id: story, revision, title, audio: { type: 'keep' }, parts: input, texts }),
+    )
+  }
+  const partsNow = () => storyOf().parts.map(({ id, text }) => ({ id: id!, text }))
+  const contents = () =>
+    Object.fromEntries(index.notesOf(index.item(story)!.path).map(({ path }) => [path, readFileSync(join(root, path), 'utf8')]))
+  const stickies = () => listStickies(index, story).map(({ text }) => text)
+  const editOutside = (from: string, to: string) =>
+    writeFileSync(pathOf(story), readFileSync(pathOf(story), 'utf8').replace(from, to))
+
+  it('RN-32: updates found quotes, turns lost notes into sticky notes and leaves lost highlights', async () => {
+    await highlight('the stairs', { note: 'Stays.' })
+    await highlight('old man', { note: 'Mine.' })
+    await highlight('climbed')
+    const lost = list().find(({ quote }) => quote === 'climbed')!
+    const before = readFileSync(pathOf(lost.id), 'utf8')
+    const [first, second] = partsNow()
+    expect(await save([{ ...first!, text: 'At night, she ran up the stairs.' }, second!])).toMatchObject(SAVED)
+    expect(list()).toMatchObject([
+      { quote: 'the stairs', note: 'Stays.', range: { start: 21, end: 31 } },
+      { quote: 'climbed', range: null },
+    ])
+    expect(readFileSync(pathOf(list()[0]!.id), 'utf8')).toContain('position: 21')
+    expect(readFileSync(pathOf(lost.id), 'utf8')).toBe(before)
+    expect(stickies()).toEqual(['> old man\n\nMine.'])
+    const file = Object.values(contents()).find((text) => text.includes('type: sticky'))
+    expect(file).not.toMatch(/^(part|quote|before|after|position|color):/m)
+    await index.rebuild()
+    expect(stickies()).toEqual(['> old man\n\nMine.'])
+    expect(index.problems()).toEqual([])
+  })
+
+  it('RN-32: keeps the notes of a deleted part, and counts them for the confirmation', async () => {
+    await highlight('opened', { position: 1, note: 'Mine.' })
+    await highlight('the door', { position: 1 })
+    expect(storyOf().partHighlights).toEqual([
+      { withNote: 0, withoutNote: 0 },
+      { withNote: 1, withoutNote: 1 },
+    ])
+    await save([partsNow()[0]!])
+    expect(stickies()).toEqual(['> opened\n\nMine.'])
+    expect(list()).toMatchObject([{ quote: 'the door', range: null }])
+    expect(noteFiles()).toHaveLength(2)
+  })
+
+  it('RN-32: converts on the next save after an edit outside, or if the app closed in between', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    const before = contents()
+    editOutside('The old man', 'She')
+    await vaults.refresh()
+    list()
+    expect(contents()).toEqual(before)
+    // Salvar sem mudar o texto já basta.
+    await save(partsNow())
+    expect(stickies()).toEqual(['> old man\n\nMine.'])
+  })
+
+  it('writes no note when nothing moved', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    await highlight('the stairs')
+    const before = contents()
+    const [first, second] = partsNow()
+    await save([second!, first!])
+    expect(contents()).toEqual(before)
+  })
+
+  it('never overwrites a note changed outside, and still handles the others', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    await highlight('the stairs', { note: 'Other.' })
+    const { id } = list()[0]!
+    const conflict = `<<<<<<< HEAD\n${readFileSync(pathOf(id), 'utf8')}`
+    writeFileSync(pathOf(id), conflict)
+    expect(await save([partsNow()[1]!])).toMatchObject(SAVED)
+    expect(readFileSync(pathOf(id), 'utf8')).toBe(conflict)
+    expect(stickies()).toEqual(['> the stairs\n\nOther.'])
+  })
+
+  it('changes no note when the story is not saved, or without the text of a part', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    const before = contents()
+    const parts = partsNow()
+    await expect(save(parts, [])).rejects.toThrow('Missing rendered text')
+    editOutside('stairs', 'hill')
+    expect(await save([parts[1]!])).toEqual(CHANGED)
+    expect(contents()).toEqual(before)
   })
 })
 

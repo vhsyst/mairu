@@ -1,9 +1,14 @@
 import { progressOf } from '../../domain/stories/progress'
 import type { StoryPart } from '../../domain/stories/story'
-import type { VaultIndexPort } from '../ports'
+import type { StoredItemOf, VaultIndexPort } from '../ports'
 import { findItem } from '../vaults/find-item'
 import type { StorySummary } from './list-stories'
 import { progressVersionOf } from './story-event'
+
+export interface PartHighlights {
+  withNote: number
+  withoutNote: number
+}
 
 export interface StoryDetails extends StorySummary {
   /** Enviada de volta ao salvar, para não gravar por cima de uma mudança feita por fora. */
@@ -14,6 +19,8 @@ export interface StoryDetails extends StorySummary {
   parts: StoryPart[]
   /** Quantos grifos e post-its ela tem. */
   notes: number
+  /** Os grifos de cada parte, na ordem de `parts`. */
+  partHighlights: PartHighlights[]
   /** Os decks ligados a ela, em ordem alfabética (RN-11). */
   decks: { id: string; name: string; cards: number }[]
 }
@@ -28,7 +35,7 @@ export function showStory(
   const { title, audio, parts } = story.value
   const events = index.storyEvents(id)
   const { status, read, currentPart } = progressOf(parts, events)
-  const notes = index.notesOf(story.path).length
+  const notes = index.notesOf(story.path)
   return {
     id,
     revision: story.revision,
@@ -36,12 +43,19 @@ export function showStory(
     title,
     audio,
     parts,
-    notes,
+    notes: notes.length,
+    partHighlights: parts.map((part) => countHighlights(notes, part.id)),
     status,
     read,
     currentPart,
     decks: decksOf(index, id),
   }
+}
+
+function countHighlights(notes: readonly StoredItemOf<'note'>[], partId: string | null): PartHighlights {
+  const inPart = notes.filter(({ value }) => value.type === 'highlight' && value.part === partId)
+  const withNote = inPart.filter(({ value }) => value.text.trim() !== '').length
+  return { withNote, withoutNote: inPart.length - withNote }
 }
 
 function decksOf(index: Pick<VaultIndexPort, 'cardCounts' | 'items'>, storyId: string): StoryDetails['decks'] {
