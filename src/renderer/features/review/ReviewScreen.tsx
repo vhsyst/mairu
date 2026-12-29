@@ -16,7 +16,7 @@ import { SessionEnd } from './SessionEnd'
 const CONTROLS = 'button, input, select, textarea, a'
 
 /** As bordas dos próximos cards, atrás do atual. */
-const STACK = ['translate-y-3.5 scale-95 opacity-60', 'translate-y-7 scale-90 opacity-30']
+const STACK = ['translate-y-3.5 scale-95 opacity-60 dark:opacity-100', 'translate-y-7 scale-90 opacity-30 dark:opacity-55']
 
 interface Progress {
   done: number
@@ -173,7 +173,7 @@ export function ReviewScreen({
                 <div
                   key={position}
                   aria-hidden="true"
-                  className={`absolute inset-0 -z-10 origin-bottom rounded-flashcard bg-bar ${position}`}
+                  className={`absolute inset-0 -z-10 origin-bottom rounded-flashcard bg-stack ${position}`}
                 />
               ))}
               <ReviewCard

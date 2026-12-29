@@ -1,4 +1,4 @@
-import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { _electron, type ElectronApplication } from '@playwright/test'
@@ -33,11 +33,14 @@ export interface LaunchedApp {
 
 /**
  * Abre o app com uma pasta de dados temporária, sem tocar nos dados reais do usuário. Com `dataFolder`,
- * usa essa pasta e não a apaga, para poder reabrir o app.
+ * usa essa pasta e não a apaga, para poder reabrir o app. Sem uma escolha de tema, começa no claro: o
+ * resultado não pode depender do tema do computador.
  */
 export async function launchApp(packaged: boolean, dataFolder?: string): Promise<LaunchedApp> {
   const target = packaged ? { executablePath: findPackagedApp() } : { args: [findCompiledEntry()] }
   const userData = dataFolder ?? mkdtempSync(join(tmpdir(), 'mairu-e2e-'))
+  const preferences = join(userData, 'preferences.json')
+  if (!existsSync(preferences)) writeFileSync(preferences, '{"theme":"light"}')
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] =>
@@ -53,6 +56,8 @@ export async function launchApp(packaged: boolean, dataFolder?: string): Promise
       ...target,
       args: [...(target.args ?? []), `--user-data-dir=${userData}`],
       env,
+      // Sem isto, o Playwright ignoraria o tema escolhido no app.
+      colorScheme: null,
     })
     return {
       app,

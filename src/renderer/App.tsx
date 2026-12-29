@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { AlertMessage } from './components/AlertMessage'
 import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
+import { followTheme } from './features/settings/theme-store'
 import { HomeScreen } from './features/vaults/HomeScreen'
 import { describeProgress } from './features/vaults/messages'
 import { VaultProblemNotice } from './features/vaults/VaultProblemNotice'
@@ -12,6 +13,7 @@ export function App() {
   const { state, failed } = useVaults()
 
   useEffect(followVaults, [])
+  useEffect(followTheme, [])
 
   if (failed) return (
       <main className="p-6">

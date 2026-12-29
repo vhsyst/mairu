@@ -44,7 +44,7 @@ export function VaultSwitcher({ current, recent }: { current: VaultSummary; rece
         id={MENU_ID}
         popover="auto"
         aria-label="Trocar de vault"
-        className="fixed inset-auto m-0 mb-3 max-h-[calc(100vh-8rem)] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-note bg-surface p-4 text-ink shadow-raised transition-[opacity,scale] duration-360 ease-smooth starting:scale-90 starting:opacity-0 [position-area:top_span-right] [position-try-fallbacks:top_span-left]"
+        className="fixed inset-auto m-0 mb-3 max-h-[calc(100vh-8rem)] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-note bg-surface p-4 text-ink shadow-raised inset-ring inset-ring-raise transition-[opacity,scale] duration-360 ease-smooth starting:scale-90 starting:opacity-0 [position-area:top_span-right] [position-try-fallbacks:top_span-left]"
       >
         {others.length > 0 && (
           <>

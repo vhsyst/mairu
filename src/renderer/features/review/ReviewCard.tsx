@@ -55,7 +55,7 @@ export function ReviewCard({
       <div
         className={`grid transition-transform duration-420 ease-smooth transform-3d ${flipped ? 'rotate-y-180' : ''}`}
       >
-        <div inert={flipped} className={`bg-surface ${FACE}`}>
+        <div inert={flipped} className={`bg-surface inset-ring inset-ring-raise ${FACE}`}>
           <Tag>{tag}</Tag>
           <Side sideRef={frontRef} name="Frente" text={card.front} empty="Só áudio" />
           <div className="flex h-12 items-center">

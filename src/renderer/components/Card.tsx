@@ -3,8 +3,8 @@ import { Spots } from './Spots'
 
 const TONES = {
   surface: 'bg-surface p-5.5 shadow-rest sm:p-7',
-  /** Conteúdo concluído ou secundário. */
-  soft: 'bg-soft p-5.5 sm:p-7',
+  /** Conteúdo concluído. */
+  done: 'bg-done p-5.5 sm:p-7',
   /** O item em que você está. */
   current: 'bg-surface p-5.5 shadow-rest ring-2 ring-accent sm:p-7',
   /** O bloco de destaque, com as manchas. No máximo um por tela. */

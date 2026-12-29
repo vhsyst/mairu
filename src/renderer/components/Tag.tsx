@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 
 const TONES = {
   soft: 'bg-soft',
-  /** Sobre um card `soft`. */
+  /** Sobre um card `done`. */
   surface: 'bg-surface',
   /** Só para "Você está aqui": o amarelo marca um lugar. */
   mark: 'bg-mark text-on-mark',

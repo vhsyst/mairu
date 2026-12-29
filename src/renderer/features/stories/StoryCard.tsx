@@ -3,14 +3,14 @@ import { Tag } from '../../components/Tag'
 import { STATUS_NAMES } from './messages'
 import { StoryProgress } from './StoryProgress'
 
-/** Uma história na lista ou no painel. As concluídas ficam em `soft`. */
+/** Uma história na lista ou no painel. As concluídas ficam em `done`. */
 export function StoryCard({ story, onOpen }: { story: StorySummary; onOpen: () => void }) {
   const finished = story.status === 'finished'
   return (
     <button
       type="button"
       onClick={onOpen}
-      className={`flex size-full min-h-44 flex-col items-start justify-between gap-7 rounded-card p-5.5 text-left transition-[translate,box-shadow] duration-360 ease-smooth hover:-translate-y-1 hover:shadow-raised sm:p-7 ${finished ? 'bg-soft' : 'bg-surface shadow-rest'}`}
+      className={`flex size-full min-h-44 flex-col items-start justify-between gap-7 rounded-card p-5.5 text-left transition-[translate,box-shadow] duration-360 ease-smooth hover:-translate-y-1 hover:shadow-raised sm:p-7 ${finished ? 'bg-done' : 'bg-surface shadow-rest'}`}
     >
       <span className="flex max-w-full flex-col items-start gap-3">
         <Tag tone={finished ? 'surface' : 'soft'}>{STATUS_NAMES[story.status]}</Tag>

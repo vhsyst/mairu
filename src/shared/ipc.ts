@@ -7,6 +7,9 @@ export const IPC_CHANNELS = {
   openVault: 'vaults:open',
   removeRecentVault: 'vaults:remove-recent',
   dismissVaultProblem: 'vaults:dismiss-problem',
+  getTheme: 'theme:get',
+  changeTheme: 'theme:change',
+  themeChanged: 'theme:changed',
   chooseAudio: 'audio:choose',
   listStories: 'stories:list',
   showTodayStories: 'stories:today',
@@ -282,6 +285,16 @@ export type SaveNoteOutcome =
   | { status: 'refused'; reason: 'empty-selection' | 'empty-note' | 'overlap' | 'marker-in-text' }
   | BlockedByFile
 
+/** `system` acompanha o tema do computador. */
+export type Theme = 'light' | 'dark' | 'system'
+
+export interface ThemeState {
+  /** A escolha. */
+  theme: Theme
+  /** O que está na tela. */
+  dark: boolean
+}
+
 export type FontSizeChange = 'increase' | 'decrease' | 'reset'
 
 export interface FontSizeState {
@@ -430,6 +443,13 @@ export interface MairuApi {
     createSticky(storyId: string, text: string): Promise<SaveNoteOutcome>
     edit(id: string, revision: string, text: string): Promise<SaveNoteOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>
+  }
+  /** O tema do app nesta máquina (RF-42). */
+  theme: {
+    get(): Promise<ThemeState>
+    /** Vale na hora. `false` se a escolha não pôde ser guardada. */
+    change(theme: Theme): Promise<boolean>
+    onChanged(listener: (state: ThemeState) => void): () => void
   }
   /** Escolhas de leitura desta máquina. */
   reading: {

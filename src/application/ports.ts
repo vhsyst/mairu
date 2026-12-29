@@ -6,6 +6,7 @@ import type { Note } from '../domain/notes/note'
 import type { Period } from '../domain/review/period'
 import type { Schedule } from '../domain/review/schedule'
 import type { Story } from '../domain/stories/story'
+import type { Theme } from '../domain/theme/theme'
 import type { RecentVault } from '../domain/vaults/recent-vaults'
 import type { Vault } from '../domain/vaults/vault'
 
@@ -244,6 +245,19 @@ export interface RecentVaultsPort {
   add(vault: RecentVault): Promise<void>
   /** Não toca na pasta do vault (RN-53). */
   remove(path: string): Promise<void>
+}
+
+/** As preferências do app, guardadas nesta máquina e fora dos vaults. */
+export interface PreferencesPort {
+  /** Sem uma escolha válida, o tema padrão. */
+  readTheme(): Promise<Theme>
+  /** Preserva as outras preferências. */
+  saveTheme(theme: Theme): Promise<void>
+}
+
+/** A aparência das janelas abertas. */
+export interface ThemeDisplayPort {
+  apply(theme: Theme): void
 }
 
 export interface ReadingSettings {

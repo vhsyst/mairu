@@ -55,7 +55,7 @@ export function FloatingBox({
         else if (ref) ref.current = element
       }}
       popover="manual"
-      className={`fixed inset-auto m-0 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto shadow-raised transition-[opacity,scale] duration-360 ease-smooth starting:scale-90 starting:opacity-0 ${className ?? ''}`}
+      className={`fixed inset-auto m-0 max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto shadow-raised inset-ring inset-ring-raise transition-[opacity,scale] duration-360 ease-smooth starting:scale-90 starting:opacity-0 ${className ?? ''}`}
     />
   )
 }

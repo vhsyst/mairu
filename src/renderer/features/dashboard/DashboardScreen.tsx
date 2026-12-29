@@ -9,6 +9,8 @@ import { loadListening } from '../listening/load-listening'
 import { LOAD_ERROR } from '../listening/messages'
 import { SessionForm } from '../listening/SessionForm'
 import { ReviewEntry } from '../review/ReviewEntry'
+import { ThemeAlert } from '../settings/ThemeAlert'
+import { ThemeToggle } from '../settings/ThemeToggle'
 import { LOAD_ERROR as STORIES_ERROR } from '../stories/messages'
 import { OtherStories } from '../stories/OtherStories'
 import { TodayStory } from '../stories/TodayStory'
@@ -46,10 +48,14 @@ export function DashboardScreen({
       <header className="flex flex-wrap items-center justify-between gap-3">
         <h1>Bom estudo!</h1>
         {/* Sem sair do painel (RF-43, RNF-14). */}
-        <Button variant="primary" icon={Headphones} disabled={!listening} onClick={() => setRegistering(true)}>
-          <span className="max-sm:sr-only">Registrar sessão de MAR</span>
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button variant="primary" icon={Headphones} disabled={!listening} onClick={() => setRegistering(true)}>
+            <span className="max-sm:sr-only">Registrar sessão de MAR</span>
+          </Button>
+          <ThemeToggle />
+        </div>
       </header>
+      <ThemeAlert />
       <div className="grid gap-5 lg:grid-cols-12">
         <ReviewEntry onStart={onReview} />
         {stories.status === 'failed' ? (

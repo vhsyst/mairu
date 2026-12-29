@@ -1,4 +1,4 @@
-import { BookOpen, Headphones, House, Layers, WalletCards } from 'lucide-react'
+import { BookOpen, Headphones, House, Layers, Settings, WalletCards } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import type { ReviewDeck } from '../shared/ipc'
 import { Navigation } from './components/Navigation'
@@ -7,10 +7,11 @@ import { DashboardScreen } from './features/dashboard/DashboardScreen'
 import { DecksScreen } from './features/decks/DecksScreen'
 import { ListeningScreen } from './features/listening/ListeningScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
+import { SettingsScreen } from './features/settings/SettingsScreen'
 import { StoriesScreen, type StoriesView } from './features/stories/StoriesScreen'
 
 type Screen =
-  | { type: 'dashboard' | 'listening' }
+  | { type: 'dashboard' | 'listening' | 'settings' }
   | { type: 'stories'; view?: StoriesView }
   | { type: 'decks'; deckId?: string }
   | { type: 'review'; deck: ReviewDeck }
@@ -55,6 +56,12 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
             onOpen: () => open({ type: 'listening' }),
           },
         ]}
+        footerItem={{
+          name: 'Ajustes',
+          icon: Settings,
+          active: screen.type === 'settings',
+          onOpen: () => open({ type: 'settings' }),
+        }}
       >
         {switcher}
       </Navigation>
@@ -75,6 +82,7 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
           <ReviewScreen key={visit} deck={screen.deck} onClose={openDashboard} onStart={startReview} />
         )}
         {screen.type === 'stories' && <StoriesScreen key={visit} initialView={screen.view} onOpenDeck={openDeck} />}
+        {screen.type === 'settings' && <SettingsScreen />}
         {screen.type === 'listening' && <ListeningScreen key={visit} />}
         {screen.type === 'decks' && <DecksScreen key={visit} initialDeckId={screen.deckId} onOpenStory={openStory} />}
       </main>

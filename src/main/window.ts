@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { BrowserWindow, dialog } from 'electron'
+import { windowBackground } from './theme'
 
 // O Windows usa o .ico, que tem um desenho próprio para tamanhos pequenos.
 const ICON_PATH = join(
@@ -17,6 +18,7 @@ export function createMainWindow(): void {
     minWidth: 480,
     minHeight: 480,
     show: false,
+    backgroundColor: windowBackground(),
     autoHideMenuBar: true,
     webPreferences: {
       preload: join(import.meta.dirname, '../preload/index.cjs'),

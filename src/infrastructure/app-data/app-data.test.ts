@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { saveNotesVisibility } from '../../application/notes/notes-visibility'
 import { saveFontSize } from '../../application/stories/font-size'
 import { loadInstallationId } from './installation-id'
+import { PreferencesFile } from './preferences-file'
 import { ReadingSettingsFile } from './reading-settings-file'
 import { RecentVaultsFile } from './recent-vaults-file'
 
@@ -81,5 +82,38 @@ describe('reading settings', () => {
     writeFileSync(path, '{"fontSize":900}')
     expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 20, notesVisible: true })
     expect(existsSync(`${path}.damaged`)).toBe(true)
+  })
+})
+
+describe('preferences', () => {
+  const path = () => join(folder, 'preferences.json')
+
+  it('RF-42: follows the system until a theme is chosen, and remembers it after a restart', async () => {
+    const preferences = new PreferencesFile(folder)
+    expect(await preferences.readTheme()).toBe('system')
+    await Promise.all([preferences.saveTheme('light'), preferences.saveTheme('dark')])
+    expect(await new PreferencesFile(folder).readTheme()).toBe('dark')
+  })
+
+  it('RF-42: keeps the other preferences when the theme changes', async () => {
+    writeFileSync(path(), '{"language":"pt-BR","theme":"dark"}')
+    await new PreferencesFile(folder).saveTheme('light')
+    expect(JSON.parse(readFileSync(path(), 'utf8'))).toEqual({ language: 'pt-BR', theme: 'light' })
+  })
+
+  it('RF-42: follows the system with an unknown theme, without touching the file', async () => {
+    const text = '{"theme":"sepia"}'
+    writeFileSync(path(), text)
+    expect(await new PreferencesFile(folder).readTheme()).toBe('system')
+    expect(readFileSync(path(), 'utf8')).toBe(text)
+  })
+
+  it.each(['{"theme":', '[]', ''])('RF-42: follows the system with a damaged file, and saves again: %s', async (text) => {
+    writeFileSync(path(), text)
+    const preferences = new PreferencesFile(folder)
+    expect(await preferences.readTheme()).toBe('system')
+    expect(readFileSync(`${path()}.damaged`, 'utf8')).toBe(text)
+    await preferences.saveTheme('dark')
+    expect(await preferences.readTheme()).toBe('dark')
   })
 })

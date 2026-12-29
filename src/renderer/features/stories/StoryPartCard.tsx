@@ -36,7 +36,7 @@ export function StoryPartCard({
       ref={ref}
       // Só recebe o foco para o Tab continuar daqui. Não é um controle, e por isso não tem contorno.
       tabIndex={-1}
-      tone={read ? 'soft' : current ? 'current' : 'surface'}
+      tone={read ? 'done' : current ? 'current' : 'surface'}
       aria-labelledby={titleId}
       className="flex scroll-mt-5 flex-col gap-4 outline-none"
     >

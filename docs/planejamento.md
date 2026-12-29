@@ -263,7 +263,7 @@ Prioridade: **P1** forma a primeira versão utilizável, **P2** completa o seu p
 | RF-39 | Exportar o vault inteiro em um `.zip` e importá-lo em outra máquina | P2 |
 | RF-40 | Fazer uma cópia automática diária dos textos e do histórico, fora do vault, guardando as 7 últimas **(sugestão)** | P2 |
 | RF-41 | Ajustar, por vault, cards novos por dia e retenção-alvo **(sugestão)** | P2 |
-| RF-42 | Alternar entre tema claro e escuro **(sugestão)** | P3 |
+| RF-42 | Alternar entre tema claro, escuro ou igual ao do sistema | P3 |
 
 ### Registro de MAR
 
@@ -445,7 +445,7 @@ No git, fiz mudanças em dois clones ao mesmo tempo: revisões, cards novos, car
 | **1. Vault, flashcards e MAR** | Criar e trocar de vault, decks, cards, áudio, FSRS, "Rever hoje", registro de MAR e resumo | Dá para usar todos os dias no lugar do Anki |
 | **2. Histórias** | Editor, partes, players, progresso e recomendação | Dá para estudar uma história inteira |
 | **3. Anotações** | Grifos, notas flutuantes e post-its laterais | Todo o seu pedido está atendido |
-| **4. Acabamento** | Exportar e importar, cópia automática, lista de problemas, atalhos, tema escuro e instaladores finais | Uso contínuo sem medo de perder dados |
+| **4. Acabamento** | Exportar e importar, cópia automática, lista de problemas, atalhos e instaladores finais | Uso contínuo sem medo de perder dados |
 
 ## 10. Nome
 
