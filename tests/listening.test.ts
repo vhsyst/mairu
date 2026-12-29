@@ -152,7 +152,7 @@ describe('sessions', () => {
   it('does not save or delete over a change made outside', async () => {
     const id = await add()
     const { revision } = sessionOf(id)
-    writeFileSync(pathOf(id), readFileSync(pathOf(id), 'utf8').replace('35', '40'))
+    writeFileSync(pathOf(id), readFileSync(pathOf(id), 'utf8').replace('minutes: 35', 'minutes: 40'))
     expect(await edit(id, revision, { minutes: 1 })).toEqual({ status: 'changed-outside' })
     expect(await remove(id, revision)).toEqual({ status: 'changed-outside' })
     expect(readFileSync(pathOf(id), 'utf8')).toContain('minutes: 40')
