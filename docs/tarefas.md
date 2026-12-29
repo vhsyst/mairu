@@ -172,6 +172,12 @@ Um grifo e um post-it são arquivos em `notes/`, no formato de `docs/formato-do-
   4. "Rever hoje" continua acima do deck do dia (RN-29). Nome do usuário, "6 novos" e botão de tema das imagens ficam de fora.
   5. Refazer as fotos do `README.md`.
   - Pronto quando: as telas batem com `docs/design/telas/` em 1360, 1100, 900 e 480 px, `validate` e `test:e2e` passam e o usuário aprova.
+- **T-29 Modo escuro.** Adiantada da etapa 4 a pedido do usuário, antes do passo 5 da T-26. Requisito: RF-42. Especificação: `docs/design-escuro.md`. O tema claro não muda.
+  1. Tokens do escuro em `main.css`, com `done`, `raise` e `stack`, e a arte `fundo-roxo-escuro` na barra lateral e nos estados vazios.
+  2. Regras em `domain/theme` e `application/theme`, e a escolha em `preferences.json`, na pasta de dados do app.
+  3. O `main` lê o tema antes de criar a janela, para ela não piscar em branco, e recusa valores desconhecidos.
+  4. Tela Ajustes, com Claro, Escuro e Igual ao sistema, e botão de sol ou lua no painel.
+  - Pronto quando: a seção 7 de `docs/design-escuro.md` foi conferida, `validate` e `test:e2e` passam e o usuário aprova.
 - **T-26 Fechamento.**
   1. Teste de ponta a ponta: criar, ler, grifar, anotar, editar, concluir, fechar, reabrir e refazer o índice.
   2. Ampliar `tests/vault-sync.test.ts`: partes lidas, notas e partes diferentes alteradas em dois clones.
