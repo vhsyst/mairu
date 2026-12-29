@@ -46,7 +46,7 @@ afterEach(async () => {
 })
 
 async function addCards(...fronts: string[]): Promise<string[]> {
-  const deck = await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name: 'Verbs', description: '' }))
+  const deck = await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name: 'Verbs', description: '', stories: [] }))
   if (deck.status !== 'saved') throw new Error(deck.status)
   const ids: string[] = []
   for (const front of fronts) {

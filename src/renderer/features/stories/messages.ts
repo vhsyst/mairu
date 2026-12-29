@@ -1,4 +1,4 @@
-import type { BlockedByFile, StoryRefusal, StoryStatus } from '../../../shared/ipc'
+import type { BlockedByFile, StoryRefusal, StoryStatus, StorySummary } from '../../../shared/ipc'
 import { describeBlockedSave } from '../../components/failure-messages'
 
 const REFUSALS: Record<Extract<StoryRefusal, { status: 'refused' }>['reason'], string> = {
@@ -35,6 +35,18 @@ export const LOAD_ERROR = 'Não foi possível ler as histórias. Feche o app e a
 
 export function countParts(parts: number): string {
   return parts === 1 ? '1 parte' : `${parts.toLocaleString('pt-BR')} partes`
+}
+
+/** O convite do painel para a história recomendada. */
+export function describePlace({ status, read, currentPart }: StorySummary): string {
+  if (status === 'new') return countParts(read.length)
+  if (status === 'finished') return 'Que tal ler de novo?'
+  if (currentPart === null) return 'Você leu todas as partes.'
+  return `Você parou na parte ${(currentPart + 1).toLocaleString('pt-BR')} de ${read.length.toLocaleString('pt-BR')}.`
+}
+
+export function countStories(stories: number): string {
+  return stories === 1 ? '1 história' : `${stories.toLocaleString('pt-BR')} histórias`
 }
 
 export function describeProgress(read: readonly boolean[]): string {

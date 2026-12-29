@@ -1,4 +1,5 @@
 import { progressOf, type StoryProgress, type StoryStatus } from '../../domain/stories/progress'
+import type { StoryCandidate } from '../../domain/stories/recommendation'
 import type { VaultIndexPort } from '../ports'
 
 export interface StorySummary {
@@ -10,25 +11,30 @@ export interface StorySummary {
   currentPart: number | null
 }
 
+export type StoriesIndex = Pick<VaultIndexPort, 'items' | 'allStoryEvents'>
+export type StudiedStory = StoryCandidate & { title: string }
+
 const ORDER: Record<StoryStatus, number> = { reading: 0, new: 1, finished: 2 }
 
+export function listStories(index: StoriesIndex): StorySummary[] {
+  return studiedStories(index).map(summaryOf)
+}
+
 /** Em andamento, da estudada por último em diante; não iniciadas, da mais antiga; e as concluídas no fim. */
-export function listStories(index: Pick<VaultIndexPort, 'items' | 'allStoryEvents'>): StorySummary[] {
+export function studiedStories(index: StoriesIndex): StudiedStory[] {
   const events = index.allStoryEvents()
   return index
     .items('story')
-    .map(({ value }) => {
-      const progress = progressOf(value.parts, events.get(value.id) ?? [])
-      return { value, progress, instant: instantOf(progress, value.created) }
+    .map(({ value: { id, title, created, parts } }) => {
+      const progress = progressOf(parts, events.get(id) ?? [])
+      return { story: { id, title, created, progress }, instant: instantOf(progress, created) }
     })
-    .sort((a, b) => ORDER[a.progress.status] - ORDER[b.progress.status] || a.instant - b.instant)
-    .map(({ value: { id, title }, progress: { status, read, currentPart } }) => ({
-      id,
-      title,
-      status,
-      read,
-      currentPart,
-    }))
+    .sort((a, b) => ORDER[a.story.progress.status] - ORDER[b.story.progress.status] || a.instant - b.instant)
+    .map(({ story }) => story)
+}
+
+export function summaryOf({ id, title, progress: { status, read, currentPart } }: StudiedStory): StorySummary {
+  return { id, title, status, read, currentPart }
 }
 
 /** O menor vem antes, dentro do mesmo estado. */

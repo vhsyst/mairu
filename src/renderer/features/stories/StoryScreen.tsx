@@ -12,6 +12,7 @@ import { Tag } from '../../components/Tag'
 import { useVaultData } from '../vaults/use-vault-data'
 import { FinishConfirmation } from './FinishConfirmation'
 import { describeDeletion, describeStudyFailure, LOAD_ERROR, STATUS_NAMES } from './messages'
+import { LinkedDecks } from './LinkedDecks'
 import { StoryPartCard } from './StoryPartCard'
 import { StoryProgress } from './StoryProgress'
 import { useFontSize } from './use-font-size'
@@ -28,10 +29,15 @@ export function StoryScreen({
   id,
   onClose,
   onEdit,
+  onOpenDeck,
+  onBrowse,
 }: {
   id: string
   onClose: () => void
   onEdit: (story: StoryDetails) => void
+  onOpenDeck: (id: string) => void
+  /** Folhear os cards de um deck ligado. */
+  onBrowse: (deckId: string) => void
 }) {
   const load = useCallback(() => window.mairu.stories.show(id), [id])
   const result = useVaultData(load)
@@ -172,6 +178,7 @@ export function StoryScreen({
             </div>
             <AlertMessage>{failureAt('top')}</AlertMessage>
           </section>
+          {story.decks.length > 0 && <LinkedDecks decks={story.decks} onOpen={onOpenDeck} onBrowse={onBrowse} />}
           <ol aria-label="Partes" className="flex flex-col gap-4">
             {story.parts.map((part, index) => {
               const current = story.status === 'reading' && index === story.currentPart

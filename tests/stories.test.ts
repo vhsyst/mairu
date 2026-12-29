@@ -11,6 +11,7 @@ import { editStory } from '../src/application/stories/edit-story'
 import { listStories } from '../src/application/stories/list-stories'
 import { markPart } from '../src/application/stories/mark-part'
 import { showStory, type StoryDetails } from '../src/application/stories/show-story'
+import { showTodayStories } from '../src/application/stories/show-today-stories'
 import type { PartInput, StoryInput } from '../src/application/stories/story-content'
 import type { StoryHistoryEvent } from '../src/domain/history/history-event'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
@@ -223,7 +224,7 @@ describe('delete', () => {
   it('RN-06: deletes the story with its notes and unused audios, and keeps the decks', async () => {
     const id = await addStory({ audio: useAudio('all.mp3'), parts: [part('One.', useAudio('one.mp3'))] })
     const kept = await addStory({ title: 'Kept', audio: useAudio('one.mp3') })
-    await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name: 'Verbs', description: '' }))
+    await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name: 'Verbs', description: '', stories: [] }))
     addNote(id)
     await vaults.refresh()
     expect(storyOf(id).notes).toBe(1)
@@ -256,6 +257,19 @@ describe('list', () => {
     for (const title of ['reading 1', 'reading 2']) await record(ids.get(title)!, 'story_started')
     const expected = ['reading 2', 'reading 1', 'new 1', 'new 2', 'finished 2', 'finished 1']
     expect(listStories(index).map(({ title }) => title)).toEqual(expected)
+  })
+
+  it('RF-03, RF-04, RN-07: recommends one story and lists the others, without recording anything', async () => {
+    const today = () => showTodayStories({ index, dayStart: '04:00', now: creation.now })
+    expect(today()).toEqual({ recommended: null, others: [] })
+
+    const [first, second] = [await addStory({ title: 'first' }), await addStory({ title: 'second' })]
+    expect(today()).toMatchObject({ recommended: { id: first }, others: [{ id: second }] })
+    expect(eventTypes(first)).toEqual([])
+    await record(second, 'story_started')
+    expect(today()).toMatchObject({ recommended: { id: second, status: 'reading' }, others: [{ id: first }] })
+    await record(second, 'story_finished')
+    expect(today()).toMatchObject({ recommended: { id: first }, others: [{ id: second, status: 'finished' }] })
   })
 })
 

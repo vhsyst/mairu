@@ -12,8 +12,8 @@ import {
   type AudioChange,
   type CardText,
   type DeckDetails,
+  type DeckInput,
   type DeckSummary,
-  type DeckText,
   type DeleteOutcome,
   IPC_CHANNELS,
   type SaveOutcome,
@@ -38,11 +38,11 @@ export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void 
     return parts ? showDeck(parts.index, text(id)) : null
   })
   ipcMain.handle(IPC_CHANNELS.createDeck, (_event, input: unknown) => {
-    const deck = deckText(input)
+    const deck = deckInput(input)
     return run<SaveOutcome>((deps) => createDeck({ ...deps, ...creation }, deck))
   })
   ipcMain.handle(IPC_CHANNELS.editDeck, (_event, id: unknown, revision: unknown, input: unknown) => {
-    const deck = { id: text(id), revision: text(revision), ...deckText(input) }
+    const deck = { id: text(id), revision: text(revision), ...deckInput(input) }
     return run<SaveOutcome>((deps) => editDeck(deps, deck))
   })
   ipcMain.handle(IPC_CHANNELS.deleteDeck, (_event, id: unknown, cards: unknown) => {
@@ -68,9 +68,10 @@ export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void 
   })
 }
 
-function deckText(input: unknown): DeckText {
-  const { name, description } = input as DeckText
-  return { name: text(name), description: text(description) }
+function deckInput(input: unknown): DeckInput {
+  const { name, description, stories } = input as DeckInput
+  if (!Array.isArray(stories)) throw new Error('Histórias inválidas')
+  return { name: text(name), description: text(description), stories: stories.map(text) }
 }
 
 function cardText(input: unknown): CardText {

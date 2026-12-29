@@ -179,7 +179,7 @@ export function ReviewScreen({
               <ReviewCard
                 key={turn}
                 card={card}
-                deckName={DECK_NAMES[deck]}
+                tag={DECK_NAMES[deck]}
                 flipped={flipped}
                 onFlip={() => setFlipped(true)}
                 onLeave={leave}

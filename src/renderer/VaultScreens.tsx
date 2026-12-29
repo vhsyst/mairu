@@ -7,10 +7,12 @@ import { DashboardScreen } from './features/dashboard/DashboardScreen'
 import { DecksScreen } from './features/decks/DecksScreen'
 import { ListeningScreen } from './features/listening/ListeningScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
-import { StoriesScreen } from './features/stories/StoriesScreen'
+import { StoriesScreen, type StoriesView } from './features/stories/StoriesScreen'
 
 type Screen =
-  | { type: 'dashboard' | 'stories' | 'decks' | 'listening' }
+  | { type: 'dashboard' | 'listening' }
+  | { type: 'stories'; view?: StoriesView }
+  | { type: 'decks'; deckId?: string }
   | { type: 'review'; deck: ReviewDeck }
 
 /** A navegação e a tela aberta. Use o caminho do vault como `key`. `children` são os avisos do vault. */
@@ -23,6 +25,8 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
   const open = (next: Screen) =>
     leaveScreen(() => setOpened(({ visit }) => ({ screen: next, visit: visit + 1 })))
   const openDashboard = () => open({ type: 'dashboard' })
+  const openStory = (id: string) => open({ type: 'stories', view: { type: 'story', id } })
+  const openDeck = (deckId: string) => open({ type: 'decks', deckId })
   const startReview = (deck: ReviewDeck) => open({ type: 'review', deck })
 
   return (
@@ -62,14 +66,17 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
             onReview={startReview}
             onOpenListening={() => open({ type: 'listening' })}
             onOpenDecks={() => open({ type: 'decks' })}
+            onOpenStory={openStory}
+            onCreateStory={() => open({ type: 'stories', view: { type: 'editor', story: null } })}
+            onOpenStories={() => open({ type: 'stories' })}
           />
         )}
         {screen.type === 'review' && (
           <ReviewScreen key={visit} deck={screen.deck} onClose={openDashboard} onStart={startReview} />
         )}
-        {screen.type === 'stories' && <StoriesScreen key={visit} />}
+        {screen.type === 'stories' && <StoriesScreen key={visit} initialView={screen.view} onOpenDeck={openDeck} />}
         {screen.type === 'listening' && <ListeningScreen key={visit} />}
-        {screen.type === 'decks' && <DecksScreen key={visit} />}
+        {screen.type === 'decks' && <DecksScreen key={visit} initialDeckId={screen.deckId} onOpenStory={openStory} />}
       </main>
     </div>
   )

@@ -15,6 +15,10 @@ export interface DeckDetails {
   revision: string
   name: string
   description: string
+  /** Os ids como estão no arquivo, também de histórias que não existem. Envie-os de volta ao salvar. */
+  storyIds: string[]
+  /** As histórias ligadas que existem. */
+  stories: { id: string; title: string }[]
   cards: CardDetails[]
 }
 
@@ -26,6 +30,10 @@ export function showDeck(index: Pick<VaultIndexPort, 'item' | 'cardsOf'>, id: st
     .cardsOf(deck.path)
     .sort((a, b) => Date.parse(a.value.created) - Date.parse(b.value.created))
     .map(({ revision, value: { id, front, back, audio } }) => ({ id, revision, front, back, audio }))
-  const { name, description } = deck.value
-  return { id, revision: deck.revision, name, description, cards }
+  const { name, description, stories: storyIds } = deck.value
+  const stories = storyIds.flatMap((storyId) => {
+    const story = findItem(index, 'story', storyId)
+    return story ? [{ id: storyId, title: story.value.title }] : []
+  })
+  return { id, revision: deck.revision, name, description, storyIds, stories, cards }
 }

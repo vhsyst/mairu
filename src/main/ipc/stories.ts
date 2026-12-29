@@ -6,6 +6,7 @@ import { editStory } from '../../application/stories/edit-story'
 import { listStories } from '../../application/stories/list-stories'
 import { markPart } from '../../application/stories/mark-part'
 import { showStory } from '../../application/stories/show-story'
+import { showTodayStories } from '../../application/stories/show-today-stories'
 import type { StoryInput as FileStoryInput } from '../../application/stories/story-content'
 import { createId } from '../../infrastructure/vault/create-id'
 import {
@@ -18,6 +19,7 @@ import {
   type StoryStatusChange,
   type StorySummary,
   type StudyStoryOutcome,
+  type TodayStories,
 } from '../../shared/ipc'
 import type { OpenVault } from '../open-vault'
 import type { ChosenAudios } from './audio'
@@ -44,6 +46,11 @@ export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): voi
   ipcMain.handle(IPC_CHANNELS.listStories, (): StorySummary[] => {
     const { parts } = vaults
     return parts ? listStories(parts.index) : []
+  })
+  ipcMain.handle(IPC_CHANNELS.showTodayStories, (): TodayStories => {
+    const { parts } = vaults
+    if (!parts) return { recommended: null, others: [] }
+    return showTodayStories({ index: parts.index, dayStart: parts.reviewLimits.dayStart, now: creation.now })
   })
   ipcMain.handle(IPC_CHANNELS.showStory, (_event, id: unknown): StoryDetails | null => {
     const { parts } = vaults

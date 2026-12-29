@@ -108,7 +108,7 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     await expect(window.getByRole('dialog')).toHaveCount(0)
 
     const expectDashboard = async () => {
-      await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'MAR', 'Decks'])
+      await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'Histórias', 'MAR', 'Decks'])
       await expect(review()).toContainText('1 card')
       await expect(review()).toContainText('Nada para revisar agora.')
       await expect(listening()).toContainText(/Esta semana.*30 min de MAR\s*3 cards revisados/)
@@ -154,7 +154,7 @@ test('RN-16, RN-24, RN-28, RN-29, RN-35, RN-42: studies from an empty folder and
     expect(await answer(window, '0 de 1', '3', true)).toBe(skipped)
     await expect(window.getByText('Você terminou a revisão de hoje.')).toBeVisible()
     await press(window, 'Início')
-    await expect(titles()).toHaveText(['Deck do dia', 'MAR', 'Decks'])
+    await expect(titles()).toHaveText(['Deck do dia', 'Histórias', 'MAR', 'Decks'])
     expect(readReviews(vault)).toHaveLength(4)
   } finally {
     await close().catch(() => undefined)

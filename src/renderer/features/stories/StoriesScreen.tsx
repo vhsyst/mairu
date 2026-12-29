@@ -1,26 +1,36 @@
 import { Plus } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
-import type { StoryDetails, StorySummary } from '../../../shared/ipc'
+import type { StoryDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
-import { Tag } from '../../components/Tag'
+import { BrowseScreen } from '../decks/BrowseScreen'
 import { useVaultData } from '../vaults/use-vault-data'
-import { LOAD_ERROR, STATUS_NAMES } from './messages'
+import { LOAD_ERROR } from './messages'
+import { StoryCard } from './StoryCard'
 import { StoryEditor } from './StoryEditor'
-import { StoryProgress } from './StoryProgress'
 import { StoryScreen } from './StoryScreen'
 
 /** Da nona em diante, as histórias entram juntas: esperar mais atrasaria a tela. */
 const LAST_DELAYED = 7
 
-type View = { type: 'list' } | { type: 'story'; id: string } | { type: 'editor'; story: StoryDetails | null }
+export type StoriesView =
+  | { type: 'list' }
+  | { type: 'story'; id: string }
+  | { type: 'editor'; story: StoryDetails | null }
+  | { type: 'browse'; storyId: string; deckId: string }
 
 const loadStories = () => window.mairu.stories.list()
 
-/** A lista de histórias, a história aberta ou o editor. */
-export function StoriesScreen() {
-  const [view, setView] = useState<View>({ type: 'list' })
+/** A lista de histórias, a história aberta, o editor ou os cards de um deck da história. */
+export function StoriesScreen({
+  initialView = { type: 'list' },
+  onOpenDeck,
+}: {
+  initialView?: StoriesView
+  onOpenDeck: (id: string) => void
+}) {
+  const [view, setView] = useState(initialView)
   const openList = () => setView({ type: 'list' })
   const openStory = (id: string) => setView({ type: 'story', id })
 
@@ -31,8 +41,11 @@ export function StoriesScreen() {
         id={view.id}
         onClose={openList}
         onEdit={(story) => setView({ type: 'editor', story })}
+        onOpenDeck={onOpenDeck}
+        onBrowse={(deckId) => setView({ type: 'browse', storyId: view.id, deckId })}
       />
     )
+  if (view.type === 'browse') return <BrowseScreen deckId={view.deckId} onClose={() => openStory(view.storyId)} />
   if (view.type === 'editor') {
     const { story } = view
     return <StoryEditor story={story} onSaved={openStory} onCancel={story ? () => openStory(story.id) : openList} />
@@ -74,24 +87,5 @@ function StoryList({ onOpen, onCreate }: { onOpen: (id: string) => void; onCreat
         </ul>
       )}
     </section>
-  )
-}
-
-function StoryCard({ story, onOpen }: { story: StorySummary; onOpen: () => void }) {
-  const finished = story.status === 'finished'
-  return (
-    <button
-      type="button"
-      onClick={onOpen}
-      className={`flex size-full min-h-44 flex-col items-start justify-between gap-7 rounded-card p-5.5 text-left transition-[translate,box-shadow] duration-360 ease-smooth hover:-translate-y-1 hover:shadow-raised sm:p-7 ${finished ? 'bg-soft' : 'bg-surface shadow-rest'}`}
-    >
-      <span className="flex max-w-full flex-col items-start gap-3">
-        <Tag tone={finished ? 'surface' : 'soft'}>{STATUS_NAMES[story.status]}</Tag>
-        <span className="max-w-full text-[1.375rem] leading-tight font-semibold tracking-tight break-words">
-          {story.title}
-        </span>
-      </span>
-      <StoryProgress {...story} />
-    </button>
   )
 }

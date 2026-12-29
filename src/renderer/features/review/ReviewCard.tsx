@@ -17,13 +17,14 @@ const LONG_TEXT = 140
  */
 export function ReviewCard({
   card,
-  deckName,
+  tag,
   flipped,
   onFlip,
   onLeave,
 }: {
-  card: Card
-  deckName: string
+  card: Pick<Card, 'front' | 'back'>
+  /** A etiqueta da frente. */
+  tag: string
   flipped: boolean
   onFlip: () => void
   onLeave: (element: HTMLElement) => void
@@ -55,7 +56,7 @@ export function ReviewCard({
         className={`grid transition-transform duration-420 ease-smooth transform-3d ${flipped ? 'rotate-y-180' : ''}`}
       >
         <div inert={flipped} className={`bg-surface ${FACE}`}>
-          <Tag>{deckName}</Tag>
+          <Tag>{tag}</Tag>
           <Side sideRef={frontRef} name="Frente" text={card.front} empty="Só áudio" />
           <div className="flex h-12 items-center">
             {!flipped && (

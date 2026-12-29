@@ -9,6 +9,7 @@ export const IPC_CHANNELS = {
   dismissVaultProblem: 'vaults:dismiss-problem',
   chooseAudio: 'audio:choose',
   listStories: 'stories:list',
+  showTodayStories: 'stories:today',
   showStory: 'stories:show',
   createStory: 'stories:create',
   editStory: 'stories:edit',
@@ -100,6 +101,8 @@ export interface DeckSummary {
   id: string
   name: string
   cards: number
+  /** Quantas histórias ligadas existem no vault. */
+  stories: number
 }
 
 export interface CardDetails {
@@ -117,6 +120,10 @@ export interface DeckDetails {
   revision: string
   name: string
   description: string
+  /** Também os de histórias que não existem. Devolva-os ao salvar, para não perder a ligação. */
+  storyIds: string[]
+  /** As histórias ligadas que existem (RN-11). */
+  stories: { id: string; title: string }[]
   cards: CardDetails[]
 }
 
@@ -128,9 +135,11 @@ export interface ChosenAudio {
 
 export type AudioChange = { type: 'keep' } | { type: 'remove' } | { type: 'replace'; chosenId: string }
 
-export interface DeckText {
+export interface DeckInput {
   name: string
   description: string
+  /** Ids das histórias ligadas. */
+  stories: string[]
 }
 
 export interface CardText {
@@ -167,6 +176,13 @@ export interface StorySummary {
   currentPart: number | null
 }
 
+export interface TodayStories {
+  /** A história recomendada (RN-07). `null` se o vault não tem histórias. */
+  recommended: StorySummary | null
+  /** Todas as demais, na ordem da lista. */
+  others: StorySummary[]
+}
+
 export interface StoryPart {
   /** `null` se a parte ainda não tem marcador no arquivo. */
   id: string | null
@@ -184,6 +200,8 @@ export interface StoryDetails extends StorySummary {
   parts: StoryPart[]
   /** Quantos grifos e post-its ela tem. */
   notes: number
+  /** Os decks ligados a ela, em ordem alfabética (RN-11). */
+  decks: Pick<DeckSummary, 'id' | 'name' | 'cards'>[]
 }
 
 export interface StoryInput {
@@ -337,6 +355,8 @@ export interface MairuApi {
   stories: {
     /** Em andamento primeiro e concluídas no fim. */
     list(): Promise<StorySummary[]>
+    /** O que o painel mostra. */
+    today(): Promise<TodayStories>
     /** `null` se a história não existe mais. */
     show(id: string): Promise<StoryDetails | null>
     create(input: StoryInput): Promise<SaveStoryOutcome>
@@ -356,8 +376,8 @@ export interface MairuApi {
     list(): Promise<DeckSummary[]>
     /** `null` se o deck não existe mais. */
     show(id: string): Promise<DeckDetails | null>
-    create(text: DeckText): Promise<SaveOutcome>
-    edit(id: string, revision: string, text: DeckText): Promise<SaveOutcome>
+    create(input: DeckInput): Promise<SaveOutcome>
+    edit(id: string, revision: string, input: DeckInput): Promise<SaveOutcome>
     /** Exclui também os cards. `cards` é a quantidade mostrada na confirmação (RN-15). */
     delete(id: string, cards: number): Promise<DeleteOutcome>
   }

@@ -36,7 +36,7 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     const review = () => window.getByRole('region', { name: 'Revisão' })
 
     // Um vault vazio: nada a revisar, e os decks a um passo.
-    await expect(titles()).toHaveText(['Deck do dia', 'MAR', 'Decks'])
+    await expect(titles()).toHaveText(['Deck do dia', 'Histórias', 'MAR', 'Decks'])
     await expect(review()).toContainText('Nada para revisar agora.')
     await expect(review().getByRole('button')).toHaveCount(0)
     await screenshot(window, 'dashboard-empty', true)
@@ -59,7 +59,7 @@ test('RF-01, RF-02, RNF-06, RNF-07: shows what to study today and starts it in o
     await expect(window.getByText('1 de 2')).toBeVisible()
     await press(window, 'Início')
 
-    await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'MAR', 'Decks'])
+    await expect(titles()).toHaveText(['Rever hoje', 'Deck do dia', 'Histórias', 'MAR', 'Decks'])
     await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setSize(480, 700))
     await expect.poll(() => window.evaluate('window.innerWidth')).toBeLessThanOrEqual(480)
     await expect

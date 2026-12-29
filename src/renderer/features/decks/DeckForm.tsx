@@ -2,9 +2,14 @@ import { type FormEvent, useState } from 'react'
 import type { DeckDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { Checkbox } from '../../components/Checkbox'
 import { SAVE_ERROR } from '../../components/failure-messages'
 import { TextArea, TextField } from '../../components/TextField'
+import { LOAD_ERROR as STORIES_ERROR } from '../stories/messages'
+import { useVaultData } from '../vaults/use-vault-data'
 import { describeSaveFailure } from './messages'
+
+const loadStories = () => window.mairu.stories.list()
 
 /** Cria um deck, ou edita `deck` como ele estava ao abrir o formulário. */
 export function DeckForm({
@@ -20,6 +25,9 @@ export function DeckForm({
   const [original] = useState(deck)
   const [name, setName] = useState(deck?.name ?? '')
   const [description, setDescription] = useState(deck?.description ?? '')
+  /** Inclui os ids de histórias que não existem, para a ligação não se perder ao salvar. */
+  const [linked, setLinked] = useState(deck?.storyIds ?? [])
+  const stories = useVaultData(loadStories)
   const [message, setMessage] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -29,10 +37,10 @@ export function DeckForm({
     setSaving(true)
     setMessage('')
     try {
-      const text = { name, description }
+      const input = { name, description, stories: linked }
       const result = original
-        ? await window.mairu.decks.edit(original.id, original.revision, text)
-        : await window.mairu.decks.create(text)
+        ? await window.mairu.decks.edit(original.id, original.revision, input)
+        : await window.mairu.decks.create(input)
       if (result.status === 'saved') onSaved(result.id)
       else setMessage(describeSaveFailure(result))
     } catch {
@@ -59,6 +67,28 @@ export function DeckForm({
         value={description}
         onChange={(event) => setDescription(event.target.value)}
       />
+      {stories.status === 'failed' && <AlertMessage>{STORIES_ERROR}</AlertMessage>}
+      {stories.status === 'ready' && stories.data.length > 0 && (
+        <fieldset className="flex min-w-0 flex-col">
+          <legend className="mb-2 text-sm font-semibold">Histórias ligadas (opcional)</legend>
+          {/* A borda fica por fora, para a barra de rolagem não passar dos cantos. */}
+          <div className="overflow-hidden rounded-note border-[1.5px] border-line-strong">
+            <ul className="flex max-h-52 flex-col overflow-y-auto px-5 py-2 wrap-anywhere">
+              {stories.data.map(({ id, title }) => (
+                <li key={id}>
+                  <Checkbox
+                    label={title}
+                    checked={linked.includes(id)}
+                    onChange={(checked) =>
+                      setLinked((ids) => (checked ? [...ids, id] : ids.filter((other) => other !== id)))
+                    }
+                  />
+                </li>
+              ))}
+            </ul>
+          </div>
+        </fieldset>
+      )}
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap gap-3">
         <Button type="submit" variant="primary" loading={saving}>

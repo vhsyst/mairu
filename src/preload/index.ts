@@ -24,6 +24,7 @@ const api: MairuApi = {
   },
   stories: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listStories),
+    today: () => ipcRenderer.invoke(IPC_CHANNELS.showTodayStories),
     show: (id) => ipcRenderer.invoke(IPC_CHANNELS.showStory, id),
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createStory, input),
     edit: (id, revision, input) => ipcRenderer.invoke(IPC_CHANNELS.editStory, id, revision, input),
@@ -38,8 +39,8 @@ const api: MairuApi = {
   decks: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listDecks),
     show: (id) => ipcRenderer.invoke(IPC_CHANNELS.showDeck, id),
-    create: (text) => ipcRenderer.invoke(IPC_CHANNELS.createDeck, text),
-    edit: (id, revision, text) => ipcRenderer.invoke(IPC_CHANNELS.editDeck, id, revision, text),
+    create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createDeck, input),
+    edit: (id, revision, input) => ipcRenderer.invoke(IPC_CHANNELS.editDeck, id, revision, input),
     delete: (id, cards) => ipcRenderer.invoke(IPC_CHANNELS.deleteDeck, id, cards),
   },
   cards: {

@@ -11,6 +11,8 @@ import { editCard } from '../src/application/decks/edit-card'
 import { editDeck } from '../src/application/decks/edit-deck'
 import { listDecks } from '../src/application/decks/list-decks'
 import { type DeckDetails, showDeck } from '../src/application/decks/show-deck'
+import { createStory } from '../src/application/stories/create-story'
+import { showStory } from '../src/application/stories/show-story'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -54,8 +56,8 @@ afterEach(async () => {
   rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 })
 
-const addDeck = async (name = 'Verbs') => {
-  const result = await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name, description: '' }))
+const addDeck = async (name = 'Verbs', stories: string[] = []) => {
+  const result = await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name, description: '', stories }))
   if (result.status !== 'saved') throw new Error(result.status)
   return result.id
 }
@@ -106,7 +108,7 @@ describe('decks', () => {
 
     const path = pathOf(verbs)
     const { revision } = deckOf(verbs)
-    const edit = { id: verbs, revision, name: 'Verbos', description: '**Todos**' }
+    const edit = { id: verbs, revision, name: 'Verbos', description: '**Todos**', stories: [] }
     expect(await vaults.run((deps) => editDeck(deps, edit))).toEqual({ status: 'saved', id: verbs })
     expect(deckOf(verbs)).toMatchObject({ name: 'Verbos', description: '**Todos**', cards: [{ front: 'climb' }] })
     expect(pathOf(verbs)).toBe(path)
@@ -115,8 +117,37 @@ describe('decks', () => {
     await expectIndexMatchesFiles()
   })
 
+  it('RF-23, RN-11: links a deck to stories, ignores the ones that are gone and keeps their ids', async () => {
+    const storyInput = { audio: { type: 'keep' as const }, parts: [{ id: null, text: 'One.', audio: { type: 'keep' as const } }] }
+    const addStory = async (title: string) => {
+      const result = await vaults.run((deps) => createStory({ ...deps, ...creation }, { title, ...storyInput }))
+      if (result.status !== 'saved') throw new Error(result.status)
+      return result.id
+    }
+    const [keeper, train] = [await addStory('The Keeper'), await addStory('Night Train')]
+    const verbs = await addDeck('Verbs', [keeper, keeper, 'zzzzzzzzzzzz'])
+    // Um id novo só entra se a história existir.
+    expect(deckOf(verbs)).toMatchObject({ storyIds: [keeper], stories: [{ id: keeper, title: 'The Keeper' }] })
+    await addCard(verbs, 'climb')
+    expect(showStory(index, keeper)?.decks).toEqual([{ id: verbs, name: 'Verbs', cards: 1 }])
+    expect(showStory(index, train)?.decks).toEqual([])
+
+    // A ligação com uma história que ainda não chegou pelo git.
+    const path = pathOf(verbs)
+    writeFileSync(path, readFileSync(path, 'utf8').replace(/^stories:.*$/m, `stories: [${keeper}, zzzzzzzzzzzz]`))
+    await vaults.refresh()
+    expect(deckOf(verbs)).toMatchObject({ storyIds: [keeper, 'zzzzzzzzzzzz'], stories: [{ id: keeper }] })
+    expect(listDecks(index)).toMatchObject([{ name: 'Verbs', stories: 1 }])
+
+    const { revision, name, description, storyIds } = deckOf(verbs)
+    const stories = [...storyIds.filter((id) => id !== keeper), train]
+    await vaults.run((deps) => editDeck(deps, { id: verbs, revision, name, description, stories }))
+    expect(deckOf(verbs)).toMatchObject({ storyIds: ['zzzzzzzzzzzz', train], stories: [{ id: train }] })
+    await expectIndexMatchesFiles()
+  })
+
   it('refuses an empty name', async () => {
-    const result = await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name: ' ', description: '' }))
+    const result = await vaults.run((deps) => createDeck({ ...deps, ...creation }, { name: ' ', description: '', stories: [] }))
     expect(result).toEqual({ status: 'refused', reason: 'empty-name' })
     expect(existsSync(join(root, 'decks'))).toBe(false)
   })

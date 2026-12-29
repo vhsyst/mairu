@@ -14,11 +14,13 @@ export interface StoryDetails extends StorySummary {
   parts: StoryPart[]
   /** Quantos grifos e post-its ela tem. */
   notes: number
+  /** Os decks ligados a ela, em ordem alfabética (RN-11). */
+  decks: { id: string; name: string; cards: number }[]
 }
 
 /** `null` se a história não existe mais. */
 export function showStory(
-  index: Pick<VaultIndexPort, 'item' | 'notesOf' | 'storyEvents'>,
+  index: Pick<VaultIndexPort, 'cardCounts' | 'item' | 'items' | 'notesOf' | 'storyEvents'>,
   id: string,
 ): StoryDetails | null {
   const story = findItem(index, 'story', id)
@@ -38,5 +40,16 @@ export function showStory(
     status,
     read,
     currentPart,
+    decks: decksOf(index, id),
   }
+}
+
+function decksOf(index: Pick<VaultIndexPort, 'cardCounts' | 'items'>, storyId: string): StoryDetails['decks'] {
+  const linked = index.items('deck').filter(({ value }) => value.stories.includes(storyId))
+  if (linked.length === 0) return []
+  const counts = index.cardCounts()
+  const { compare } = new Intl.Collator('pt-BR', { numeric: true })
+  return linked
+    .map(({ path, value: { id, name } }) => ({ id, name, cards: counts.get(path) ?? 0 }))
+    .sort((a, b) => compare(a.name, b.name))
 }

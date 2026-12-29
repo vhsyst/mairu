@@ -4,6 +4,7 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { countStories } from '../stories/messages'
 import { DeckForm } from './DeckForm'
 import { DeckScreen } from './DeckScreen'
 import { countCards, LOAD_ERROR } from './messages'
@@ -15,10 +16,23 @@ const LAST_DELAYED = 7
 const loadDecks = () => window.mairu.decks.list()
 
 /** A lista de decks ou o deck aberto. */
-export function DecksScreen() {
-  const [openDeckId, setOpenDeckId] = useState<string | null>(null)
+export function DecksScreen({
+  initialDeckId = null,
+  onOpenStory,
+}: {
+  initialDeckId?: string | null
+  onOpenStory: (id: string) => void
+}) {
+  const [openDeckId, setOpenDeckId] = useState(initialDeckId)
   if (openDeckId !== null)
-    return <DeckScreen key={openDeckId} id={openDeckId} onClose={() => setOpenDeckId(null)} />
+    return (
+      <DeckScreen
+        key={openDeckId}
+        id={openDeckId}
+        onClose={() => setOpenDeckId(null)}
+        onOpenStory={onOpenStory}
+      />
+    )
   return <DeckList onOpen={setOpenDeckId} />
 }
 
@@ -45,7 +59,7 @@ function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
       )}
       {decks.status === 'ready' && decks.data.length > 0 && (
         <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {decks.data.map(({ id, name, cards }, index) => (
+          {decks.data.map(({ id, name, cards, stories }, index) => (
             <li
               key={id}
               style={{ '--order': Math.min(index, LAST_DELAYED) } as CSSProperties}
@@ -61,7 +75,7 @@ function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
                 </span>
                 <span className="flex max-w-full flex-col gap-1.5">
                   <span className="text-[1.375rem] leading-tight font-semibold tracking-tight break-words">{name}</span>
-                  <span className="text-ink-2">{countCards(cards)}</span>
+                  <span className="text-ink-2">{stories > 0 ? `${countCards(cards)} · ${countStories(stories)}` : countCards(cards)}</span>
                 </span>
               </button>
             </li>

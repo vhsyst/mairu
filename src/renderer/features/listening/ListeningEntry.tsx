@@ -16,7 +16,7 @@ export function ListeningEntry({
   return (
     <Card
       aria-labelledby={data ? 'listening-entry-title' : undefined}
-      className="animate-rise flex min-h-85 flex-col gap-5 [--order:1] lg:col-span-5"
+      className="animate-rise flex min-h-60 flex-col gap-5 [--order:2] lg:col-span-full"
     >
       {data && (
         <>
@@ -27,8 +27,8 @@ export function ListeningEntry({
             </div>
             <Button onClick={onOpen}>Ver sessões</Button>
           </div>
-          <PeriodStats period={data.summary.week} />
-          <div className="mt-auto">
+          <div className="grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-10">
+            <PeriodStats period={data.summary.week} />
             <WeekChart days={minutesByDay(data.summary.week.start, data.sessions)} today={data.summary.today} />
           </div>
         </>

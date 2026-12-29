@@ -1,4 +1,4 @@
-import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ArrowLeft, BookOpen, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { CardDetails, DeckDetails } from '../../../shared/ipc'
@@ -10,6 +10,7 @@ import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { IconButton } from '../../components/IconButton'
+import { LinkPill } from '../../components/LinkPill'
 import { MarkdownText } from '../../components/MarkdownText'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
@@ -27,7 +28,15 @@ type Action =
   | { type: 'edit-card' | 'delete-card'; card: CardDetails }
 
 /** Todos os cards do deck, frente e verso (RF-25). */
-export function DeckScreen({ id, onClose }: { id: string; onClose: () => void }) {
+export function DeckScreen({
+  id,
+  onClose,
+  onOpenStory,
+}: {
+  id: string
+  onClose: () => void
+  onOpenStory: (id: string) => void
+}) {
   const load = useCallback(() => window.mairu.decks.show(id), [id])
   const result = useVaultData(load)
   const deck = result.status === 'ready' ? result.data : null
@@ -64,6 +73,15 @@ export function DeckScreen({ id, onClose }: { id: string; onClose: () => void })
           )}
         </div>
         {deck?.description && <MarkdownText>{deck.description}</MarkdownText>}
+        {deck && deck.stories.length > 0 && (
+          <ul aria-label="Histórias do deck" className="flex flex-wrap gap-3">
+            {deck.stories.map(({ id, title }) => (
+              <li key={id} className="flex max-w-full min-w-0">
+                <LinkPill icon={BookOpen} name={title} onOpen={() => onOpenStory(id)} />
+              </li>
+            ))}
+          </ul>
+        )}
         {deck && deck.cards.length > 0 && <p className="text-ink-2">{countCards(deck.cards.length)}</p>}
       </header>
       {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
