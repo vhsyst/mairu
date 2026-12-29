@@ -14,20 +14,21 @@ import {
   VAULT_END,
 } from './generate-vault.ts'
 import { indexPathOf } from '../../src/infrastructure/index/index-path.ts'
-import type { AnswerResult, CreateResult, LaunchRequest, LaunchResult } from './launch-app.ts'
+import type { AnswerResult, CreateResult, LaunchRequest, LaunchResult, StoriesResult } from './launch-app.ts'
 import { median, percentile } from './stats.ts'
 
 // Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
-//      npm run perf -- open              só uma: rebuild, open, pull, create, answer ou listening
+//      npm run perf -- open              só uma: rebuild, open, pull, create, answer, listening ou stories
 //      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
 
-const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening']
+const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening', 'stories']
 const RUNS = 10
 const QUICK_REBUILD_RUNS = 3
 const CHANGED_CARDS = 200
 const CREATED_CARDS = 50
 const ANSWERED_CARDS = 50
 const LISTENING_RUNS = 50
+const STORY_RUNS = 50
 
 const args = process.argv.slice(2)
 const full = args.includes('--full')
@@ -126,6 +127,7 @@ if (shouldRun('pull')) measurePull()
 if (shouldRun('create')) measureCreate()
 if (shouldRun('answer')) measureAnswer()
 if (shouldRun('listening')) measureListening()
+if (shouldRun('stories')) measureStories()
 
 function measureRebuild(): void {
   const rebuilds = measure(full ? RUNS : QUICK_REBUILD_RUNS, removeIndex)
@@ -224,6 +226,12 @@ function measureListening(): void {
     rmSync(path, { force: true })
   }
   writeFileSync(marker, signature)
+}
+
+function measureStories(): void {
+  const { list, story } = runApp<StoriesResult>({ userData: prepareUserData(), openStories: STORY_RUNS })
+  report('Abrir a lista de histórias', 300, list)
+  report('Abrir uma história', 300, story)
 }
 
 /** As revisões do último mês gerado, como se fossem do mês atual. */

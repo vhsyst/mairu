@@ -19,6 +19,8 @@ export interface LaunchRequest {
   answerCards?: number
   /** Quantas vezes abrir a tela do MAR. Vale o mesmo do `createCards`. */
   openListening?: number
+  /** Quantas vezes abrir a lista de histórias e uma história. Vale o mesmo do `createCards`. */
+  openStories?: number
   /** Espera o painel ser desenhado, em vez de medir só o vault. Vale o mesmo do `createCards`. */
   showDashboard?: boolean
 }
@@ -28,6 +30,13 @@ export interface AnswerResult {
   flip: number[]
   /** Do clique na nota até o próximo card ser desenhado. */
   answer: number[]
+}
+
+export interface StoriesResult {
+  /** Do clique em “Histórias” até a lista ser desenhada. */
+  list: number[]
+  /** Do clique em uma história até o texto e os grifos dela serem desenhados. */
+  story: number[]
 }
 
 export interface CreateResult {
@@ -148,6 +157,52 @@ async function openListening(count: number): Promise<number[]> {
   return result
 }
 
+/** Roda dentro da página. Cada vez abre uma história diferente. */
+async function openStories(count: number): Promise<StoriesResult> {
+  // Os scripts são compilados sem os tipos do navegador.
+  type Element = { textContent: string; click(): void }
+  const page = globalThis as unknown as {
+    document: { querySelectorAll(selector: string): Iterable<Element> }
+    requestAnimationFrame(callback: () => void): void
+  }
+  const frame = () => new Promise<void>((resolve) => page.requestAnimationFrame(resolve))
+  const waitFor = async (selector: string, text = ''): Promise<Element[]> => {
+    const limit = performance.now() + 30_000
+    while (performance.now() < limit) {
+      const found = [...page.document.querySelectorAll(selector)].filter(({ textContent }) => textContent.includes(text))
+      if (found.length > 0) return found
+      await frame()
+    }
+    throw new Error(`“${selector}” com “${text}” não apareceu`)
+  }
+  const clickAndWait = async (element: Element, ...selectors: string[]): Promise<number> => {
+    // Deixa terminar o que ficou da ação anterior.
+    for (let settled = 0; settled < 5; settled++) await frame()
+    const start = performance.now()
+    element.click()
+    for (const selector of selectors) await waitFor(selector)
+    // O quadro seguinte só começa depois de este ser desenhado.
+    await frame()
+    return performance.now() - start
+  }
+
+  const cards = 'section[aria-labelledby=stories-title] li button'
+  const result: StoriesResult = { list: [], story: [] }
+  // O primeiro é descartado, como nas outras operações.
+  for (let run = 0; run <= count; run++) {
+    await waitFor('h2', 'Deck do dia')
+    const list = await clickAndWait((await waitFor('nav button', 'Histórias'))[0]!, cards)
+    const stories = await waitFor(cards)
+    const card = stories[(run * 7) % stories.length]!
+    const story = await clickAndWait(card, '[data-part-text]', 'ul[aria-labelledby=highlights-title] li')
+    ;(await waitFor('nav button', 'Início'))[0]!.click()
+    if (run === 0) continue
+    result.list.push(list)
+    result.story.push(story)
+  }
+  return result
+}
+
 /** Roda dentro da página. Devolve o instante em que o painel ficou completo na tela. */
 async function showDashboard(): Promise<number> {
   // Os scripts são compilados sem os tipos do navegador.
@@ -229,6 +284,11 @@ app.once('browser-window-created', (_event, window) => {
       }
       if (request.openListening) {
         const script = `(${openListening.toString()})(${request.openListening})`
+        writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
+        return app.exit(0)
+      }
+      if (request.openStories) {
+        const script = `(${openStories.toString()})(${request.openStories})`
         writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
         return app.exit(0)
       }

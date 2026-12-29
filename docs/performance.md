@@ -10,6 +10,7 @@ Usado pela skill `performance`. As metas valem para o p95, com o vault de teste 
 | Virar um card | 100 ms | RNF-03 |
 | Responder um card e ver o próximo | 150 ms | proposta |
 | Criar um card, sem áudio | 200 ms | proposta |
+| Abrir a lista de histórias | 300 ms | proposta na T-26 |
 | Abrir uma história | 300 ms | proposta |
 | Começar a tocar um áudio | 300 ms | proposta |
 | Trocar de vault, com índice pronto | 2.000 ms | proposta, viável na T-04 |
@@ -20,11 +21,12 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 
 ## Como medir
 
-`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`, `stories`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até o painel ser desenhado, com o deck do dia e o MAR. Até a T-15, ia só até a janela carregar e o vault ser lido.
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
+- "Abrir uma história" vai do clique na lista até o texto e os grifos serem desenhados.
 - O resumo de MAR é medido com um mês cheio: a medição copia para o mês atual as revisões do último mês gerado e as apaga no fim.
 - Com 10 execuções, o p95 é a mais lenta delas.
 - O índice é atualizado em um worker. "blocked" é a maior pausa do processo principal nesse tempo, que travaria a janela.
@@ -67,3 +69,13 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-18 | a mesma | Virar um card (50 vezes) | 27 ms | 27 ms | sim | Com o giro do card |
 | 2026-12-28 | T-18 | a mesma | Responder um card e ver o próximo (50 vezes) | 94 ms | 94 ms | sim | Com a animação de saída |
 | 2026-12-28 | T-18 | a mesma | Abrir o resumo de MAR (50 vezes) | 127 ms | 155 ms | sim | Outra medição no mesmo dia deu 172 ms |
+| 2026-12-28 | T-26 | a mesma | Refazer o índice do zero (3 vezes) | 9.820 ms | 9.828 ms | sim | Com os eventos das histórias no índice, desde a T-19 |
+| 2026-12-28 | T-26 | a mesma | Abrir o app até o painel, com índice pronto (10 vezes) | 1.220 ms | 1.369 ms | sim | Com a história recomendada no painel |
+| 2026-12-28 | T-26 | a mesma | Só o vault, com índice pronto (10 vezes) | 852 ms | 980 ms | sim |  |
+| 2026-12-28 | T-26 | a mesma | Abrir o vault com 200 cards editados e revisados (10 vezes) | 1.240 ms | 1.419 ms | sem meta |  |
+| 2026-12-28 | T-26 | a mesma | Criar um card, sem áudio (50 vezes) | 118 ms | 138 ms | sim | Era 89 ms (p95) na T-18. Causa não investigada |
+| 2026-12-28 | T-26 | a mesma | Virar um card (50 vezes) | 27 ms | 27 ms | sim |  |
+| 2026-12-28 | T-26 | a mesma | Responder um card e ver o próximo (50 vezes) | 81 ms | 94 ms | sim |  |
+| 2026-12-28 | T-26 | a mesma | Abrir o resumo de MAR (50 vezes) | 114 ms | 136 ms | sim |  |
+| 2026-12-28 | T-26 | a mesma | Abrir a lista de histórias (50 vezes) | 162 ms | 175 ms | sim | Primeira medição, com 500 histórias |
+| 2026-12-28 | T-26 | a mesma | Abrir uma história (50 vezes) | 65 ms | 73 ms | sim | Primeira medição, com 3 a 8 partes e 4 grifos |
