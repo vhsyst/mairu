@@ -30,6 +30,7 @@ Ficam em `.ai/skills/<nome>/SKILL.md`. Antes de executar uma, leia o arquivo int
 |---|---|
 | `build` | Gerar uma versão validada: testes, verificações, build e instalador |
 | `commit` | Organizar as mudanças em commits claros, em inglês e sem coautoria |
+| `release` | Publicar uma versão no GitHub: tag, notas e instaladores. Só o usuário a chama |
 | `security` | Procurar vulnerabilidades em pacotes e no código, e sugerir correções |
 | `performance` | Medir tempos e otimizar até a meta |
 | `review-frontend` | Revisar a organização do código e as boas práticas de frontend |
