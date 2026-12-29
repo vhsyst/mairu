@@ -2,7 +2,7 @@ import type { Rating } from '../../domain/history/history-event'
 import { formatDateTime } from '../../domain/vaults/date-time'
 import { findItem } from '../vaults/find-item'
 import type { VaultIndexPort } from '../ports'
-import { type HistoryProblem, recordEvent, type RecordEventDeps } from './record-event'
+import { type HistoryProblem, recordEvent, type RecordEventDeps } from '../history/record-event'
 
 export type AnswerOutcome =
   /** `answerId` serve para desfazer. */

@@ -1,5 +1,5 @@
 import { formatDateTime } from '../../domain/vaults/date-time'
-import { type HistoryProblem, recordEvent, type RecordEventDeps } from './record-event'
+import { type HistoryProblem, recordEvent, type RecordEventDeps } from '../history/record-event'
 
 export type UndoOutcome = { status: 'undone' } | HistoryProblem
 
