@@ -4,10 +4,12 @@ import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AudioChange } from '../src/application/audio/item-audio'
 import { createDeck } from '../src/application/decks/create-deck'
+import { changeStoryStatus, type StoryStatusChange } from '../src/application/stories/change-story-status'
 import { createStory } from '../src/application/stories/create-story'
 import { deleteStory } from '../src/application/stories/delete-story'
 import { editStory } from '../src/application/stories/edit-story'
 import { listStories } from '../src/application/stories/list-stories'
+import { markPart } from '../src/application/stories/mark-part'
 import { showStory, type StoryDetails } from '../src/application/stories/show-story'
 import type { PartInput, StoryInput } from '../src/application/stories/story-content'
 import type { StoryHistoryEvent } from '../src/domain/history/history-event'
@@ -94,6 +96,23 @@ const addNote = (story: string, content?: string) => {
   const id = createId()
   const text = `---\nid: ${id}\ntype: sticky\ncreated: 2026-12-28T10:00:00-03:00\n---\n\nNota.\n`
   writeFileSync(join(notes, `${id}.md`), content ?? text)
+}
+/** Uma história sem marcadores, com o id `k3f9a1b2c3d4`. */
+const writeByHand = async () => {
+  const path = join(root, 'stories/tale-k3f9a1b2c3d4')
+  mkdirSync(path, { recursive: true })
+  const text = '---\nid: k3f9a1b2c3d4\ntitle: Tale\ncreated: 2026-12-28T10:00:00-03:00\n---\n\nBy hand.\n'
+  writeFileSync(join(path, 'story.md'), text)
+  await vaults.refresh()
+}
+const mark = (story: StoryDetails, position: number, read = true) =>
+  vaults.run((deps) => markPart({ ...deps, ...creation }, { ...story, position, read }))
+const changeStatus = (story: StoryDetails, change: StoryStatusChange) =>
+  vaults.run((deps) => changeStoryStatus({ ...deps, ...creation }, { ...story, change }))
+const eventTypes = (id: string) => index.storyEvents(id).map(({ type }) => type)
+const historyFile = () => {
+  const month = join(root, 'history', '2026-12')
+  return join(month, readdirSync(month)[0]!)
 }
 
 async function expectIndexMatchesFiles() {
@@ -191,11 +210,7 @@ describe('edit', () => {
   })
 
   it('gives an id to a part written by hand, without a marker', async () => {
-    const path = join(root, 'stories/tale-k3f9a1b2c3d4')
-    mkdirSync(path, { recursive: true })
-    const text = '---\nid: k3f9a1b2c3d4\ntitle: Tale\ncreated: 2026-12-28T10:00:00-03:00\n---\n\nBy hand.\n'
-    writeFileSync(join(path, 'story.md'), text)
-    await vaults.refresh()
+    await writeByHand()
     expect(storyOf('k3f9a1b2c3d4').parts).toEqual([{ id: null, audio: null, text: 'By hand.' }])
     await change('k3f9a1b2c3d4', () => ({ title: 'The Tale' }))
     expect(storyOf('k3f9a1b2c3d4').parts).toEqual([
@@ -241,5 +256,99 @@ describe('list', () => {
     for (const title of ['reading 1', 'reading 2']) await record(ids.get(title)!, 'story_started')
     const expected = ['reading 2', 'reading 1', 'new 1', 'new 2', 'finished 2', 'finished 1']
     expect(listStories(index).map(({ title }) => title)).toEqual(expected)
+  })
+})
+
+describe('read', () => {
+  const twoParts = { parts: [part('One.'), part('Two.')] }
+  const SAVED = { status: 'saved' }
+  const CHANGED = { status: 'changed-outside' }
+
+  it('RF-11, RN-03: marks and unmarks parts, and the first one starts the story', async () => {
+    const id = await addStory(twoParts)
+    expect(await mark(storyOf(id), 0)).toEqual(SAVED)
+    expect(storyOf(id)).toMatchObject({ status: 'reading', read: [true, false], currentPart: 1 })
+    expect(await mark(storyOf(id), 0, false)).toEqual(SAVED)
+    expect(storyOf(id)).toMatchObject({ status: 'reading', read: [false, false], currentPart: 0 })
+    await index.rebuild()
+    expect(eventTypes(id)).toEqual(['part_read', 'part_unread'])
+  })
+
+  it('RN-02 to RN-05: starts, finishes, reopens and reads again, only from the right status', async () => {
+    const id = await addStory(twoParts)
+    const refused = async (...changes: StoryStatusChange[]) => {
+      for (const change of changes) expect(await changeStatus(storyOf(id), change)).toEqual(CHANGED)
+    }
+    await refused('finish', 'reopen', 'reread')
+    expect(await changeStatus(storyOf(id), 'start')).toEqual(SAVED)
+    await refused('start', 'reopen', 'reread')
+    await mark(storyOf(id), 0)
+    expect(await changeStatus(storyOf(id), 'finish')).toEqual(SAVED)
+    await refused('start', 'finish')
+    expect(await changeStatus(storyOf(id), 'reopen')).toEqual(SAVED)
+    expect(storyOf(id)).toMatchObject({ status: 'reading', read: [true, false] })
+    await changeStatus(storyOf(id), 'finish')
+    expect(await changeStatus(storyOf(id), 'reread')).toEqual(SAVED)
+    expect(storyOf(id)).toMatchObject({ status: 'reading', read: [false, false], currentPart: 0 })
+  })
+
+  it('RN-05: marking a part does not reopen a finished story', async () => {
+    const id = await addStory(twoParts)
+    await record(id, 'story_finished')
+    expect(await mark(storyOf(id), 1)).toEqual(SAVED)
+    expect(storyOf(id)).toMatchObject({ status: 'finished', read: [false, true] })
+  })
+
+  it('records a double click once', async () => {
+    const id = await addStory(twoParts)
+    const story = storyOf(id)
+    expect(await Promise.all([mark(story, 0), mark(story, 0)])).toEqual([SAVED, CHANGED])
+    const reading = storyOf(id)
+    const finishing = [changeStatus(reading, 'finish'), changeStatus(reading, 'finish')]
+    expect(await Promise.all(finishing)).toEqual([SAVED, CHANGED])
+    expect(eventTypes(id)).toEqual(['part_read', 'story_finished'])
+  })
+
+  it('refuses when the story or its history changed after the screen read it', async () => {
+    const id = await addStory(twoParts)
+    const story = storyOf(id)
+    await record(id, 'story_started')
+    expect(await mark(story, 0)).toEqual(CHANGED)
+    const started = storyOf(id)
+    writeFileSync(pathOf(id), readFileSync(pathOf(id), 'utf8').replace('One.', 'Outside.'))
+    await vaults.refresh()
+    expect(await mark(started, 0)).toEqual(CHANGED)
+    expect(await changeStatus(started, 'finish')).toEqual(CHANGED)
+    expect(eventTypes(id)).toEqual(['story_started'])
+  })
+
+  it('saves the id of a part written by hand before recording that it was read', async () => {
+    await writeByHand()
+    expect(await mark(storyOf('k3f9a1b2c3d4'), 0)).toEqual(SAVED)
+    const { parts, read } = storyOf('k3f9a1b2c3d4')
+    expect(parts[0]!.id).toMatch(/^[a-z0-9]{12}$/)
+    expect(read).toEqual([true])
+    expect(readFileSync(pathOf('k3f9a1b2c3d4'), 'utf8')).toContain(`<!-- part: ${parts[0]!.id} -->`)
+    await expectIndexMatchesFiles()
+    expect(storyOf('k3f9a1b2c3d4').read).toEqual([true])
+  })
+
+  it('records nothing when the id of the part cannot be saved', async () => {
+    await writeByHand()
+    const text = readFileSync(pathOf('k3f9a1b2c3d4'), 'utf8').replace('By hand.', 'Outside.')
+    writeFileSync(pathOf('k3f9a1b2c3d4'), text)
+    expect(await mark(storyOf('k3f9a1b2c3d4'), 0)).toEqual(CHANGED)
+    expect(eventTypes('k3f9a1b2c3d4')).toEqual([])
+    expect(readFileSync(pathOf('k3f9a1b2c3d4'), 'utf8')).toBe(text)
+  })
+
+  it('RN-52: records nothing in a history file with a conflict', async () => {
+    const id = await addStory(twoParts)
+    await changeStatus(storyOf(id), 'start')
+    const conflict = `${readFileSync(historyFile(), 'utf8')}<<<<<<< HEAD\n`
+    writeFileSync(historyFile(), conflict)
+    expect(await mark(storyOf(id), 0)).toMatchObject({ status: 'problem', reason: 'git-conflict' })
+    expect(storyOf(id).read).toEqual([false, false])
+    expect(readFileSync(historyFile(), 'utf8')).toBe(conflict)
   })
 })

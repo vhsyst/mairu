@@ -120,7 +120,8 @@ Agrupe por função do app, com os mesmos nomes em todas as camadas:
 | `vaults` | Criar, abrir e trocar de vault |
 | `decks` | Decks e cards |
 | `review` | Revisão, FSRS e "Rever hoje" |
-| `stories` | Histórias, partes e progresso |
+| `stories` | Histórias, partes, progresso e tamanho do texto |
+| `history` | Eventos do histórico, comuns à revisão e às histórias |
 | `notes` | Grifos e post-its |
 | `listening` | Sessões de MAR e resumo |
 | `audio` | Escolher, copiar e liberar os áudios de cards, histórias e partes |

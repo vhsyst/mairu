@@ -2,11 +2,19 @@ import type { StorySummary } from '../../../shared/ipc'
 import { describeProgress } from './messages'
 
 /** Um segmento por parte: lida, atual e as que faltam. O texto ao lado diz o mesmo, sem depender da cor. */
-export function StoryProgress({ status, read, currentPart }: Pick<StorySummary, 'status' | 'read' | 'currentPart'>) {
+export function StoryProgress({
+  status,
+  read,
+  currentPart,
+  onCanvas = false,
+}: Pick<StorySummary, 'status' | 'read' | 'currentPart'> & {
+  /** Fora de um card, direto no fundo da tela. */
+  onCanvas?: boolean
+}) {
   const colorOf = (isRead: boolean, index: number) => {
     if (isRead) return 'bg-accent'
     if (status === 'reading' && index === currentPart) return 'bg-mark'
-    return status === 'finished' ? 'bg-surface' : 'bg-soft'
+    return status === 'finished' && !onCanvas ? 'bg-surface' : 'bg-soft'
   }
   return (
     <span className="flex w-full flex-col gap-2">

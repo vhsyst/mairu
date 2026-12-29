@@ -1,8 +1,10 @@
 import { ipcMain } from 'electron'
+import { changeStoryStatus } from '../../application/stories/change-story-status'
 import { createStory } from '../../application/stories/create-story'
 import { deleteStory } from '../../application/stories/delete-story'
 import { editStory } from '../../application/stories/edit-story'
 import { listStories } from '../../application/stories/list-stories'
+import { markPart } from '../../application/stories/mark-part'
 import { showStory } from '../../application/stories/show-story'
 import type { StoryInput as FileStoryInput } from '../../application/stories/story-content'
 import { createId } from '../../infrastructure/vault/create-id'
@@ -10,13 +12,16 @@ import {
   type DeleteOutcome,
   IPC_CHANNELS,
   type SaveStoryOutcome,
+  type SeenStory,
   type StoryDetails,
   type StoryInput,
+  type StoryStatusChange,
   type StorySummary,
+  type StudyStoryOutcome,
 } from '../../shared/ipc'
 import type { OpenVault } from '../open-vault'
 import type { ChosenAudios } from './audio'
-import { number, text } from './input'
+import { boolean, number, text } from './input'
 import { runItemAction } from './run-item-action'
 
 export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): void {
@@ -56,4 +61,23 @@ export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): voi
     const story = { id: text(id), revision: text(revision), notes: number(notes) }
     return runItemAction<DeleteOutcome>(vaults, (deps) => deleteStory(deps, story))
   })
+  ipcMain.handle(IPC_CHANNELS.markPart, (_event, story: unknown, position: unknown, read: unknown) => {
+    const input = { ...seenStory(story), position: number(position), read: boolean(read) }
+    return runItemAction<StudyStoryOutcome>(vaults, (deps) => markPart({ ...deps, ...creation }, input))
+  })
+  ipcMain.handle(IPC_CHANNELS.changeStoryStatus, (_event, story: unknown, change: unknown) => {
+    const input = { ...seenStory(story), change: statusChange(change) }
+    return runItemAction<StudyStoryOutcome>(vaults, (deps) => changeStoryStatus({ ...deps, ...creation }, input))
+  })
+}
+
+function seenStory(value: unknown): SeenStory {
+  const { id, revision, progressVersion } = value as SeenStory
+  return { id: text(id), revision: text(revision), progressVersion: text(progressVersion) }
+}
+
+function statusChange(value: unknown): StoryStatusChange {
+  if (value !== 'start' && value !== 'finish' && value !== 'reopen' && value !== 'reread')
+    throw new Error('Mudança de estado inválida')
+  return value
 }

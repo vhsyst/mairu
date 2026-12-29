@@ -243,3 +243,15 @@ export interface RecentVaultsPort {
   /** Não toca na pasta do vault (RN-53). */
   remove(path: string): Promise<void>
 }
+
+export interface ReadingSettings {
+  /** Do texto das histórias, em px. */
+  fontSize: number
+}
+
+/** As escolhas de leitura, guardadas nesta máquina e fora dos vaults. */
+export interface ReadingSettingsPort {
+  read(): Promise<ReadingSettings>
+  /** Uma mudança por vez, na ordem dos pedidos. Devolve o que ficou guardado. */
+  update(change: (settings: ReadingSettings) => ReadingSettings): Promise<ReadingSettings>
+}

@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { loadInstallationId } from './installation-id'
+import { ReadingSettingsFile } from './reading-settings-file'
 import { RecentVaultsFile } from './recent-vaults-file'
 
 let folder: string
@@ -51,6 +52,23 @@ describe('recent vaults', () => {
     const path = join(folder, 'recent-vaults.json')
     writeFileSync(path, '[{"path":"relative","name":"x"}]')
     expect(await new RecentVaultsFile(folder).list()).toEqual([])
+    expect(existsSync(`${path}.damaged`)).toBe(true)
+  })
+})
+
+describe('reading settings', () => {
+  it('RF-14: remembers the font size after a restart, and applies fast changes in order', async () => {
+    const settings = new ReadingSettingsFile(folder)
+    expect(await settings.read()).toEqual({ fontSize: 20 })
+    const grow = () => settings.update(({ fontSize }) => ({ fontSize: fontSize + 2 }))
+    await Promise.all([grow(), grow()])
+    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 24 })
+  })
+
+  it('goes back to the default and keeps a copy when the file is damaged', async () => {
+    const path = join(folder, 'reading.json')
+    writeFileSync(path, '{"fontSize":900}')
+    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 20 })
     expect(existsSync(`${path}.damaged`)).toBe(true)
   })
 })

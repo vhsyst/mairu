@@ -1,5 +1,8 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import { IPC_CHANNELS, type MairuApi, type VaultsState } from '../shared/ipc'
+import { IPC_CHANNELS, type MairuApi, type SeenStory, type VaultsState } from '../shared/ipc'
+
+/** A tela passa a história inteira, e o texto dela não precisa ir junto. */
+const seen = ({ id, revision, progressVersion }: SeenStory): SeenStory => ({ id, revision, progressVersion })
 
 const api: MairuApi = {
   vaults: {
@@ -25,6 +28,12 @@ const api: MairuApi = {
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createStory, input),
     edit: (id, revision, input) => ipcRenderer.invoke(IPC_CHANNELS.editStory, id, revision, input),
     delete: (id, revision, notes) => ipcRenderer.invoke(IPC_CHANNELS.deleteStory, id, revision, notes),
+    markPart: (story, position, read) => ipcRenderer.invoke(IPC_CHANNELS.markPart, seen(story), position, read),
+    changeStatus: (story, change) => ipcRenderer.invoke(IPC_CHANNELS.changeStoryStatus, seen(story), change),
+  },
+  reading: {
+    showFontSize: () => ipcRenderer.invoke(IPC_CHANNELS.showFontSize),
+    changeFontSize: (change) => ipcRenderer.invoke(IPC_CHANNELS.changeFontSize, change),
   },
   decks: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listDecks),

@@ -1,4 +1,4 @@
-import type { StoryRefusal, StoryStatus } from '../../../shared/ipc'
+import type { BlockedByFile, StoryRefusal, StoryStatus } from '../../../shared/ipc'
 import { describeBlockedSave } from '../../components/failure-messages'
 
 const REFUSALS: Record<Extract<StoryRefusal, { status: 'refused' }>['reason'], string> = {
@@ -13,6 +13,16 @@ const REFUSALS: Record<Extract<StoryRefusal, { status: 'refused' }>['reason'], s
 
 export function describeSaveFailure(refusal: StoryRefusal): string {
   return refusal.status === 'refused' ? REFUSALS[refusal.reason] : describeBlockedSave(refusal)
+}
+
+export function describeStudyFailure(blocked: BlockedByFile): string {
+  if (blocked.status === 'problem') return describeBlockedSave(blocked)
+  return 'A história mudou ou já foi marcada em outro lugar, e nada foi gravado. Confira e tente de novo.'
+}
+
+export function describeUnread(unread: number): string {
+  const missing = unread === 1 ? 'Falta 1 parte' : `Faltam ${unread.toLocaleString('pt-BR')} partes`
+  return `${missing} para ler. Se concluir agora, você ainda pode reabrir a história depois.`
 }
 
 export const STATUS_NAMES: Record<StoryStatus, string> = {

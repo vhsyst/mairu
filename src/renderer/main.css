@@ -218,8 +218,10 @@
   }
 }
 
-/* A barra do player. `--played` é a parte já tocada. */
+/* A barra do player. `--played` é a parte já tocada. O player da história inteira troca as cores. */
 @utility player-track {
+  --on: var(--track-played, var(--accent));
+  --off: var(--track-rest, var(--line-strong));
   appearance: none;
   height: 24px;
   background: none;
@@ -227,7 +229,7 @@
   &::-webkit-slider-runnable-track {
     height: 8px;
     border-radius: 999px;
-    background: linear-gradient(90deg, var(--accent) var(--played), var(--line-strong) var(--played));
+    background: linear-gradient(90deg, var(--on) var(--played), var(--off) var(--played));
   }
 
   &::-webkit-slider-thumb {
@@ -235,10 +237,10 @@
     width: 20px;
     height: 20px;
     margin-top: -6px;
-    border: 4px solid var(--surface);
+    border: 4px solid var(--track-thumb, var(--surface));
     border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 1.5px var(--accent);
+    background: var(--on);
+    box-shadow: 0 0 0 1.5px var(--on);
     transition: scale 200ms;
   }
 

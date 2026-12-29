@@ -4,6 +4,8 @@ import type { ComponentProps } from 'react'
 const TONES = {
   surface: 'size-12 bg-surface text-ink enabled:hover:bg-soft',
   accent: 'size-11 bg-accent text-on-accent',
+  /** O mesmo, dentro do bloco de destaque. */
+  inverse: 'size-11 bg-on-inverse text-inverse',
   /** Pequeno e sem fundo, para as linhas de uma lista. */
   quiet: 'size-10 text-ink-2 enabled:hover:bg-soft enabled:hover:text-ink',
 }

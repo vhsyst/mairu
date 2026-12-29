@@ -7,6 +7,7 @@ import { registerDecksIpc } from './ipc/decks'
 import { registerHighlightTestIpc } from './ipc/highlight-test'
 import { registerLinksIpc } from './ipc/links'
 import { registerListeningIpc } from './ipc/listening'
+import { registerReadingIpc } from './ipc/reading'
 import { registerReviewIpc } from './ipc/review'
 import { registerStoriesIpc } from './ipc/stories'
 import { registerVaultsIpc } from './ipc/vaults'
@@ -46,6 +47,7 @@ function start(): void {
   registerVaultsIpc(vaults, vaults.start())
   const audios = registerAudioIpc()
   registerStoriesIpc(vaults, audios)
+  registerReadingIpc(app.getPath('userData'))
   registerDecksIpc(vaults, audios)
   registerReviewIpc(vaults)
   registerListeningIpc(vaults)

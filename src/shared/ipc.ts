@@ -13,6 +13,10 @@ export const IPC_CHANNELS = {
   createStory: 'stories:create',
   editStory: 'stories:edit',
   deleteStory: 'stories:delete',
+  markPart: 'stories:mark-part',
+  changeStoryStatus: 'stories:change-status',
+  showFontSize: 'reading:show-font-size',
+  changeFontSize: 'reading:change-font-size',
   listDecks: 'decks:list',
   showDeck: 'decks:show',
   createDeck: 'decks:create',
@@ -174,6 +178,8 @@ export interface StoryPart {
 export interface StoryDetails extends StorySummary {
   /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
   revision: string
+  /** Devolva ao marcar uma parte ou mudar o estado, para não gravar um evento a mais. */
+  progressVersion: string
   audio: string | null
   parts: StoryPart[]
   /** Quantos grifos e post-its ela tem. */
@@ -201,6 +207,21 @@ export type StoryRefusal =
   | BlockedByFile
 
 export type SaveStoryOutcome = { status: 'saved'; id: string } | StoryRefusal
+
+/** A história como a tela a recebeu. */
+export type SeenStory = Pick<StoryDetails, 'id' | 'revision' | 'progressVersion'>
+/** Começar, concluir, reabrir e reler (RN-03 a RN-05). */
+export type StoryStatusChange = 'start' | 'finish' | 'reopen' | 'reread'
+export type StudyStoryOutcome = { status: 'saved' } | BlockedByFile
+
+export type FontSizeChange = 'increase' | 'decrease' | 'reset'
+
+export interface FontSizeState {
+  /** Em px. */
+  size: number
+  canIncrease: boolean
+  canDecrease: boolean
+}
 
 /** Título e link vazios contam como ausentes, mas um dos dois é obrigatório (RN-37). */
 export interface SessionInput {
@@ -322,6 +343,14 @@ export interface MairuApi {
     edit(id: string, revision: string, input: StoryInput): Promise<SaveStoryOutcome>
     /** Exclui também as notas. `notes` é a quantidade mostrada na confirmação (RN-06). */
     delete(id: string, revision: string, notes: number): Promise<DeleteOutcome>
+    /** Marca ou desmarca como lida a parte que está em `position`. */
+    markPart(story: SeenStory, position: number, read: boolean): Promise<StudyStoryOutcome>
+    changeStatus(story: SeenStory, change: StoryStatusChange): Promise<StudyStoryOutcome>
+  }
+  /** Escolhas de leitura desta máquina. */
+  reading: {
+    showFontSize(): Promise<FontSizeState>
+    changeFontSize(change: FontSizeChange): Promise<FontSizeState>
   }
   decks: {
     list(): Promise<DeckSummary[]>

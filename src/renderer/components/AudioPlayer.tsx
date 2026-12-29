@@ -12,11 +12,32 @@ const ARROWS: Record<string, number> = {
   ArrowUp: ARROW_STEP,
 }
 
+const TONES = {
+  soft: { pill: 'bg-soft text-ink', button: 'accent', select: 'border-line-strong bg-surface hover:border-accent' },
+  /** Sobre um card `soft`. */
+  surface: { pill: 'bg-surface text-ink', button: 'accent', select: 'border-line-strong bg-surface hover:border-accent' },
+  /** O bloco de destaque da tela. */
+  inverse: {
+    pill: 'bg-inverse text-on-inverse [--focus:var(--on-inverse)] [--track-played:var(--on-inverse)] [--track-rest:var(--line-inverse)] [--track-thumb:var(--inverse)]',
+    button: 'inverse',
+    select: 'border-line-inverse bg-inverse-2 hover:border-on-inverse',
+  },
+} as const
+
 /**
  * Toca um áudio do vault. `label` completa o nome dos controles, como em "Tocar áudio do card 1".
  * Se `path` puder mudar, use-o também como `key`.
  */
-export function AudioPlayer({ path, label }: { path: string; label: string }) {
+export function AudioPlayer({
+  path,
+  label,
+  tone = 'soft',
+}: {
+  path: string
+  label: string
+  tone?: keyof typeof TONES
+}) {
+  const { pill, button, select } = TONES[tone]
   const containerRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
   const [visible, setVisible] = useState(false)
@@ -110,11 +131,11 @@ export function AudioPlayer({ path, label }: { path: string; label: string }) {
           setFailed(true)
         }}
       />
-      <div className="flex items-center gap-2 rounded-full bg-soft p-2 text-ink sm:gap-4 sm:pr-3">
+      <div className={`flex items-center gap-2 rounded-full p-2 transition-colors duration-200 sm:gap-4 sm:pr-3 ${pill}`}>
         <IconButton
           icon={playing ? Pause : Play}
           label={`${playing ? 'Pausar' : 'Tocar'} ${label}`}
-          tone="accent"
+          tone={button}
           onClick={togglePlay}
         />
         <input
@@ -138,7 +159,7 @@ export function AudioPlayer({ path, label }: { path: string; label: string }) {
           aria-label={`Velocidade do ${label}`}
           value={rate}
           onChange={(event) => usePlaybackRate.setState({ rate: Number(event.target.value) })}
-          className="h-10 shrink-0 rounded-full border-[1.5px] border-line-strong bg-surface px-2 text-caption font-semibold hover:border-accent"
+          className={`h-10 shrink-0 rounded-full border-[1.5px] px-2 text-caption font-semibold ${select}`}
         >
           {PLAYBACK_RATES.map((value) => (
             <option key={value} value={value}>

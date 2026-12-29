@@ -1,17 +1,29 @@
-import { ArrowLeft, Pencil, Trash2 } from 'lucide-react'
-import { useCallback, useState } from 'react'
-import type { StoryDetails } from '../../../shared/ipc'
+import { AArrowDown, AArrowUp, ArrowLeft, Pencil, Trash2 } from 'lucide-react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import type { StoryDetails, StoryStatusChange, StudyStoryOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { pausePlayback } from '../../components/audio-playback'
 import { AudioPlayer } from '../../components/AudioPlayer'
-import { Card } from '../../components/Card'
+import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
+import { SAVE_ERROR } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
-import { MarkdownText } from '../../components/MarkdownText'
+import { Tag } from '../../components/Tag'
 import { useVaultData } from '../vaults/use-vault-data'
-import { describeDeletion, LOAD_ERROR } from './messages'
+import { FinishConfirmation } from './FinishConfirmation'
+import { describeDeletion, describeStudyFailure, LOAD_ERROR, STATUS_NAMES } from './messages'
+import { StoryPartCard } from './StoryPartCard'
+import { StoryProgress } from './StoryProgress'
+import { useFontSize } from './use-font-size'
 
-/** A história inteira, com o player geral e um card por parte. */
+/** Onde a ação foi pedida: no topo, no fim ou na parte dessa posição. O aviso de falha aparece ali. */
+type Place = 'top' | 'end' | number
+
+const CHANGED: StudyStoryOutcome = { status: 'changed-outside' }
+
+const countUnread = ({ read }: StoryDetails) => read.filter((isRead) => !isRead).length
+
+/** A leitura: o player geral, um card por parte e o progresso. */
 export function StoryScreen({
   id,
   onClose,
@@ -24,14 +36,83 @@ export function StoryScreen({
   const load = useCallback(() => window.mairu.stories.show(id), [id])
   const result = useVaultData(load)
   const story = result.status === 'ready' ? result.data : null
-  /** Como ela estava ao abrir a confirmação. */
-  const [deleting, setDeleting] = useState<StoryDetails | null>(null)
+  const { fontSize, failed: fontFailed, change: changeFont } = useFontSize()
+  const [dialog, setDialog] = useState<{ type: 'delete' | 'finish'; story: StoryDetails } | null>(null)
+  const [failure, setFailure] = useState<{ place: Place; message: string } | null>(null)
+  /** Uma ação por vez: um clique rápido espera a gravação anterior, em vez de se perder. */
+  const queueRef = useRef(Promise.resolve())
+  const currentPartRef = useRef<HTMLElement>(null)
+  const endRef = useRef<HTMLElement>(null)
+  /** Para onde levar o usuário no próximo desenho. Ao abrir, à parte em que ele parou (RF-13). */
+  const goToRef = useRef<'opened' | 'current' | 'end' | null>('opened')
+  const ready = story !== null && fontSize !== null
 
-  function startDeleting(story: StoryDetails) {
+  useLayoutEffect(() => {
+    const goTo = goToRef.current
+    if (!ready || !goTo) return
+    goToRef.current = null
+    // No começo da história, a tela abre no topo, com o título à vista.
+    if (goTo === 'opened' && (story.status !== 'reading' || !story.currentPart)) return
+    const target = goTo === 'end' ? endRef.current : (currentPartRef.current ?? endRef.current)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView({ block: goTo === 'end' ? 'nearest' : 'start' })
+  }, [ready, story])
+
+  /**
+   * `action` recebe a história como ela está na sua vez, porque a da tela pode ser de antes da ação
+   * anterior. `null` diz que não há o que gravar, como em um clique duplo.
+   */
+  function run(
+    place: Place,
+    action: (latest: StoryDetails) => Promise<StudyStoryOutcome> | null,
+    goTo: 'current' | 'end' | null = null,
+  ) {
+    queueRef.current = queueRef.current.then(async () => {
+      setFailure(null)
+      try {
+        const latest = await window.mairu.stories.show(id)
+        const pending = latest ? action(latest) : Promise.resolve(CHANGED)
+        if (!pending) return
+        // Já aqui: a tela pode receber a história nova antes da resposta.
+        goToRef.current = goTo
+        const outcome = await pending
+        if (outcome.status === 'saved') return
+        setFailure({ place, message: describeStudyFailure(outcome) })
+      } catch {
+        setFailure({ place, message: SAVE_ERROR })
+      }
+      goToRef.current = null
+    })
+  }
+
+  const markPart = (story: StoryDetails, index: number, read: boolean) =>
+    run(index, (latest) => {
+      // As partes podem ter mudado de lugar por fora. A que não tinha id pode ter acabado de ganhar um.
+      const partId = story.parts[index]?.id ?? null
+      if (index >= latest.parts.length || (partId !== null && latest.parts[index]?.id !== partId))
+        return Promise.resolve(CHANGED)
+      return latest.read[index] === read ? null : window.mairu.stories.markPart(latest, index, read)
+    })
+
+  const changeStatus = (story: StoryDetails, change: StoryStatusChange) =>
+    run(
+      change === 'finish' ? 'end' : 'top',
+      (latest) => {
+        if (latest.status !== story.status) return null
+        // RN-04: só vale a confirmação do que o usuário viu.
+        if (change === 'finish' && countUnread(latest) > countUnread(story)) return Promise.resolve(CHANGED)
+        return window.mairu.stories.changeStatus(latest, change)
+      },
+      change === 'finish' ? 'end' : 'current',
+    )
+
+  function openDialog(type: 'delete' | 'finish', story: StoryDetails) {
     // O diálogo cobre a tela, e o botão de pausar ficaria fora de alcance.
     pausePlayback()
-    setDeleting(story)
+    setDialog({ type, story })
   }
+
+  const failureAt = (place: Place) => (failure?.place === place ? failure.message : null)
 
   return (
     <>
@@ -41,45 +122,116 @@ export function StoryScreen({
           <>
             <h1 className="min-w-0 flex-1 basis-48 break-words">{story.title}</h1>
             <div className="flex items-center gap-3">
+              <IconButton
+                icon={AArrowDown}
+                label="Diminuir a fonte"
+                title="Diminuir a fonte (Ctrl -)"
+                disabled={fontSize?.canDecrease === false}
+                onClick={() => changeFont('decrease')}
+              />
+              <IconButton
+                icon={AArrowUp}
+                label="Aumentar a fonte"
+                title="Aumentar a fonte (Ctrl +)"
+                disabled={fontSize?.canIncrease === false}
+                onClick={() => changeFont('increase')}
+              />
               <IconButton icon={Pencil} label="Editar história" onClick={() => onEdit(story)} />
-              <IconButton icon={Trash2} label="Excluir história" onClick={() => startDeleting(story)} />
+              <IconButton icon={Trash2} label="Excluir história" onClick={() => openDialog('delete', story)} />
             </div>
           </>
         )}
       </header>
+      <AlertMessage>{fontFailed && 'Não foi possível guardar o tamanho da fonte.'}</AlertMessage>
       {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
       {result.status === 'ready' && !story && <AlertMessage>Esta história não existe mais neste vault.</AlertMessage>}
-      {story && (
+      {story && fontSize && (
         <>
-          {story.audio && <AudioPlayer key={story.audio} path={story.audio} label="áudio da história" />}
+          {story.audio && (
+            <AudioPlayer key={story.audio} path={story.audio} label="áudio da história" tone="inverse" />
+          )}
+          <section aria-label="Progresso" className="flex flex-col gap-4">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
+              <Tag tone={story.status === 'finished' ? 'soft' : 'surface'}>{STATUS_NAMES[story.status]}</Tag>
+              <div className="min-w-0 flex-1 basis-60">
+                <StoryProgress {...story} onCanvas />
+              </div>
+              {story.status === 'new' && (
+                <Button variant="highlight" onClick={() => changeStatus(story, 'start')}>
+                  Começar
+                </Button>
+              )}
+              {story.status === 'finished' && (
+                <div className="flex flex-wrap gap-3">
+                  <Button variant="quiet" onClick={() => changeStatus(story, 'reopen')}>
+                    Reabrir
+                  </Button>
+                  <Button onClick={() => changeStatus(story, 'reread')}>Reler</Button>
+                </div>
+              )}
+            </div>
+            <AlertMessage>{failureAt('top')}</AlertMessage>
+          </section>
           <ol aria-label="Partes" className="flex flex-col gap-4">
-            {story.parts.map((part, index) => (
-              <li key={part.id ?? index}>
-                <Card aria-labelledby={`part-${index}-title`} className="flex flex-col gap-4">
-                  <h2 id={`part-${index}-title`} className="text-base">
-                    Parte {index + 1}
-                  </h2>
-                  {part.text && (
-                    <div className="text-xl leading-[1.75]">
-                      <MarkdownText>{part.text}</MarkdownText>
-                    </div>
-                  )}
-                  {part.audio && (
-                    <AudioPlayer key={part.audio} path={part.audio} label={`áudio da parte ${index + 1}`} />
-                  )}
-                </Card>
-              </li>
-            ))}
+            {story.parts.map((part, index) => {
+              const current = story.status === 'reading' && index === story.currentPart
+              return (
+                <li key={part.id ?? index} aria-current={current ? 'step' : undefined}>
+                  <StoryPartCard
+                    ref={current ? currentPartRef : undefined}
+                    part={part}
+                    position={index + 1}
+                    read={story.read[index] ?? false}
+                    current={current}
+                    fontSize={fontSize.size}
+                    failure={failureAt(index)}
+                    onMark={(read) => markPart(story, index, read)}
+                  />
+                </li>
+              )
+            })}
           </ol>
+          {story.status !== 'new' && (
+            <section
+              ref={endRef}
+              tabIndex={-1}
+              aria-label="Fim da história"
+              className="flex flex-col items-center gap-4 p-3 text-center outline-none"
+            >
+              {story.status === 'finished' && <p className="text-phrase font-semibold">História concluída!</p>}
+              {story.status === 'reading' && story.currentPart === null && (
+                <>
+                  <p role="status">Você leu todas as partes. Que tal concluir a história?</p>
+                  <Button variant="highlight" onClick={() => changeStatus(story, 'finish')}>
+                    Concluir
+                  </Button>
+                </>
+              )}
+              {story.status === 'reading' && story.currentPart !== null && (
+                <Button onClick={() => openDialog('finish', story)}>Concluir</Button>
+              )}
+              <AlertMessage>{failureAt('end')}</AlertMessage>
+            </section>
+          )}
         </>
       )}
-      {deleting && (
+      {dialog?.type === 'finish' && (
+        <FinishConfirmation
+          unread={countUnread(dialog.story)}
+          onConfirm={() => {
+            setDialog(null)
+            changeStatus(dialog.story, 'finish')
+          }}
+          onCancel={() => setDialog(null)}
+        />
+      )}
+      {dialog?.type === 'delete' && (
         <DeleteConfirmation
-          title={`Excluir “${deleting.title}”?`}
-          description={describeDeletion(deleting.notes)}
-          onConfirm={() => window.mairu.stories.delete(id, deleting.revision, deleting.notes)}
+          title={`Excluir “${dialog.story.title}”?`}
+          description={describeDeletion(dialog.story.notes)}
+          onConfirm={() => window.mairu.stories.delete(id, dialog.story.revision, dialog.story.notes)}
           onDeleted={onClose}
-          onCancel={() => setDeleting(null)}
+          onCancel={() => setDialog(null)}
         />
       )}
     </>
