@@ -4,10 +4,10 @@ Fonte única das decisões visuais. Vale para todas as telas, inclusive as que a
 
 - **Prévia navegável:** `docs/design/previa.html` (abra no navegador)
 - **Imagens das telas:** `docs/design/telas/`
-- **Marca:** `docs/design/marca/`, com a logo, a mascote e os ícones do app
+- **Marca:** `docs/design/marca/`, com a logo e a mascote oficiais e os ícones do app
 - **Inspiração:** `docs/design/referencias/`, só no computador do autor, fora do git. São de outros apps e em preto e branco: copie as formas e o espaço, não as cores nem o conteúdo.
 
-A prévia mostra aparência e movimento com dados de exemplo. Não copie o HTML dela para o app: recrie em React, com componentes. Se a prévia e este arquivo divergirem, vale este arquivo. As regras de `docs/planejamento.md` valem mais que os dois.
+A prévia mostra aparência e movimento com dados de exemplo. "Componentes", "Fim da revisão" e "Tela inicial" estão no menu dela só para navegar: não são itens do menu do app. Não copie o HTML dela para o app: recrie em React, com componentes. Se a prévia e este arquivo divergirem, vale este arquivo. As regras de `docs/planejamento.md` valem mais que os dois.
 
 ## 1. Direção
 
@@ -15,7 +15,7 @@ Painéis brancos e muito arredondados flutuam sobre um lilás bem claro. Em cada
 
 1. **Tudo é redondo.** Botões, campos e etiquetas são pílulas. Cards têm cantos de 32 px.
 2. **Roxo é ação e destaque.** Botão principal, item ativo e o bloco de destaque. Se tudo é roxo, nada se destaca.
-3. **Amarelo é marca-texto.** Só marca um lugar: o grifo e a parte em que você está. Fora disso, aparece apenas na mascote e na logo.
+3. **Amarelo é marca-texto.** Só marca um lugar: o grifo e a parte em que você está. Fora disso, aparece apenas na mascote, na logo e em uma linha da pilha do "Deck do dia".
 4. **Tamanho cria hierarquia.** Um número de 88 px ao lado de um texto de 16 px, em vez de muitos tamanhos parecidos.
 5. **Espaço separa.** Use respiro e tom antes de usar linhas e bordas.
 6. **As manchas são a assinatura.** As manchas da vaquinha aparecem, em roxo pouco mais escuro, nos blocos de destaque: painel, verso do card e fim da revisão.
@@ -211,23 +211,34 @@ Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A 
 - **Lista:** linhas de pelo menos 56 px, com raio 20 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.
 - **Barra de seleção:** pílula `surface` acima do texto selecionado, com "Grifar" (principal) e "Grifar e anotar". Abaixo dele, se não couber. Uma seleção que passa de uma parte não a mostra.
 - **Grifo:** fundo `mark`, texto `on-mark`, com cantos retos, porque a CSS Custom Highlight API não aceita raio. Com a nota aberta, fica `ink` com texto `surface`.
-- **Vazio:** a mascote, uma frase em Lemonada, uma linha de apoio e um botão para começar.
+- **Vazio:** a cabeça da vaquinha, uma frase em Lemonada, uma linha de apoio e um botão para começar.
 
 ### Mascote e logo
 
-Arquivos em `docs/design/marca/`. Copie para os recursos do `renderer` os que usar.
+A vaquinha é arte oficial, desenhada à mão, e é **só a cabeça, parada**. Não existe versão com corpo, sentada, com livro ou animada: não crie uma. Arquivos em `docs/design/marca/`. Copie para os recursos do `renderer` os que usar.
 
-| Arquivo | Uso |
+| Fundo | Final do nome |
 |---|---|
-| `mairu-logo-fundo-claro.svg` e `-escuro.svg` | Barra lateral, com 168 px de largura, e tela inicial |
-| `mairu-cabeca-fundo-claro.svg` | Barra estreita, com 52 px |
-| `mairu-mascote-animada.svg` | Dentro do bloco `inverse` e no tema escuro |
-| `mairu-mascote-animada-clara.svg` | Sobre `surface` ou `canvas`, no tema claro |
-| `build/` | Ícones do instalador, na raiz do projeto |
+| `surface` ou `canvas`, tema claro | `fundo-claro` |
+| `inverse`, nos dois temas | `fundo-escuro` |
+| `surface` ou `canvas`, tema escuro | `fundo-roxo-escuro` |
 
-- A mascote pisca, mexe a cabeça e balança o rabo sozinha. Use com `<img>`: a animação já está no arquivo e respeita o movimento reduzido.
-- No máximo uma mascote por tela, em: painel, tela inicial, estado vazio e fim da revisão. **Nunca** durante a revisão ou a leitura, onde ela distrai.
-- Não recolora, estique, corte ou redesenhe a mascote. Se ela for só decorativa, use `alt=""`.
+| Tela | O que entra | Onde | Largura |
+|---|---|---|---|
+| Barra lateral | Logo horizontal, `mairu-logo-*` | Topo | 168 |
+| Barra estreita (680 a 1080) | Cabeça, `mairu-cabeca-*` | Topo | 52 |
+| Barra de baixo (até 680) | Nada | | |
+| Tela inicial | Logo vertical, `mairu-logo-vertical-fundo-escuro` | Centro do painel roxo | até 340, e 210 abaixo de 680 |
+| Painel, inclusive "Deck do dia" | Nada, além da barra lateral | | |
+| Fim da revisão | Cabeça, `mairu-cabeca-fundo-escuro` | Centro, no topo do bloco roxo | até 260 |
+| Estados vazios | Cabeça, `mairu-cabeca-*` | Centro, acima da frase | 120 |
+| Revisão, história, formulários, diálogos e listas | Nada, além da barra lateral | | |
+| Instalador | Ícones de `build/` | Raiz do projeto | |
+
+- **Preserve o desenho.** Use sempre os arquivos, com `<img>`, e defina só a largura. Não redesenhe, recolora, incline, estique, corte, espelhe ou simplifique.
+- **Sem animação própria.** Ela entra junto com o bloco em que está e fica parada. Quem dá vida ao fundo são as manchas.
+- Nenhum texto ou botão fica por cima dela. No app, ela é pequena. Só a tela inicial e o fim da revisão têm a versão grande.
+- Se for só decorativa, use `alt=""`. Na logo, `alt="Mairú"`.
 - Na interface, o nome é sempre **Mairú**, com acento. Nomes técnicos continuam `mairu`.
 
 ### Ícones
@@ -244,14 +255,16 @@ Lucide, traço 1,75, tamanho 20. Não misture famílias nem use emoji como ícon
 
 A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e os ajustes. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
 
-- **Painel:** o deck do dia é o bloco `inverse`, com número de 88 px, manchas, a mascote lendo à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Acima deles, "Rever hoje" (só se houver cards). Abaixo, o resumo da semana e até 6 das demais histórias, com as concluídas no fim em `soft` e "Ver todas" quando há mais.
+- **Painel:** o deck do dia é o bloco `inverse`, com número de 88 px, manchas, uma pilha de três cards à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Acima deles, "Rever hoje" (só se houver cards). Abaixo, o resumo da semana e até 6 das demais histórias, com as concluídas no fim em `soft` e "Ver todas" quando há mais.
+- **Pilha do "Deck do dia":** decorativa, feita em CSS e sem vaquinha. Três cards de 148 px de largura, proporção 7:9, raio 24, a 80 px da borda e centrados na altura: `line-inverse` a 15 graus, `on-inverse-2` a 6 e `on-inverse` a -4. O da frente tem três linhas, a do meio em `mark`. No hover do bloco, eles se abrem em leque. Abaixo de 680: 98 px, no canto de baixo. Ela diminui antes de encostar no texto, some se não houver cards para revisar e usa `aria-hidden`.
 - **Revisão:** tela limpa, com o progresso no topo e o flashcard no centro, até 760 px. Atrás dele aparecem as bordas dos próximos. A frente é `surface` e o verso, `inverse` com manchas nos cantos. As quatro notas têm o mesmo peso visual e uma legenda: Pular "Não lembrei", Difícil "Lembrei com muito esforço", Moderado "Lembrei com algum esforço", Fácil "Lembrei na hora". Antes de virar, só Pular fica ativo (RN-17 e RN-18).
 - **História:** título, player geral e um card por parte. Lida é `soft` com o checkbox marcado. A atual tem contorno de 2 px `accent` e a etiqueta "Você está aqui". As que faltam ficam em `surface`. Acima das partes ficam o estado, o progresso em segmentos e "Começar", ou "Reabrir" e "Reler". "Concluir" fica depois da última. Os decks ligados ficam antes das partes, cada um com "Folhear": o flashcard da revisão, sem notas, com "Anterior" e "Próximo". As notas ficam em uma coluna de 260 px, que pode ser escondida pelo botão do topo. Até 1080 px, ela fica depois das partes e começa recolhida: o mesmo botão a abre e leva até ela. Com um post-it não salvo na coluna escondida, o botão ganha um ponto `accent`. Primeiro vêm os post-its, em quadros `soft` de raio 24, com "Novo post-it" no fim. Depois, ela lista os grifos na ordem do texto, com a parte e "Com nota", e abre a mesma nota que o clique no trecho: é o caminho do teclado. Um grifo cujo trecho sumiu aparece no fim: com nota, como "Trecho não encontrado"; sem nota, como "Sem lugar", com o botão de remover na linha.
 - **Histórias:** grade de cards como a dos decks, com título, estado e progresso em segmentos. As em andamento vêm primeiro e as concluídas no fim, em `soft`. "Nova história" fica no topo.
 - **Editor de história:** título e áudio geral em um card, e um card por parte, com texto, prévia, áudio e os botões de subir, descer e excluir. "Adicionar parte" e "Dividir um texto" ficam depois da última. Salvar e Cancelar ficam sempre à vista, no fim da janela. Sair com mudanças não salvas pede confirmação. Excluir uma parte com grifos diz quantas notas viram post-its e quantos grifos ficam sem lugar, mesmo se o texto dela já estiver em branco.
 - **Decks:** grade de cards com nome, quantidade e histórias ligadas. Dentro do deck, lista com frente e verso.
 - **MAR:** resumo no topo e lista de sessões abaixo. O registro é um diálogo de quatro campos, aberto do painel.
-- **Início e vaults:** a primeira tela que se vê. A mascote, a logo, uma frase, criar ou abrir vault, e os recentes.
+- **Fim da revisão:** bloco `inverse` de até 760 px, com a cabeça, "Revisão concluída" em Lemonada, os totais em quadros `inverse-2` e os botões. "Rever os pulados" é o destaque, só quando houver cards. Os cards revisados são os da sessão aberta.
+- **Tela inicial e vaults:** sem barra lateral, até 1120 px. À esquerda, painel `inverse` com manchas e a logo vertical. À direita, card com título, "Criar vault", "Abrir pasta" e os recentes. Abaixo de 680, um sobre o outro.
 
 ## 8. Movimento
 
@@ -268,18 +281,18 @@ O app deve parecer vivo, mas nunca fazer você esperar.
 | Momento | Movimento |
 |---|---|
 | Abrir uma tela | Blocos sobem 18 px e aparecem em 480 ms, com 50 ms entre um e outro, até 8 blocos |
-| Painel | O número conta até o valor em 700 ms, as barras crescem, a mascote pisca e as manchas flutuam devagar |
+| Painel | O número conta até o valor em 700 ms, as barras crescem, as manchas flutuam devagar |
 | **Virar o card** | Giro 3D em 420 ms, que começa no mesmo quadro do clique |
 | **Responder** | O card sai em 320 ms, para a esquerda se pulado e para a direita se lembrado, e o próximo sobe da pilha |
 | Marcar parte como lida | O sinal cresce, o card muda para `soft` e o segmento preenche |
 | Abrir nota ou diálogo | Cresce de 0,9 ou 0,96 até 1, a partir de onde foi chamado |
-| Terminar a revisão | O bloco roxo cresce, a mascote sobe com efeito de mola e o resumo aparece. Uma vez, até 1,2 s |
+| Terminar a revisão | O bloco roxo sobe e aparece com o resumo. Uma vez, até 1,2 s |
 
 O virar e o responder são os momentos mais repetidos do app: capriche neles primeiro.
 
 - **Nunca bloqueie a ação.** Durante qualquer animação, teclado e clique funcionam. Quem responde rápido interrompe a animação anterior.
 - Anime só `transform` e `opacity`. Cor e borda podem ter transição curta.
-- Animações contínuas: só a mascote, as manchas e o player tocando. As manchas param com a janela oculta.
+- Animações contínuas: só as manchas e o player tocando. As manchas param com a janela oculta.
 - Com `prefers-reduced-motion`, sem deslocamento, giro ou repetição.
 - Comece com CSS e a Web Animations API, que o Chromium já traz: `@starting-style`, `linear()` e `element.animate()`. Uma biblioteca só com motivo explicado.
 - As metas de `docs/performance.md` continuam valendo. Meça a virada do card depois de aplicar o design.
@@ -342,7 +355,8 @@ Uso: `bg-surface text-ink rounded-card shadow-rest p-7`. O tema escuro troca só
 ## 10. Uma tela está pronta quando
 
 - Só usa os nomes da seção 2, sem cor solta no código.
-- O amarelo só aparece em grifo, parte atual, mascote e logo.
+- A mascote e a logo vêm dos arquivos oficiais, sem alteração, na versão certa para o fundo.
+- O amarelo só aparece em grifo, parte atual, pilha do "Deck do dia", mascote e logo.
 - Tem um bloco de destaque, no máximo, e a ação principal é óbvia em dois segundos.
 - Funciona em 1360, 900 e 480 px, sem rolagem horizontal.
 - Trata vazio, carregando, erro e texto longo.

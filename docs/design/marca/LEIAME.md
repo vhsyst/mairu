@@ -1,37 +1,31 @@
-# Marca da Mairú
+# Marca oficial da Mairú
 
-- `logo/`: nome com a cabeça, nome com a mascote inteira (vertical) e só o nome
-- `mascote/`: a Mairú de corpo inteiro, lendo
+O desenho da vaquinha é da noiva do Victor. Os arquivos daqui são a versão em vetor da arte dela, com as mesmas formas. Não redesenhe, incline, estique ou simplifique. As artes recebidas estão em `original/`.
+
 - `simbolo/`: só a cabeça
-- `icone/`: ícone do app, com versões simplificadas (`pequeno` até 48 px, `minimo` até 24 px) e margem para macOS
+- `logo/`: cabeça com o nome ao lado, cabeça com o nome em cima (vertical) e só o nome
+- `icone/`: ícone do app. O `pequeno` (até 48 px) só tem margem menor, e o `macos` tem a margem que o sistema pede
 - `build/`: ícones para o electron-builder. Copie para a raiz do projeto
 
-"fundo-claro" e "fundo-escuro" dizem onde usar cada arquivo.
+## Qual versão usar
 
-## Cores
-
-| Nome | Hex | Uso |
+| Final do nome | Onde usar | Manchas e chifres |
 |---|---|---|
-| Roxo Mairú | #6420C4 | Cor dominante: ação principal, item ativo, bloco de destaque |
-| Roxo-escuro | #2E0F66 | Texto |
-| Amarelo | #FFD21E | Mascote, grifos e pequenos destaques |
-| Lilás claro | #F4EFFC | Fundo |
-| Branco | #FFFFFF | Cards |
+| `fundo-claro` | Branco e lilás claro | #6420C4 |
+| `fundo-escuro` | Roxo Mairú (#6420C4) | #2E0F66 |
+| `fundo-roxo-escuro` | Roxo-escuro (#2E0F66) e tema escuro | #6420C4 |
+| `mono-roxo` | Uma cor, em fundo claro | sem manchas |
+| `mono-branco` | Uma cor, em fundo roxo ou escuro | vazadas, mostram o fundo |
 
-Só dentro dos desenhos: #3C1487 (manchas sobre roxo), #E9DEFB e #C9B1F2 (páginas do livro).
+## Troca dos arquivos antigos
 
-| Contraste | Valor |
-|---|---|
-| Branco sobre roxo | 8,2 |
-| Roxo sobre lilás claro | 7,3 |
-| Roxo-escuro sobre branco | 15,3 |
-| Roxo-escuro sobre amarelo | 10,5 |
-| Amarelo sobre roxo | 5,7 |
-| Amarelo sobre branco | 1,4 (nunca usar em texto) |
+Os nomes são os mesmos do pacote `mairu-logo-mascote`, então basta substituir. Mudanças:
 
-Deixe o roxo dominar. Evite faixas ou blocos iguais de amarelo, branco e roxo lado a lado.
+- Novos: todos os `fundo-roxo-escuro`. Antes, `fundo-escuro` servia para qualquer fundo escuro
+- Saíram: a pasta `mascote/` e `mairu-icone-minimo`, porque não eram o desenho oficial. Apague-os do projeto
+- `mairu-mascote-animada.svg` e `mairu-mascote-animada-clara.svg`, do design das telas, também saem. Só a cabeça oficial é usada
+- As proporções mudaram um pouco: defina só a largura ou só a altura
 
-## Fontes
+## Cores e fontes: sem mudança
 
-- **Lemonada** 700 (`@fontsource/lemonada`): nome e títulos de destaque
-- **Figtree** (`@fontsource-variable/figtree`): todo o resto, como já está no design
+Roxo #6420C4, roxo-escuro #2E0F66, amarelo #FFD21E, lilás claro #F4EFFC, branco #FFFFFF. Lemonada 700 no nome e em títulos de destaque, Figtree no resto.
