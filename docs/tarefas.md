@@ -160,6 +160,18 @@ Um grifo e um post-it são arquivos em `notes/`, no formato de `docs/formato-do-
   3. Tratar também a parte excluída e a edição feita por fora: abrir a história nunca grava, e a conversão só acontece no próximo salvamento.
   4. No editor, a confirmação de excluir uma parte diz quantas notas ela tem.
   - Pronto quando: apagar o trecho, ou a parte inteira, nunca perde uma nota, mesmo se o app fechar entre as duas gravações.
+- **T-27 Logo oficial.** Feita antes do passo 5 da T-26. A arte oficial é só a cabeça da vaquinha, parada, e substitui a mascote com corpo da T-18. Origem: `~/Pictures/mairu-logo-oficial/`.
+  1. Trocar `docs/design/marca/` e os ícones de `build/`, copiados sem alterar nenhum byte.
+  2. Barra lateral: logo horizontal. Barra estreita: só a cabeça. Barra de baixo: nada.
+  3. Apagar `mairu-mascote-*` e `mairu-icone-minimo`, com o código e as animações que só serviam a eles.
+  - Pronto quando: não resta referência à arte antiga, os SVGs do app são idênticos aos oficiais e o ícone novo aparece na janela.
+- **T-28 Layout para a nova logo.** Feita depois da T-27. Origem: `~/Pictures/mairu-design-oficial/`. Cores, fontes, IPC e formato do vault não mudam.
+  1. Juntar o `design.md` novo ao atual, sem perder o que foi decidido nas etapas 2 e 3, e trocar a prévia e as imagens das telas.
+  2. Deck do dia: pilha de três cards em CSS, sem vaquinha.
+  3. Tela inicial: logo vertical no painel roxo. Fim da revisão: cabeça, totais e botões. Estados vazios: cabeça com 120 px.
+  4. "Rever hoje" continua acima do deck do dia (RN-29). Nome do usuário, "6 novos" e botão de tema das imagens ficam de fora.
+  5. Refazer as fotos do `README.md`.
+  - Pronto quando: as telas batem com `docs/design/telas/` em 1360, 1100, 900 e 480 px, `validate` e `test:e2e` passam e o usuário aprova.
 - **T-26 Fechamento.**
   1. Teste de ponta a ponta: criar, ler, grifar, anotar, editar, concluir, fechar, reabrir e refazer o índice.
   2. Ampliar `tests/vault-sync.test.ts`: partes lidas, notas e partes diferentes alteradas em dois clones.
