@@ -76,7 +76,7 @@ Contraste calculado. O mínimo é 4,5 para texto e 3 para borda de controle.
 - Não crie um tom mais claro que `ink-2` para texto. Nem para placeholder ou item desativado.
 - `line` não delimita controles: tem pouco contraste. Use `line-strong`.
 - Estado nunca depende só do tom. Junte ícone, texto ou forma.
-- O tema escuro (RF-42) é P3. Deixe os nomes prontos, sem construir o seletor antes da hora.
+- O tema escuro tem especificação própria, em `docs/design-escuro.md`, com três tons a mais: `done` (parte lida e história concluída), `raise` (contorno do que flutua) e `stack` (cards atrás do flashcard). Use-os também no claro, onde nada muda à vista.
 
 ## 3. Tipografia
 
@@ -253,9 +253,9 @@ Lucide, traço 1,75, tamanho 20. Não misture famílias nem use emoji como ícon
 | 680 a 1080 | Barra lateral de 80, só ícones | Blocos principais em largura total |
 | 480 a 680 | Barra em pílula, fixa embaixo | Uma coluna |
 
-A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e os ajustes. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
+A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e, acima dele, Ajustes, com a escolha do tema. Em janela baixa, a barra lateral rola. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
 
-- **Painel:** o deck do dia é o bloco `inverse`, com número de 88 px, manchas, uma pilha de três cards à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Acima deles, "Rever hoje" (só se houver cards). Abaixo, o resumo da semana e até 6 das demais histórias, com as concluídas no fim em `soft` e "Ver todas" quando há mais.
+- **Painel:** no topo, ao lado de "Registrar sessão de MAR", o botão de sol ou lua troca o tema. O deck do dia é o bloco `inverse`, com número de 88 px, manchas, uma pilha de três cards à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Acima deles, "Rever hoje" (só se houver cards). Abaixo, o resumo da semana e até 6 das demais histórias, com as concluídas no fim em `soft` e "Ver todas" quando há mais.
 - **Pilha do "Deck do dia":** decorativa, feita em CSS e sem vaquinha. Três cards de 148 px de largura, proporção 7:9, raio 24, a 80 px da borda e centrados na altura: `line-inverse` a 15 graus, `on-inverse-2` a 6 e `on-inverse` a -4. O da frente tem três linhas, a do meio em `mark`. No hover do bloco, eles se abrem em leque. Abaixo de 680: 98 px, no canto de baixo. Ela diminui antes de encostar no texto, some se não houver cards para revisar e usa `aria-hidden`.
 - **Revisão:** tela limpa, com o progresso no topo e o flashcard no centro, até 760 px. Atrás dele aparecem as bordas dos próximos. A frente é `surface` e o verso, `inverse` com manchas nos cantos. As quatro notas têm o mesmo peso visual e uma legenda: Pular "Não lembrei", Difícil "Lembrei com muito esforço", Moderado "Lembrei com algum esforço", Fácil "Lembrei na hora". Antes de virar, só Pular fica ativo (RN-17 e RN-18).
 - **História:** título, player geral e um card por parte. Lida é `soft` com o checkbox marcado. A atual tem contorno de 2 px `accent` e a etiqueta "Você está aqui". As que faltam ficam em `surface`. Acima das partes ficam o estado, o progresso em segmentos e "Começar", ou "Reabrir" e "Reler". "Concluir" fica depois da última. Os decks ligados ficam antes das partes, cada um com "Folhear": o flashcard da revisão, sem notas, com "Anterior" e "Próximo". As notas ficam em uma coluna de 260 px, que pode ser escondida pelo botão do topo. Até 1080 px, ela fica depois das partes e começa recolhida: o mesmo botão a abre e leva até ela. Com um post-it não salvo na coluna escondida, o botão ganha um ponto `accent`. Primeiro vêm os post-its, em quadros `soft` de raio 24, com "Novo post-it" no fim. Depois, ela lista os grifos na ordem do texto, com a parte e "Com nota", e abre a mesma nota que o clique no trecho: é o caminho do teclado. Um grifo cujo trecho sumiu aparece no fim: com nota, como "Trecho não encontrado"; sem nota, como "Sem lugar", com o botão de remover na linha.
@@ -350,7 +350,7 @@ O virar e o responder são os momentos mais repetidos do app: capriche neles pri
 }
 ```
 
-Uso: `bg-surface text-ink rounded-card shadow-rest p-7`. O tema escuro troca só os valores do `:root`.
+Uso: `bg-surface text-ink rounded-card shadow-rest p-7`. O tema escuro troca só os valores do `:root`. O bloco completo está em `src/renderer/main.css`.
 
 ## 10. Uma tela está pronta quando
 

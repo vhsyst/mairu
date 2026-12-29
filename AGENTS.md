@@ -17,6 +17,7 @@ Atualize esse arquivo ao iniciar, concluir ou interromper uma tarefa.
 - `docs/planejamento.md`: regras (RN), requisitos (RF, RNF) e etapas
 - `docs/formato-do-vault.md`: tudo o que é gravado em disco
 - `docs/design.md`: especificação visual. Toda tela nova ou alterada deve segui-la
+- `docs/design-escuro.md`: o que muda no tema escuro. Vale sobre o `design.md` nesse tema
 - `docs/performance.md`: metas e histórico de medições
 
 Leia só o que a tarefa pede. Se um pedido contrariar uma RN, avise antes de implementar.
