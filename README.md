@@ -4,7 +4,16 @@ App desktop pessoal e offline para estudar idiomas. Você lê e ouve histórias 
 
 ![Painel do Mairú, com o deck do dia, a história em andamento e as horas de escuta da semana](docs/imagens/painel.png)
 
-> Em desenvolvimento. Vaults, histórias, anotações, flashcards, revisão e registro de escuta já funcionam. A próxima etapa é o acabamento.
+> Em desenvolvimento. Vaults, histórias, anotações, flashcards, revisão, registro de escuta e tema escuro já funcionam. A próxima etapa é o acabamento.
+
+## Como usar
+
+1. **Instale.** Os instaladores ficam em [Releases](https://github.com/vhsyst/mairu/releases). Se não houver um para o seu sistema, [gere o app](#rodar-e-gerar-o-app).
+2. **Crie um vault** para o idioma: em "Criar vault", escolha uma pasta vazia. Para usar um vault que já existe, escolha "Abrir pasta".
+3. **Adicione conteúdo.** Em Histórias, cole um texto e divida-o em partes. Em Decks, crie um deck e seus cards.
+4. **Estude pelo Início.** Ele mostra os cards do dia, a história em que você parou e as horas de escuta da semana.
+
+Para atualizar, abra o instalador novo por cima. Seus vaults e suas preferências continuam no lugar.
 
 ## O que ele faz
 
@@ -50,6 +59,12 @@ MAR é a escuta contínua de conteúdo autêntico, como podcasts e séries, sem 
 
 ![Resumo de MAR e lista de sessões](docs/imagens/mar.png)
 
+### Tema claro e escuro
+
+Em Ajustes, escolha Claro, Escuro ou Igual ao sistema, que é o padrão. O botão de sol ou lua do Início troca na hora. A escolha vale para todos os vaults deste computador.
+
+![Painel do Mairú no tema escuro](docs/imagens/painel-escuro.png)
+
 ## Como seus dados são guardados
 
 ```text
@@ -89,6 +104,7 @@ npm run dev
 | `npm run test:e2e` | Testa o app compilado de ponta a ponta. Rode o `build` antes |
 | `npm run perf` | Mede os tempos com um vault de 500 histórias e 20 mil cards |
 | `npm run dist` | Gera o instalador do sistema atual em `dist/` |
+| `npm run test:package` | Repete os testes de ponta a ponta no app empacotado. Rode o `dist` antes |
 
 O app é testado no Windows 11. No Linux, o AppImage só foi aberto no Fedora do WSL até agora, e no macOS nada foi testado. O instalador não é assinado, então o Windows pode avisar que o autor é desconhecido.
 
@@ -105,11 +121,24 @@ Electron, React, TypeScript, Tailwind, SQLite e `ts-fsrs`, em arquitetura hexago
 | `src/renderer/` | Telas React, sem acesso a disco nem banco |
 | `src/shared/` | Tipos da comunicação entre os processos |
 
+## Como contribuir
+
+1. Em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`, que ativa a conferência das mensagens de commit.
+2. Leia o [AGENTS.md](AGENTS.md), com as regras do projeto, e o [PROGRESS.md](PROGRESS.md), com o que está pronto e o que vem a seguir.
+3. Para mudar uma tela, siga o [design](docs/design.md). Para mudar o que é gravado, siga o [formato do vault](docs/formato-do-vault.md).
+4. Escreva o teste junto com o código e cite nele a regra, como em `RN-27: is never due before the next study day`.
+5. Antes de enviar, rode `npm run validate`. Se mudou a interface, rode também `npm run build` e `npm run test:e2e`.
+
+Código e commits são em inglês, com o título no formato `type(scope): summary` e até 100 caracteres. Interface e documentação são em português do Brasil. Dependências novas precisam de um motivo.
+
+Encontrou um problema? Abra uma [issue](https://github.com/vhsyst/mairu/issues) com o sistema, a versão e os passos para repetir. Não anexe seu vault: ele tem seus dados de estudo.
+
 ## Documentação
 
 - [Arquitetura](docs/arquitetura.md)
 - [Planejamento, regras e requisitos](docs/planejamento.md)
 - [Formato do vault](docs/formato-do-vault.md)
-- [Design](docs/design.md)
+- [Design](docs/design.md) e [tema escuro](docs/design-escuro.md)
+- [Tarefas](docs/tarefas.md)
 - [Desempenho](docs/performance.md)
 - [Progresso](PROGRESS.md)
