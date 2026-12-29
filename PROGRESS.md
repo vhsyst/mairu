@@ -4,40 +4,35 @@ Atualizado em: 2026-12-28
 
 ## Agora
 
-- **Etapa:** 1, vault, flashcards e MAR
-- **Tarefa em construção:** nenhuma. A versão 0.1.0 foi gerada e está em uso
-- **Próxima tarefa:** usar o app por uma semana e anotar o que incomodar. Depois, escrever as tarefas da etapa 2, histórias
-- **Como continuar:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
+- **Etapa:** 2, histórias
+- **Tarefa em construção:** nenhuma. A T-20 foi aprovada pelo usuário
+- **Próxima tarefa:** T-21, pelo passo 1 de `docs/tarefas.md`. A tela de partida é `features/stories/StoryScreen.tsx`, que por ora só mostra o texto e os players
+- **Como continuar:** o passo a passo de cada tarefa, da T-21 à T-26, está em `docs/tarefas.md`. O plano já foi aprovado: faça uma tarefa por vez, na ordem, e espere a aprovação das telas ao fim de cada uma. Não gere versão entre a T-23 e a T-25, porque até lá editar uma história pode deixar grifos sem lugar.
+- **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
 
 ## Tarefas
 
 Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 
-**Etapa 0: provas técnicas**
+**Etapas 0 e 1**
 
-- [x] T-01 Projeto base
-- [x] T-02 Áudio
-- [x] T-03 Grifo
-- [x] T-04 Vault grande
-- [x] T-05 Instalador
+- [x] T-01 a T-18: provas técnicas, vault, flashcards, MAR e design
 
-**Etapa 1: vault, flashcards e MAR**
+**Etapa 2: histórias**
 
-- [x] T-06 Leitura e escrita do vault
-- [x] T-07 Histórico
-- [x] T-08 Domínio da revisão
-- [x] T-09 Índice
-- [x] T-10 Prova de sincronismo
-- [x] T-11 Início e vaults
-- [x] T-12 Decks e cards
-- [x] T-13 Player
-- [x] T-14 Revisão
-- [x] T-15 MAR
-- [x] T-16 Painel
-- [x] T-17 Teste de ponta a ponta
-- [x] T-18 Design e logo novos
+- [x] T-19 Domínio e índice
+- [x] T-20 Criar, editar e excluir
+- [ ] T-21 Leitura: marcar como lida, "Você está aqui", continuar de onde parou, fonte, concluir, reabrir e reler
+- [ ] T-22 Painel e decks: história recomendada, "Continuar", ligar decks a histórias e folhear sem afetar o FSRS
 
-**Próximas etapas:** 2 histórias, 3 anotações, 4 acabamento. As tarefas serão escritas ao fim da etapa 1.
+**Etapa 3: anotações**
+
+- [ ] T-23 Grifos: grifar com ou sem nota, nota flutuante, remover, e tirar a página de teste
+- [ ] T-24 Post-its: coluna lateral que se esconde, com os grifos sem lugar
+- [ ] T-25 Edição sem perder notas: a nota cujo trecho sumiu vira post-it
+- [ ] T-26 Fechamento: ponta a ponta, git, `perf`, README, Linux e nova versão
+
+**Próxima etapa:** 4, acabamento. As tarefas serão escritas ao fim da etapa 3.
 
 ## Decisões tomadas durante o desenvolvimento
 
@@ -70,7 +65,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `vault-index` é uma segunda entrada do build, para o `perf` e o `test:e2e` abrirem o índice sem tela. Ao mudar as tabelas, aumente `INDEX_VERSION` em `index-database.ts`.
 - 2026-12-28: `tests/vault-sync.test.ts` executa o git de verdade, então o `npm test` exige o git instalado. O app continua sem executá-lo.
 - 2026-12-28: `OpenVault` (`main/open-vault.ts`) guarda o vault aberto. As ações das telas usam `parts` (arquivos, histórico e índice), que é `null` sem vault. Toda mudança de estado vai para a tela por `vaults:state-changed`.
-- 2026-12-28: `contentVersion`, no estado dos vaults, aumenta a cada ação e quando algo muda por fora. As telas buscam os dados de novo com `useVaultData` (`features/decks`).
+- 2026-12-28: `contentVersion`, no estado dos vaults, aumenta a cada ação e quando algo muda por fora. As telas buscam os dados de novo com `useVaultData` (`features/vaults`).
 - 2026-12-28: ações que alteram o vault passam por `OpenVault.run`, para ele não ser trocado nem fechado no meio. Dentro delas, use o `sync` recebido, e não `refresh`, que esperaria a própria ação terminar.
 - 2026-12-28: cards, decks e áudios excluídos vão para a lixeira do sistema, aprovado pelo usuário. Um deck com arquivo em problema não é excluído. Regras em `docs/formato-do-vault.md`.
 - 2026-12-28: um card precisa de frente ou de áudio, aprovado pelo usuário. O verso pode ficar vazio.
@@ -89,6 +84,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-28: `findItem` e os resultados comuns de salvar e excluir ficam em `application/vaults`. No `main`, ações que salvam ou excluem passam por `runItemAction`.
 - 2026-12-28: `tests/e2e/main-flow.spec.ts` percorre a etapa 1 inteira sem preparar arquivos no vault. `press` e `screenshot`, comuns aos testes, ficam em `tests/e2e/window-actions.ts`. `MAIRU_APP_PATH` faz o `test:package` abrir outra cópia do app, como a instalada.
 - 2026-12-28: T-18, aprovado pelo usuário: o painel diz "Bom estudo!", sem nome; sem a etiqueta "6 novos", que o IPC não informa; o gráfico da semana soma os minutos na tela, a partir de `listening.list`; "História atual" sai até a etapa 2, e o MAR fica ao lado do deck do dia. Onde o design contraria uma regra, vale a regra: só Pular antes de virar (RN-18) e "Rever hoje" acima do deck do dia (RN-29). Na revisão, o verso só entra na página ao virar, e o card que sai é uma cópia inerte (`card-exit.ts`), para a animação nunca atrasar a resposta. `VaultScreens` guarda a tela aberta e a navegação. Os pontos de quebra `sm` e `lg` do Tailwind agora são 680 e 1080 px, e os outros não existem. `assetsInlineLimit: 0`, porque a CSP bloqueia `data:`.
+- 2026-12-28: a semana de uso antes da etapa 2 foi dispensada, e o CodeMirror saiu da stack, aprovados pelo usuário. O editor de histórias usa um campo de texto com prévia.
+- 2026-12-28: `progressOf` (`domain/stories`) calcula o progresso com os eventos de `storyEvents` ou `allStoryEvents`, do índice. Reabrir uma história desfaz a última conclusão, para um clique por engano não adiantar a releitura (RN-08).
+- 2026-12-28: `StoriesScreen` alterna entre lista, história e editor. O editor protege o texto com `useProtectChanges`, e quem troca de tela ou de vault passa por `leaveScreen` (`renderer/components/unsaved-changes.ts`).
+- 2026-12-28: a escolha de áudio é uma só para cards e histórias: `AudioField` na tela, `main/ipc/audio.ts` e `application/audio`.
+- 2026-12-28: salvar uma história sem mudanças não regrava o arquivo, então uma parte sem id continua sem. A T-21 precisa dar o id antes de marcá-la como lida. Toda parte precisa de texto ou de áudio.
 
 ## Problemas conhecidos
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-28: etapas 2 e 3 planejadas (T-19 a T-26). T-19 concluída: progresso das histórias e eventos por história no índice, que é refeito ao atualizar o app. T-20 construída no Windows: lista, editor e exclusão de histórias. `validate` e os 12 testes de `test:e2e` passam. Telas aprovadas, e T-21 a T-26 detalhadas em `docs/tarefas.md`. Pendente: `perf`, `test:package` e Linux, na T-26.
 - 2026-12-28: versão 0.1.0 gerada no Windows a partir do commit `8716fcb` e instalada para o usuário. `validate`, `test:e2e` e `test:package` passam, este também na cópia instalada. Pendente: AppImage com o design novo e testar no Linux.
 - 2026-12-28: T-18 concluída no Windows: design e logo novos em todas as telas, com o material em `docs/design/`. As metas do `perf` continuam cumpridas (resumo de MAR: 155 ms, p95, meta 200 ms). `validate`, `test:e2e` e `test:package` passam, e os ícones novos aparecem no app e no instalador. `README.md` criado, com fotos em `docs/imagens/`. Pendente: testar no Linux.
 - 2026-12-28: T-18 especificada, sem código: `docs/design.md` entrou no repositório, e a tarefa registra as etapas, os limites, a origem da logo e os pontos em que as imagens divergem do app. A primeira versão passou para depois dela. Pendente: tudo da T-18, a começar por copiar as imagens e a marca.
 - 2026-12-28: T-17 concluída no Windows: o fluxo principal, da pasta vazia até reabrir o app e refazer o índice, passa no app compilado e no empacotado. Os 11 testes passam nos dois, o que resolve a pendência do app empacotado da T-12 à T-16 no Windows, com a lixeira ainda simulada. Pendente: testar no Linux.
-- 2026-12-28: T-16 concluída e testada no Windows: painel com "Rever hoje", deck do dia em destaque, lugar da história atual, MAR e acesso aos decks, também a 480 px. Abrir o app até o painel leva 1.141 ms (p95, meta 3.000 ms). Corrigido o foco do teclado, que às vezes se perdia após excluir um card ou uma sessão. Pendente: testar no Linux.
 
 ---
 
