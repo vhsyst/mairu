@@ -1,12 +1,14 @@
-import { type MouseEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { HighlightDetails, SaveNoteOutcome, StoryDetails } from '../../../shared/ipc'
+import { type MouseEvent, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { HighlightDetails, SaveNoteOutcome, StickyDetails, StoryDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { SAVE_ERROR } from '../../components/failure-messages'
 import { leaveScreen } from '../../components/unsaved-changes'
 import { HighlightList } from './HighlightList'
 import { describeNoteFailure, LOAD_ERROR } from './messages'
 import { NotePopup } from './NotePopup'
+import { NotesColumn } from './NotesColumn'
 import { SelectionBar } from './SelectionBar'
+import { type StickyEditor, StickyNotes } from './StickyNotes'
 import {
   areaOf,
   containsPoint,
@@ -31,12 +33,32 @@ type Opened = { key: number } & (
   | { type: 'saved'; highlight: HighlightDetails; opener: HTMLElement | null }
 )
 
-/** As partes de uma história com os grifos dela. `children` são as partes, com `data-part-text` em cada texto. */
-export function HighlightedStory({ story, children }: { story: StoryDetails; children: ReactNode }) {
+const isShown = (element: HTMLElement | null) => element?.checkVisibility() === true
+
+/**
+ * As partes de uma história com os grifos e os post-its dela. `children` são as partes, com
+ * `data-part-text` em cada texto.
+ */
+export function HighlightedStory({
+  story,
+  notesVisible,
+  notesRef,
+  onDraftChange,
+  children,
+}: {
+  story: StoryDetails
+  notesVisible: boolean
+  notesRef: Ref<HTMLElement>
+  /** Se um post-it tem texto não salvo. Precisa ser estável. */
+  onDraftChange: (dirty: boolean) => void
+  children: ReactNode
+}) {
   const [highlights, setHighlights] = useState<readonly HighlightDetails[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
   const [selection, setSelection] = useState<NewHighlight | null>(null)
+  /** O popup e o post-it em edição nunca ficam abertos juntos: só há um texto não salvo por vez. */
   const [opened, setOpened] = useState<Opened | null>(null)
+  const [stickyEditor, setStickyEditor] = useState<StickyEditor | null>(null)
   const [saving, setSaving] = useState(false)
   const [message, setMessage] = useState('')
   const [announcement, setAnnouncement] = useState('')
@@ -125,6 +147,7 @@ export function HighlightedStory({ story, children }: { story: StoryDetails; chi
       // Aberto pela lista, o trecho pode estar fora da janela.
       if (opener && area && (area.top < 0 || area.bottom > window.innerHeight))
         window.scrollBy({ top: area.top - window.innerHeight / 3 })
+      setStickyEditor(null)
       setOpened({ key: nextKey.current++, type: 'saved', highlight, opener })
     })
   }
@@ -160,7 +183,15 @@ export function HighlightedStory({ story, children }: { story: StoryDetails; chi
     leaveScreen(() => {
       window.getSelection()?.removeAllRanges()
       setSelection(null)
+      setStickyEditor(null)
       setOpened({ key: nextKey.current++, type: 'new', draft })
+    })
+  }
+
+  function editSticky(sticky: StickyDetails | null) {
+    leaveScreen(() => {
+      setOpened(null)
+      setStickyEditor({ key: nextKey.current++, sticky })
     })
   }
 
@@ -171,9 +202,9 @@ export function HighlightedStory({ story, children }: { story: StoryDetails; chi
 
   function close(target: Opened, reason: 'done' | 'outside' | 'deleted') {
     const opener = target.type === 'saved' ? target.opener : null
-    if (reason === 'done' && opener?.isConnected) focusRef.current = { element: opener, scroll: true }
+    if (reason === 'done' && opener && isShown(opener)) focusRef.current = { element: opener, scroll: true }
     else if (reason !== 'outside') {
-      const element = reason === 'deleted' ? listRef.current : partOf(target)
+      const element = reason === 'deleted' && isShown(listRef.current) ? listRef.current : partOf(target)
       if (element) focusRef.current = { element, scroll: false }
     }
     if (reason === 'deleted') setAnnouncement('Grifo removido.')
@@ -189,23 +220,41 @@ export function HighlightedStory({ story, children }: { story: StoryDetails; chi
   function anchorOf(target: Opened): DOMRect | null {
     if (target.type === 'new') return areaOf(target.draft.ranges)
     const area = areaOf(rangesRef.current.get(target.highlight.id) ?? [])
-    return area ?? target.opener?.getBoundingClientRect() ?? null
+    if (area) return area
+    // Com a coluna escondida, a linha da lista não tem lugar na janela.
+    return target.opener && isShown(target.opener) ? target.opener.getBoundingClientRect() : null
   }
 
   const current = opened?.type === 'saved' ? highlights.find(({ id }) => id === opened.highlight.id) : undefined
 
   return (
-    <div className="grid items-start gap-7 lg:grid-cols-[minmax(0,1fr)_16.25rem] lg:gap-5">
+    <div
+      className={`grid items-start gap-7 lg:gap-5 ${notesVisible ? 'lg:grid-cols-[minmax(0,1fr)_16.25rem]' : ''}`}
+    >
       {/* O clique é um atalho do mouse. Pelo teclado, a lista abre os mesmos grifos. */}
       <div ref={textRef} onClick={openAt} className="flex min-w-0 flex-col gap-7">
         {children}
       </div>
-      <HighlightList
-        ref={listRef}
-        highlights={highlights}
-        partIds={story.parts.map(({ id }) => id)}
-        onOpen={openHighlight}
-      />
+      <NotesColumn ref={notesRef} visible={notesVisible}>
+        <StickyNotes
+          storyId={story.id}
+          editor={stickyEditor}
+          onEdit={editSticky}
+          onClose={() => setStickyEditor(null)}
+          onAnnounce={setAnnouncement}
+          onDraftChange={onDraftChange}
+        />
+        <HighlightList
+          ref={listRef}
+          highlights={highlights}
+          partIds={story.parts.map(({ id }) => id)}
+          onOpen={openHighlight}
+          onRemoved={() => {
+            setAnnouncement('Grifo removido.')
+            listRef.current?.focus({ preventScroll: true })
+          }}
+        />
+      </NotesColumn>
       <AlertMessage>{loadFailed && LOAD_ERROR}</AlertMessage>
       <p role="status" className="sr-only">
         {announcement}

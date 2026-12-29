@@ -4,7 +4,7 @@ import { isObject } from '../vault/json'
 import { createWriteQueue } from '../vault/write-queue'
 import { AppDataFile } from './app-data-file'
 
-const DEFAULTS: ReadingSettings = { fontSize: DEFAULT_FONT_SIZE }
+const DEFAULTS: ReadingSettings = { fontSize: DEFAULT_FONT_SIZE, notesVisible: true }
 
 /** As escolhas de leitura, na pasta de dados do app. */
 export class ReadingSettingsFile implements ReadingSettingsPort {
@@ -29,5 +29,8 @@ export class ReadingSettingsFile implements ReadingSettingsPort {
 }
 
 function parseSettings(json: unknown): ReadingSettings | null {
-  return isObject(json) && isFontSize(json['fontSize']) ? { fontSize: json['fontSize'] } : null
+  if (!isObject(json)) return null
+  // As versões antigas não gravavam `notesVisible`.
+  const { fontSize, notesVisible = DEFAULTS.notesVisible } = json
+  return isFontSize(fontSize) && typeof notesVisible === 'boolean' ? { fontSize, notesVisible } : null
 }

@@ -18,10 +18,14 @@ export const IPC_CHANNELS = {
   changeStoryStatus: 'stories:change-status',
   listHighlights: 'highlights:list',
   createHighlight: 'highlights:create',
+  listStickies: 'notes:list-stickies',
+  createSticky: 'notes:create-sticky',
   editNote: 'notes:edit',
   deleteNote: 'notes:delete',
   showFontSize: 'reading:show-font-size',
   changeFontSize: 'reading:change-font-size',
+  showNotesVisibility: 'reading:show-notes-visibility',
+  saveNotesVisibility: 'reading:save-notes-visibility',
   listDecks: 'decks:list',
   showDeck: 'decks:show',
   createDeck: 'decks:create',
@@ -244,6 +248,15 @@ export interface HighlightDetails {
   range: TextRange | null
 }
 
+/** Um post-it geral da história. */
+export interface StickyDetails {
+  id: string
+  /** Devolva ao salvar ou excluir, para não passar por cima de uma mudança feita por fora. */
+  revision: string
+  /** Em Markdown. Nunca vazio. */
+  text: string
+}
+
 export interface HighlightInput {
   storyId: string
   /** A `revision` da história que a tela mostra. */
@@ -258,7 +271,7 @@ export interface HighlightInput {
 
 export type SaveNoteOutcome =
   | { status: 'saved'; id: string }
-  | { status: 'refused'; reason: 'empty-selection' | 'overlap' | 'marker-in-text' }
+  | { status: 'refused'; reason: 'empty-selection' | 'empty-note' | 'overlap' | 'marker-in-text' }
   | BlockedByFile
 
 export type FontSizeChange = 'increase' | 'decrease' | 'reset'
@@ -401,8 +414,11 @@ export interface MairuApi {
     list(storyId: string, texts: RenderedPart[]): Promise<HighlightDetails[]>
     create(input: HighlightInput): Promise<SaveNoteOutcome>
   }
-  /** A nota de um grifo. */
+  /** Os post-its da história e a nota de um grifo. */
   notes: {
+    /** Do mais antigo ao mais novo. */
+    listStickies(storyId: string): Promise<StickyDetails[]>
+    createSticky(storyId: string, text: string): Promise<SaveNoteOutcome>
     edit(id: string, revision: string, text: string): Promise<SaveNoteOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>
   }
@@ -410,6 +426,9 @@ export interface MairuApi {
   reading: {
     showFontSize(): Promise<FontSizeState>
     changeFontSize(change: FontSizeChange): Promise<FontSizeState>
+    /** Se a coluna de notas aparece ao lado do texto. */
+    showNotesVisibility(): Promise<boolean>
+    saveNotesVisibility(visible: boolean): Promise<void>
   }
   decks: {
     list(): Promise<DeckSummary[]>

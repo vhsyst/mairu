@@ -1,4 +1,4 @@
-import { AArrowDown, AArrowUp, ArrowLeft, Pencil, Trash2 } from 'lucide-react'
+import { AArrowDown, AArrowUp, ArrowLeft, Pencil, StickyNote, Trash2 } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { StoryDetails, StoryStatusChange, StudyStoryOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
@@ -11,6 +11,7 @@ import { IconButton } from '../../components/IconButton'
 import { Tag } from '../../components/Tag'
 import { leaveScreen } from '../../components/unsaved-changes'
 import { HighlightedStory } from '../notes/HighlightedStory'
+import { useNotesVisibility } from '../notes/use-notes-visibility'
 import { useVaultData } from '../vaults/use-vault-data'
 import { FinishConfirmation } from './FinishConfirmation'
 import { describeDeletion, describeStudyFailure, LOAD_ERROR, STATUS_NAMES } from './messages'
@@ -45,6 +46,8 @@ export function StoryScreen({
   const result = useVaultData(load)
   const story = result.status === 'ready' ? result.data : null
   const { fontSize, failed: fontFailed, change: changeFont } = useFontSize()
+  const notes = useNotesVisibility()
+  const [stickyDraft, setStickyDraft] = useState(false)
   const [dialog, setDialog] = useState<{ type: 'delete' | 'finish'; story: StoryDetails } | null>(null)
   const [failure, setFailure] = useState<{ place: Place; message: string } | null>(null)
   /** Uma ação por vez: um clique rápido espera a gravação anterior, em vez de se perder. */
@@ -53,7 +56,9 @@ export function StoryScreen({
   const endRef = useRef<HTMLElement>(null)
   /** Para onde levar o usuário no próximo desenho. Ao abrir, à parte em que ele parou (RF-13). */
   const goToRef = useRef<'opened' | 'current' | 'end' | null>('opened')
-  const ready = story !== null && fontSize !== null
+  const notesRef = useRef<HTMLElement>(null)
+  const goToNotesRef = useRef(false)
+  const ready = story !== null && fontSize !== null && notes.ready
 
   useLayoutEffect(() => {
     const goTo = goToRef.current
@@ -65,6 +70,21 @@ export function StoryScreen({
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: goTo === 'end' ? 'nearest' : 'start' })
   }, [ready, story])
+
+  // Em janela estreita, as notas abrem depois das partes, longe do botão.
+  useLayoutEffect(() => {
+    if (!notes.visible || !goToNotesRef.current) return
+    goToNotesRef.current = false
+    notesRef.current?.focus({ preventScroll: true })
+    notesRef.current?.scrollIntoView({ block: 'start' })
+  }, [notes.visible])
+
+  function toggleNotes() {
+    goToNotesRef.current = !notes.wide && !notes.visible
+    notes.toggle()
+  }
+
+  const notesLabel = notes.visible ? 'Esconder as notas' : 'Mostrar as notas'
 
   /**
    * `action` recebe a história como ela está na sua vez, porque a da tela pode ser de antes da ação
@@ -129,7 +149,7 @@ export function StoryScreen({
         {story && (
           <>
             <h1 className="min-w-0 flex-1 basis-48 break-words">{story.title}</h1>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <IconButton
                 icon={AArrowDown}
                 label="Diminuir a fonte"
@@ -144,6 +164,19 @@ export function StoryScreen({
                 disabled={fontSize?.canIncrease === false}
                 onClick={() => changeFont('increase')}
               />
+              <span className="relative inline-flex">
+                <IconButton
+                  icon={StickyNote}
+                  label={stickyDraft && !notes.visible ? `${notesLabel}: há um texto não salvo` : notesLabel}
+                  onClick={toggleNotes}
+                />
+                {stickyDraft && !notes.visible && (
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 right-0 size-3 rounded-full bg-accent"
+                  />
+                )}
+              </span>
               <IconButton icon={Pencil} label="Editar história" onClick={() => leaveScreen(() => onEdit(story))} />
               <IconButton icon={Trash2} label="Excluir história" onClick={() => openDialog('delete', story)} />
             </div>
@@ -151,9 +184,10 @@ export function StoryScreen({
         )}
       </header>
       <AlertMessage>{fontFailed && 'Não foi possível guardar o tamanho da fonte.'}</AlertMessage>
+      <AlertMessage>{notes.failed && 'Não foi possível guardar a escolha de mostrar as notas.'}</AlertMessage>
       {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
       {result.status === 'ready' && !story && <AlertMessage>Esta história não existe mais neste vault.</AlertMessage>}
-      {story && fontSize && (
+      {story && fontSize && notes.ready && (
         <>
           {story.audio && (
             <AudioPlayer key={story.audio} path={story.audio} label="áudio da história" tone="inverse" />
@@ -181,7 +215,12 @@ export function StoryScreen({
             <AlertMessage>{failureAt('top')}</AlertMessage>
           </section>
           {story.decks.length > 0 && <LinkedDecks decks={story.decks} onOpen={onOpenDeck} onBrowse={(deckId) => leaveScreen(() => onBrowse(deckId))} />}
-          <HighlightedStory story={story}>
+          <HighlightedStory
+            story={story}
+            notesVisible={notes.visible}
+            notesRef={notesRef}
+            onDraftChange={setStickyDraft}
+          >
             <ol aria-label="Partes" className="flex flex-col gap-4">
               {story.parts.map((part, index) => {
                 const current = story.status === 'reading' && index === story.currentPart

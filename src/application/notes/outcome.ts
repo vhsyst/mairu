@@ -1,3 +1,3 @@
 import type { SaveOutcomeOf } from '../vaults/outcome'
 
-export type SaveNoteOutcome = SaveOutcomeOf<'empty-selection' | 'overlap' | 'marker-in-text'>
+export type SaveNoteOutcome = SaveOutcomeOf<'empty-selection' | 'empty-note' | 'overlap' | 'marker-in-text'>

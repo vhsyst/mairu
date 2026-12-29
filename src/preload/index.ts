@@ -37,12 +37,16 @@ const api: MairuApi = {
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createHighlight, input),
   },
   notes: {
+    listStickies: (storyId) => ipcRenderer.invoke(IPC_CHANNELS.listStickies, storyId),
+    createSticky: (storyId, text) => ipcRenderer.invoke(IPC_CHANNELS.createSticky, storyId, text),
     edit: (id, revision, text) => ipcRenderer.invoke(IPC_CHANNELS.editNote, id, revision, text),
     delete: (id, revision) => ipcRenderer.invoke(IPC_CHANNELS.deleteNote, id, revision),
   },
   reading: {
     showFontSize: () => ipcRenderer.invoke(IPC_CHANNELS.showFontSize),
     changeFontSize: (change) => ipcRenderer.invoke(IPC_CHANNELS.changeFontSize, change),
+    showNotesVisibility: () => ipcRenderer.invoke(IPC_CHANNELS.showNotesVisibility),
+    saveNotesVisibility: (visible) => ipcRenderer.invoke(IPC_CHANNELS.saveNotesVisibility, visible),
   },
   decks: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listDecks),

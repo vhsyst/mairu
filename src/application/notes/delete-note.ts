@@ -2,7 +2,7 @@ import type { VaultFilesPort, VaultIndexPort } from '../ports'
 import { findItem } from '../vaults/find-item'
 import { blockedBy, CHANGED_OUTSIDE, type DeleteOutcome } from '../vaults/outcome'
 
-/** Manda o grifo para a lixeira do sistema, com a nota dele. */
+/** Manda para a lixeira do sistema um post-it, ou um grifo com a nota dele. */
 export async function deleteNote(
   deps: { files: Pick<VaultFilesPort, 'removeNote'>; index: Pick<VaultIndexPort, 'item' | 'removeItems'> },
   input: { id: string; revision: string },

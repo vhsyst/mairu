@@ -14,7 +14,10 @@ export async function showFontSize(settings: Pick<ReadingSettingsPort, 'read'>):
 }
 
 export async function saveFontSize(settings: ReadingSettingsPort, change: FontSizeChange): Promise<FontSizeState> {
-  const { fontSize } = await settings.update(({ fontSize }) => ({ fontSize: changeFontSize(fontSize, change) }))
+  const { fontSize } = await settings.update((current) => ({
+    ...current,
+    fontSize: changeFontSize(current.fontSize, change),
+  }))
   return stateOf(fontSize)
 }
 

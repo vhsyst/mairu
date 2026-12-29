@@ -249,6 +249,8 @@ export interface RecentVaultsPort {
 export interface ReadingSettings {
   /** Do texto das histórias, em px. */
   fontSize: number
+  /** Se a coluna de notas aparece ao lado do texto. */
+  notesVisible: boolean
 }
 
 /** As escolhas de leitura, guardadas nesta máquina e fora dos vaults. */

@@ -1,8 +1,10 @@
 import { ipcMain } from 'electron'
 import { createHighlight } from '../../application/notes/create-highlight'
+import { createSticky } from '../../application/notes/create-sticky'
 import { deleteNote } from '../../application/notes/delete-note'
 import { editNote } from '../../application/notes/edit-note'
 import { listHighlights } from '../../application/notes/list-highlights'
+import { listStickies } from '../../application/notes/list-stickies'
 import { createId } from '../../infrastructure/vault/create-id'
 import {
   type DeleteOutcome,
@@ -11,6 +13,7 @@ import {
   IPC_CHANNELS,
   type RenderedPart,
   type SaveNoteOutcome,
+  type StickyDetails,
   type TextRange,
 } from '../../shared/ipc'
 import type { OpenVault } from '../open-vault'
@@ -28,6 +31,15 @@ export function registerNotesIpc(vaults: OpenVault): void {
   ipcMain.handle(IPC_CHANNELS.createHighlight, (_event, input: unknown) => {
     const highlight = highlightInput(input)
     return runItemAction<SaveNoteOutcome>(vaults, (deps) => createHighlight({ ...deps, ...creation }, highlight))
+  })
+  ipcMain.handle(IPC_CHANNELS.listStickies, (_event, storyId: unknown): StickyDetails[] => {
+    const id = text(storyId)
+    const { parts } = vaults
+    return parts ? listStickies(parts.index, id) : []
+  })
+  ipcMain.handle(IPC_CHANNELS.createSticky, (_event, storyId: unknown, content: unknown) => {
+    const sticky = { storyId: text(storyId), text: text(content) }
+    return runItemAction<SaveNoteOutcome>(vaults, (deps) => createSticky({ ...deps, ...creation }, sticky))
   })
   ipcMain.handle(IPC_CHANNELS.editNote, (_event, id: unknown, revision: unknown, content: unknown) => {
     const note = { id: text(id), revision: text(revision), text: text(content) }

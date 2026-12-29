@@ -1,0 +1,154 @@
+import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import type { StickyDetails } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
+import { Button } from '../../components/Button'
+import { DeleteConfirmation } from '../../components/DeleteConfirmation'
+import { IconButton } from '../../components/IconButton'
+import { MarkdownText } from '../../components/MarkdownText'
+import { useVaultData } from '../vaults/use-vault-data'
+import { STICKIES_LOAD_ERROR } from './messages'
+import { StickyForm } from './StickyForm'
+
+/** O post-it em edição. Sem `sticky`, é um novo. A `key` muda a cada abertura. */
+export interface StickyEditor {
+  key: number
+  /** Como ele estava ao começar: se mudar por fora, salvar precisa falhar. */
+  sticky: StickyDetails | null
+}
+
+/** Os post-its gerais da história, do mais antigo ao mais novo (RF-19). */
+export function StickyNotes({
+  storyId,
+  editor,
+  onEdit,
+  onClose,
+  onAnnounce,
+  onDraftChange,
+}: {
+  storyId: string
+  editor: StickyEditor | null
+  /** `null` começa um novo. */
+  onEdit: (sticky: StickyDetails | null) => void
+  onClose: () => void
+  onAnnounce: (message: string) => void
+  onDraftChange: (dirty: boolean) => void
+}) {
+  const load = useCallback(() => window.mairu.notes.listStickies(storyId), [storyId])
+  const result = useVaultData(load)
+  const [deleting, setDeleting] = useState<StickyDetails | null>(null)
+  const sectionRef = useRef<HTMLElement>(null)
+  const newButtonRef = useRef<HTMLButtonElement>(null)
+  const editButtonsRef = useRef(new Map<string, HTMLButtonElement>())
+  /** Para onde vai o foco quando o formulário ou a confirmação sair: um post-it, o botão de novo ou a seção. */
+  const focusRef = useRef<{ id: string } | 'new' | 'section' | null>(null)
+
+  // Depois que a confirmação saiu, porque ela também devolve o foco.
+  useLayoutEffect(() => {
+    const target = focusRef.current
+    if (editor || deleting || !target) return
+    focusRef.current = null
+    const button = target === 'new' ? newButtonRef.current : null
+    const element = typeof target === 'object' ? editButtonsRef.current.get(target.id) : button
+    ;(element ?? sectionRef.current)?.focus()
+  }, [editor, deleting])
+
+  const saved = result.status === 'ready' ? result.data : []
+  const edited = editor?.sticky
+  // Um post-it que sumiu por fora continua na tela até o fim da edição, para o texto não se perder.
+  const stickies = edited && !saved.some(({ id }) => id === edited.id) ? [...saved, edited] : saved
+
+  function finish(target: { id: string } | 'new', message?: string) {
+    focusRef.current = target
+    if (message) onAnnounce(message)
+    onClose()
+  }
+
+  return (
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      aria-labelledby="stickies-title"
+      className="flex min-w-0 flex-col gap-3 outline-none"
+    >
+      <h3 id="stickies-title" className="px-3 pt-2 font-semibold">
+        Post-its
+      </h3>
+      <AlertMessage>{result.status === 'failed' && STICKIES_LOAD_ERROR}</AlertMessage>
+      {result.status === 'ready' && stickies.length === 0 && !editor && (
+        <p className="px-3 text-sm text-ink-2">Anote algo sobre a história inteira.</p>
+      )}
+      {stickies.length > 0 && (
+        <ul aria-labelledby="stickies-title" className="flex flex-col gap-3">
+          {stickies.map((sticky) => (
+            <li key={sticky.id} className="min-w-0 rounded-note bg-soft p-4">
+              {editor && edited?.id === sticky.id ? (
+                <StickyForm
+                  key={editor.key}
+                  original={edited.text}
+                  onSave={(text) => window.mairu.notes.edit(edited.id, edited.revision, text)}
+                  onSaved={() => finish(edited, 'Post-it salvo.')}
+                  onCancel={() => finish(edited)}
+                  onDraftChange={onDraftChange}
+                />
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <MarkdownText>{sticky.text}</MarkdownText>
+                  <div className="-mb-2 -ml-2 flex">
+                    <IconButton
+                      ref={(button) => {
+                        if (button) editButtonsRef.current.set(sticky.id, button)
+                        else editButtonsRef.current.delete(sticky.id)
+                      }}
+                      icon={Pencil}
+                      tone="quiet"
+                      label="Editar post-it"
+                      onClick={() => onEdit(sticky)}
+                    />
+                    <IconButton
+                      icon={Trash2}
+                      tone="quiet"
+                      label="Excluir post-it"
+                      onClick={() => setDeleting(sticky)}
+                    />
+                  </div>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+      {editor && !edited ? (
+        <div className="rounded-note bg-soft p-4">
+          <StickyForm
+            key={editor.key}
+            original=""
+            onSave={(text) => window.mairu.notes.createSticky(storyId, text)}
+            onSaved={() => finish('new', 'Post-it criado.')}
+            onCancel={() => finish('new')}
+            onDraftChange={onDraftChange}
+          />
+        </div>
+      ) : (
+        <div>
+          <Button ref={newButtonRef} variant="quiet" icon={Plus} onClick={() => onEdit(null)}>
+            Novo post-it
+          </Button>
+        </div>
+      )}
+      {deleting && (
+        <DeleteConfirmation
+          title="Excluir este post-it?"
+          description="Ele vai para a lixeira do sistema."
+          onConfirm={() => window.mairu.notes.delete(deleting.id, deleting.revision)}
+          onDeleted={() => {
+            focusRef.current = 'section'
+            onAnnounce('Post-it excluído.')
+            setDeleting(null)
+          }}
+          onCancel={() => setDeleting(null)}
+        />
+      )}
+    </section>
+  )
+}

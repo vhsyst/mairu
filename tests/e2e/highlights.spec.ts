@@ -173,6 +173,9 @@ test('RF-16 to RF-18, RN-30, RN-31, RN-33: highlights, annotates and removes', a
     await resize(900, 760)
     await openStory(window)
     await expect.poll(() => painted(window, 'note')).toBe('the stairs|already on')
+    // RNF-06: em janela estreita, a coluna de notas começa recolhida.
+    await expect(highlights(window)).toHaveCount(0)
+    await press(window, 'Mostrar as notas')
     await highlights(window).first().focus()
     await window.keyboard.press('Enter')
     await expectInsideWindow(window)

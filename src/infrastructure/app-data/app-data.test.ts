@@ -2,6 +2,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { saveNotesVisibility } from '../../application/notes/notes-visibility'
+import { saveFontSize } from '../../application/stories/font-size'
 import { loadInstallationId } from './installation-id'
 import { ReadingSettingsFile } from './reading-settings-file'
 import { RecentVaultsFile } from './recent-vaults-file'
@@ -59,16 +61,25 @@ describe('recent vaults', () => {
 describe('reading settings', () => {
   it('RF-14: remembers the font size after a restart, and applies fast changes in order', async () => {
     const settings = new ReadingSettingsFile(folder)
-    expect(await settings.read()).toEqual({ fontSize: 20 })
-    const grow = () => settings.update(({ fontSize }) => ({ fontSize: fontSize + 2 }))
+    expect(await settings.read()).toEqual({ fontSize: 20, notesVisible: true })
+    const grow = () => settings.update((current) => ({ ...current, fontSize: current.fontSize + 2 }))
     await Promise.all([grow(), grow()])
-    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 24 })
+    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 24, notesVisible: true })
+  })
+
+  it('RF-20: remembers the hidden notes, and a file from an older version keeps its font size', async () => {
+    writeFileSync(join(folder, 'reading.json'), '{"fontSize":24}')
+    const settings = new ReadingSettingsFile(folder)
+    expect(await settings.read()).toEqual({ fontSize: 24, notesVisible: true })
+    await saveNotesVisibility(settings, false)
+    await saveFontSize(settings, 'increase')
+    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 26, notesVisible: false })
   })
 
   it('goes back to the default and keeps a copy when the file is damaged', async () => {
     const path = join(folder, 'reading.json')
     writeFileSync(path, '{"fontSize":900}')
-    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 20 })
+    expect(await new ReadingSettingsFile(folder).read()).toEqual({ fontSize: 20, notesVisible: true })
     expect(existsSync(`${path}.damaged`)).toBe(true)
   })
 })

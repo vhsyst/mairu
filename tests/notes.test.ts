@@ -3,9 +3,11 @@ import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createHighlight } from '../src/application/notes/create-highlight'
+import { createSticky } from '../src/application/notes/create-sticky'
 import { deleteNote } from '../src/application/notes/delete-note'
 import { editNote } from '../src/application/notes/edit-note'
 import { listHighlights } from '../src/application/notes/list-highlights'
+import { listStickies } from '../src/application/notes/list-stickies'
 import { createStory } from '../src/application/stories/create-story'
 import { showStory, type StoryDetails } from '../src/application/stories/show-story'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
@@ -175,5 +177,58 @@ describe('note of a highlight', () => {
     expect(list()).toEqual([])
     expect(noteFiles()).toEqual([])
     expect(readdirSync(trash)).toHaveLength(1)
+  })
+})
+
+describe('sticky notes', () => {
+  const EMPTY = { status: 'refused', reason: 'empty-note' }
+  const stick = (text: string, storyId = story) =>
+    vaults.run((deps) => createSticky({ ...deps, ...creation }, { storyId, text }))
+  const stickies = () => listStickies(index, story)
+
+  it('RF-19: creates, edits and deletes, apart from the highlights', async () => {
+    await highlight('old man', { note: 'Mine.' })
+    expect(await stick('**General** note')).toEqual(SAVED)
+    const [{ id, revision }] = stickies() as [ReturnType<typeof stickies>[number]]
+    expect(readFileSync(pathOf(id), 'utf8')).toContain('type: sticky')
+    expect(await edit(id, revision, 'Changed.')).toEqual({ status: 'saved', id })
+    await index.rebuild()
+    expect(stickies()).toMatchObject([{ id, text: 'Changed.' }])
+    expect(list()).toHaveLength(1)
+    expect(await remove(id, stickies()[0]!.revision)).toEqual({ status: 'deleted' })
+    expect(stickies()).toEqual([])
+    expect(list()).toHaveLength(1)
+    expect(readdirSync(trash)).toHaveLength(1)
+  })
+
+  it('RF-19: goes from the oldest to the newest, also across time zones', async () => {
+    const notes = join(dirname(pathOf(story)), 'notes')
+    mkdirSync(notes, { recursive: true })
+    // Pelo texto da data, a ordem seria a inversa.
+    const dates = { aaaaaaaaaaaa: '2026-12-28T09:00:00-03:00', bbbbbbbbbbbb: '2026-12-28T10:00:00+02:00' }
+    for (const [id, created] of Object.entries(dates))
+      writeFileSync(join(notes, `${id}.md`), `---\nid: ${id}\ntype: sticky\ncreated: ${created}\n---\n\nNote\n`)
+    await vaults.refresh()
+    expect(stickies().map(({ id }) => id)).toEqual(['bbbbbbbbbbbb', 'aaaaaaaaaaaa'])
+  })
+
+  it('refuses an empty text and a story that is gone', async () => {
+    expect(await stick(' \n ')).toEqual(EMPTY)
+    expect(await stick('Note', 'zzzzzzzzzzzz')).toEqual(CHANGED)
+    expect(noteFiles()).toEqual([])
+    await stick('Note')
+    const [{ id, revision }] = stickies() as [ReturnType<typeof stickies>[number]]
+    expect(await edit(id, revision, ' ')).toEqual(EMPTY)
+    expect(stickies()).toMatchObject([{ text: 'Note' }])
+  })
+
+  it('never overwrites or deletes a sticky note changed outside the app', async () => {
+    await stick('Mine.')
+    const [{ id, revision }] = stickies() as [ReturnType<typeof stickies>[number]]
+    writeFileSync(pathOf(id), readFileSync(pathOf(id), 'utf8').replace('Mine.', 'Outside.'))
+    expect(await edit(id, revision, 'New.')).toEqual(CHANGED)
+    expect(await remove(id, revision)).toEqual(CHANGED)
+    await vaults.refresh()
+    expect(stickies()).toMatchObject([{ text: 'Outside.' }])
   })
 })
