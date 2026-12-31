@@ -1,4 +1,4 @@
-# Tarefas: etapas 0 a 3
+# Tarefas: etapas 0 a 6
 
 Este arquivo diz **o que** cada tarefa entrega. O andamento fica em `PROGRESS.md`.
 
@@ -185,3 +185,72 @@ Um grifo e um post-it são arquivos em `notes/`, no formato de `docs/formato-do-
   4. Atualizar o `README.md`, que ainda diz que as histórias são uma próxima etapa, e as fotos.
   5. Gerar a versão com a skill `build` e rodar `test:package`. Testar no Linux.
   - Pronto quando: o app instalado passa em tudo, e as metas de desempenho são cumpridas.
+
+## Etapa 4: uso diário (0.2.0)
+
+O detalhe de cada feature (F) está em `docs/roadmap.md`, e as regras, em `docs/planejamento.md`. Vale para as etapas 4 a 6:
+
+- **Dados** diz o que muda no vault. Nada pode quebrar um vault existente (RN-55). Se, durante a tarefa, isso parecer necessário, pare e apresente o problema, a migração e a cópia de segurança antes de continuar.
+- As telas funcionam nos dois temas, só com o teclado, com movimento reduzido e em 480 px, e esperam a aprovação do usuário.
+
+- **T-30 Base segura.** Regras: RN-55, RN-86. Dados: nenhum.
+  1. Gravar em `tests/` um vault no formato da 0.1.0, com conteúdo fictício e todos os tipos de arquivo e de evento, gerado pelo código da tag `v0.1.0`. Cada versão publicada acrescenta o seu.
+  2. Testar que ele abre sem problemas e sem mudar nenhum byte, com os mesmos vencimentos e progresso, e que editar um item preserva os campos desconhecidos.
+  3. Ignorar eventos de tipo desconhecido. Um teste de `history-files.test.ts` espera hoje que eles virem problema: mude-o, com `docs/formato-do-vault.md`. Um campo inválido em um tipo conhecido continua sendo problema.
+  4. Negar todos os pedidos de permissão da janela. Hoje nada no `main` os trata.
+  - Pronto quando: o teste do vault antigo roda no `npm run validate` e falha se um campo obrigatório novo for criado.
+- **T-31 Cópia diária.** Requisito: RF-40. Regra: RN-87. Dados: nenhum no vault. As cópias ficam na pasta de dados do app.
+  1. Copiar `mairu.json`, histórias, notas, decks, cards, MAR e histórico, byte a byte, também os arquivos com problema. Uma pasta por cópia, sem dependência nova.
+  2. Montar a cópia em uma pasta temporária e renomear no fim: uma cópia pela metade nunca conta entre as 7.
+  3. Em Ajustes: data da última cópia, botão para abrir a pasta e como restaurar.
+  - Pronto quando: uma cópia aberta como vault tem os mesmos itens e vencimentos, a abertura continua dentro das metas e uma falha não apaga as cópias boas.
+- **T-32 Lista de problemas.** Requisitos: RF-52, RF-53. Regra: RN-52. Dados: nenhum.
+  1. Em Ajustes: cada arquivo, o motivo em linguagem simples, a linha quando houver, e abrir o local. O índice já guarda os problemas (`problems()`), mas nenhuma tela os mostra.
+  2. Aviso no painel quando houver algum, e o botão de refazer o índice.
+  - Pronto quando: um conflito do git e um id repetido aparecem na lista, e somem depois de corrigidos.
+- **T-33 Idiomas da interface (F-01).** Regras: RN-57, RN-58. Requisito: RNF-13. Dados: nenhum. A escolha fica em `preferences.json`.
+  1. Estrutura, com português e inglês. Confirmar com o usuário, no plano, os dicionários próprios no lugar do `i18next`.
+  2. Espanhol e japonês, com a conferência da fonte e das larguras.
+  3. Atualizar "Idioma e convenções" no `AGENTS.md`.
+  - Pronto quando: o da F-01.
+- **T-34 Ícones e cantos (F-02).** Dados: nenhum. Dependência nova: `@phosphor-icons/react`, no lugar de `lucide-react`. As quatro notas da revisão ficam sem ícone.
+  - Pronto quando: o da F-02, com o painel e a revisão aprovados antes das outras telas.
+- **T-35 Arrastar e soltar áudio (F-03).** Regra: RN-35. Dados: nenhum formato novo.
+  - Pronto quando: o da F-03.
+- **T-36 Atalhos `R` e `E` (F-04).** Regras: RN-59 a RN-61. Dados: nenhum. Os `keydown` de hoje estão em `ReviewScreen`, `BrowseScreen`, `use-font-size` e nos formulários.
+  - Pronto quando: o da F-04.
+- **T-37 Mover card (F-05).** Regra: RN-62. Dados: o arquivo muda de pasta, sem mudar de conteúdo. Uma versão antiga entende. Um card por vez, com "Desfazer". Depende da T-32, por causa do id repetido.
+  - Pronto quando: o da F-05, e um teste com dois clones do git mostra o id repetido na lista de problemas, sem perder nenhum arquivo.
+- **T-38 Filtros (F-06).** Requisito: RF-05. Regra: RN-63. Dados: nenhum.
+  - Pronto quando: o da F-06.
+- **T-39 Busca geral (F-07).** Dados: só o índice, que se refaz sozinho: aumentar `INDEX_VERSION`.
+  - Pronto quando: o da F-07, e a primeira abertura com o índice novo continua dentro das metas.
+- **T-40 README e licença (F-08).** `LICENSE` com MIT, arte da mascote à parte, README nos dois idiomas e fotos novas. Corrigir a frase que diz que o AppImage só foi aberto no Fedora do WSL.
+  - Pronto quando: o da F-08. Depois, o usuário publica a 0.2.0 com a skill `release`.
+
+## Etapa 5: história bilíngue (0.3.0)
+
+- **T-41 Tradução (F-09).** Regras: RN-64 a RN-67. Dados: arquivo novo e opcional, `translation.md`. A 0.1.0 não o enxerga.
+  1. Documentar em `docs/formato-do-vault.md` antes do código.
+  2. Incluir o arquivo no índice, na busca, na cópia diária e na conferência de excluir a história.
+  3. Uma parte sem id recebe um antes de ter tradução, com `ensurePartIds`.
+  - Pronto quando: o da F-09.
+- **T-42 Trecho de áudio (F-10).** Regras: RN-68 a RN-70. Dados: campo novo e opcional, `clip`. A 0.1.0 o preserva e toca o áudio inteiro.
+  - Pronto quando: o da F-10.
+- **T-43 Grifo vira card (F-11).** Requisito: RF-21. Regras: RN-71, RN-72. Dados: nenhum formato novo. Sem estimar o trecho do áudio.
+  - Pronto quando: o da F-11.
+- **T-44 Microfone (F-12).** Regras: RN-73, RN-74. Dados: nenhum formato novo, se a gravação usar uma extensão que a 0.1.0 já aceita.
+  1. Prova técnica no Linux e no Windows. Se não houver um formato que salte para qualquer ponto depois de reaberto, mostrar as opções antes de seguir.
+  2. Liberar só o microfone, só para a janela do app.
+  - Pronto quando: o da F-12.
+
+## Etapa 6: motivação (0.4.0)
+
+- **T-45 Streaks (F-13).** Regras: RN-56, RN-75 a RN-77. Dados: nenhum. Sai do histórico que já existe, sem dia de folga.
+  - Pronto quando: o da F-13.
+- **T-46 Quiz (F-14).** Regras: RN-79 a RN-82. Dados: evento novo, `quiz_finished`. A 0.1.0 o registra como problema e não o apaga; da T-30 em diante, é ignorado. Múltipla escolha e ditado.
+  - Pronto quando: o da F-14.
+
+## Sem data
+
+Vaquinha que cresce (F-15), vaquinha animada (F-16), exportar e importar em `.zip` (RF-39) e mover vários cards de uma vez.

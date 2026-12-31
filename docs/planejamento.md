@@ -56,7 +56,7 @@ tags: [projeto, mairu, electron, idiomas, fsrs]
 - O MAR acontece fora do app. Aqui você só registra, sem interromper a escuta.
 - Tudo funciona sem internet.
 
-**Fora do escopo:** nuvem própria, comandos de git dentro do app (você usa o git por fora), contas, vários usuários, geração automática de texto, áudio ou cards, tradução e versão para celular.
+**Fora do escopo:** nuvem própria, comandos de git dentro do app (você usa o git por fora), contas, vários usuários, geração automática de texto, áudio ou cards, tradução automática e versão para celular.
 
 ### Glossário
 
@@ -178,6 +178,54 @@ A definição de MAR vem das capturas da sua conversa com o Gemini. Não encontr
 | 4 | Entendi a maior parte |
 | 5 | Entendi quase tudo, sem esforço |
 
+### Próximas versões
+
+Regras da 0.2.0 à 0.4.0. Cada uma passa a valer quando a sua tarefa é concluída.
+
+**Compatibilidade e proteção dos dados**
+
+- **RN-55** Um vault criado por qualquer versão publicada abre nas seguintes sem perda e sem conversão. Abrir não muda nenhum byte. Campos e arquivos novos são sempre opcionais.
+- **RN-56** Streak e resultado do quiz são calculados do histórico, nunca salvos como número.
+- **RN-86** Um evento de tipo desconhecido no histórico é ignorado e preservado, sem entrar na lista de problemas: ele veio de uma versão mais nova.
+- **RN-87** Na primeira abertura de cada dia, e antes da primeira abertura por uma versão nova do app, os textos e o histórico são copiados para fora do vault, sem os áudios. Ficam as 7 cópias mais recentes. Uma falha avisa, mas não impede o uso.
+
+**Interface, atalhos e busca**
+
+- **RN-57** O idioma da interface é da máquina, como o tema, e não tem relação com o idioma estudado no vault. Fica no mesmo arquivo de preferências do tema.
+- **RN-58** Mudar o idioma nunca altera o conteúdo do usuário nem os valores gravados no vault.
+- **RN-59** `R` toca de novo, do início, o último áudio usado na tela atual. Se nenhum tocou ainda, toca o do card atual ou, na história, o da parte atual. Na revisão, ao passar para outro card, `R` vale para o novo card.
+- **RN-60** `E` abre a edição do que está em foco: o card atual na revisão, o card selecionado no deck ou a história aberta. Salvar ou cancelar volta ao mesmo lugar, com o card do mesmo lado.
+- **RN-61** Atalhos de uma letra não funcionam enquanto se digita (campo ou área de texto), com um diálogo aberto ou com `Ctrl`, `Alt` ou `Cmd` pressionados.
+- **RN-62** Mover preserva id, texto, áudio, vencimento e todo o histórico de revisão.
+- **RN-63** A busca ignora maiúsculas e acentos: "licao" acha "Lição".
+
+**Tradução**
+
+- **RN-64** A tradução é opcional por parte e sempre escrita pelo usuário. Parte sem tradução não mostra o botão. História sem nenhuma também não mostra o geral.
+- **RN-65** Toda história abre com a tradução escondida, para que a leitura comece pelo idioma estudado.
+- **RN-66** Grifos e notas existem só no texto original. Mostrar a tradução não muda a posição de nenhum grifo.
+- **RN-67** Excluir uma parte exclui a tradução dela, e a confirmação avisa. Reordenar as partes não desfaz a ligação.
+
+**Trecho, card do grifo e gravação**
+
+- **RN-68** O card guarda só o arquivo e os dois tempos. O áudio original nunca é cortado nem alterado.
+- **RN-69** Trocar ou remover o áudio da história não afeta o card, que continua apontando para o arquivo antigo. Um áudio usado por um card nunca vai para a lixeira.
+- **RN-70** Um trecho inválido (início depois do fim, além da duração ou de outro arquivo) toca o áudio inteiro, e o editor avisa. O arquivo não é corrigido sozinho.
+- **RN-71** Nenhum card é criado sem o usuário confirmar frente, verso e deck.
+- **RN-72** O card fica independente. Editar ou excluir o texto, o grifo ou a tradução depois não o altera.
+- **RN-73** O microfone só liga depois de clicar em "Gravar" e desliga ao parar, cancelar, trocar de tela ou fechar. Enquanto grava, a tela mostra isso o tempo todo.
+- **RN-74** A gravação só entra no vault ao salvar o item. Cancelar não deixa arquivo para trás.
+
+**Streaks e quiz**
+
+- **RN-75** Um dia conta com pelo menos uma destas ações: um card respondido, uma parte lida ou uma sessão de MAR. Respostas desfeitas não contam. O quiz passa a contar na F-14.
+- **RN-76** Vale o dia de estudo que vira às 4h (RN-22). Para o MAR, vale a data da sessão, então registrar uma escuta esquecida recupera o dia.
+- **RN-77** Hoje sem estudo ainda não quebra a sequência. Ela só quebra quando o dia termina.
+- **RN-79** O quiz **não altera o FSRS**. Reconhecer a resposta entre quatro é mais fácil do que lembrar, e contar isso como revisão deixaria os intervalos longos demais.
+- **RN-80** As opções erradas vêm primeiro do mesmo deck e nunca têm o mesmo texto da certa. Se faltarem cards, o modo aparece indisponível e diz quantos faltam.
+- **RN-81** O ditado ignora maiúsculas, pontuação e espaços a mais. Acentos e apóstrofos contam como diferença, mas são mostrados à parte.
+- **RN-82** Um quiz terminado grava um evento `quiz_finished` e conta como estudo no streak.
+
 ## 4. Requisitos funcionais
 
 Prioridade: **P1** forma a primeira versão utilizável, **P2** completa o seu pedido, **P3** pode ficar para depois.
@@ -291,7 +339,7 @@ Prioridade: **P1** forma a primeira versão utilizável, **P2** completa o seu p
 | RNF-10 | Portabilidade dos dados | Textos em Markdown, histórico em JSON Lines e áudios no formato original, todos legíveis sem o app |
 | RNF-11 | Manutenção | Regras de negócio separadas da interface e cobertas por testes automatizados |
 | RNF-12 | Evolução | O formato do vault tem versão e é atualizado sem perda de dados |
-| RNF-13 | Idioma | Interface em português do Brasil |
+| RNF-13 | Idioma | Interface em português do Brasil. A partir da 0.2.0 (T-33), também em inglês, espanhol e japonês |
 | RNF-14 | Agilidade | Registrar uma sessão de MAR em até 15 s, sem sair do painel |
 | RNF-15 | Sincronismo | Mudanças em itens diferentes, feitas em duas máquinas, se juntam no git sem conflito |
 | RNF-16 | Compatibilidade | Nomes de arquivo válidos em Windows, Linux e macOS, e quebras de linha sempre LF |
@@ -445,7 +493,11 @@ No git, fiz mudanças em dois clones ao mesmo tempo: revisões, cards novos, car
 | **1. Vault, flashcards e MAR** | Criar e trocar de vault, decks, cards, áudio, FSRS, "Rever hoje", registro de MAR e resumo | Dá para usar todos os dias no lugar do Anki |
 | **2. Histórias** | Editor, partes, players, progresso e recomendação | Dá para estudar uma história inteira |
 | **3. Anotações** | Grifos, notas flutuantes e post-its laterais | Todo o seu pedido está atendido |
-| **4. Acabamento** | Exportar e importar, cópia automática, lista de problemas, atalhos e instaladores finais | Uso contínuo sem medo de perder dados |
+| **4. Uso diário (0.2.0)** | Cópia automática, lista de problemas, idiomas, ícones, atalhos, mover card e busca | Uso contínuo sem medo de perder dados |
+| **5. História bilíngue (0.3.0)** | Tradução, trecho de áudio, grifo vira card e microfone | Dá para criar um card completo sem sair da leitura |
+| **6. Motivação (0.4.0)** | Streaks e quiz | A constância aparece e os cards são praticados de outro jeito |
+
+As etapas 4 a 6 estão detalhadas em `docs/roadmap.md`. Exportar e importar em `.zip` (RF-39) ficou sem data.
 
 ## 10. Nome
 
@@ -466,6 +518,13 @@ Não achei app de idiomas com esse nome, embora existam ferramentas para program
 - [x] **Editor de histórias:** campo de texto com prévia, sem CodeMirror.
 - [x] **Grifos:** não se sobrepõem (RN-31), e o que perde o trecho e não tem nota fica "sem lugar" (RN-32).
 - [x] **Depois das etapas 2 e 3:** criar card a partir de um trecho (RF-21) e busca (RF-05).
+
+**Confirmadas em 31/12/2026**
+
+- [x] **Compatibilidade:** nenhuma mudança que quebre vaults existentes sem mapeamento e aprovação antes (RN-55).
+- [x] **Idiomas da interface:** português, inglês, espanhol e japonês.
+- [x] **Licença:** MIT para o código, com a arte da mascote à parte.
+- [x] **Cortes:** estimativa do trecho de áudio, modo "Pares" e dia de folga no streak. A vaquinha que cresce e a animada ficam sem data.
 
 **Em aberto** (segui a opção indicada; mude o que não combinar com você)
 

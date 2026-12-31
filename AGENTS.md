@@ -14,6 +14,7 @@ Atualize esse arquivo ao iniciar, concluir ou interromper uma tarefa.
 
 - `docs/arquitetura.md`: camadas, exemplo completo e onde colocar cada coisa
 - `docs/tarefas.md`: o que cada tarefa entrega e quando está pronta
+- `docs/roadmap.md`: o detalhe de cada feature da 0.2.0 à 0.4.0
 - `docs/planejamento.md`: regras (RN), requisitos (RF, RNF) e etapas
 - `docs/formato-do-vault.md`: tudo o que é gravado em disco
 - `docs/design.md`: especificação visual. Toda tela nova ou alterada deve segui-la
@@ -69,6 +70,7 @@ Caminho de uma ação: `renderer` → `preload` → `main` → `application` →
 6. O app não faz chamadas de rede. Links abrem no navegador, só `http` e `https`.
 7. O app não executa git.
 8. Só faça commit quando o usuário pedir, usando a skill `commit`.
+9. Toda versão nova abre os vaults das anteriores sem perda e sem refazer nada (RN-55). Se uma mudança puder quebrar isso, pare e apresente antes o problema, a migração e a cópia de segurança.
 
 ## Cuidados
 
