@@ -275,7 +275,7 @@ Phosphor (`@phosphor-icons/react`), tamanho 20. Não misture famílias nem use e
 
 | Largura | Navegação | Conteúdo |
 |---|---|---|
-| Acima de 1080 | Barra lateral flutuante de 232, com ícone e nome | Grade de 12 colunas, até 1440 no total |
+| Acima de 1080 | Barra lateral flutuante, com ícone e nome: 20% da janela, de 232 a 280 | Grade de 12 colunas, até 1152. Com a lateral, 1500 no total, no centro da janela |
 | 680 a 1080 | Barra lateral de 80, só ícones | Blocos principais em largura total |
 | 480 a 680 | Barra de raio 16, fixa embaixo | Uma coluna |
 

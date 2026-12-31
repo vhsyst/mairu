@@ -34,7 +34,8 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
   const startReview = (deck: ReviewDeck) => open({ type: 'review', deck })
 
   return (
-    <div className="mx-auto max-w-360 p-4 pb-26 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-start sm:gap-5 sm:p-5 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
+    // 1500 px: o conteúdo com 1152, a lateral com 280 e os espaços.
+    <div className="mx-auto max-w-375 p-4 pb-26 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-start sm:gap-5 sm:p-5 lg:grid-cols-[clamp(14.5rem,20vw,17.5rem)_minmax(0,1fr)]">
       <Navigation
         items={[
           { name: t.navigation.home, icon: HomeIcon, active: screen.type === 'dashboard', onOpen: openDashboard },

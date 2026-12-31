@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
-import { choose, press, takePhotos } from './window-actions.ts'
+import { choose, press, screenshot, takePhotos } from './window-actions.ts'
 
 const id = (name: string) => name.padEnd(12, '0')
 const CREATED = '2026-12-01T10:00:00-03:00'
@@ -107,6 +107,17 @@ test('RN-62, RN-63: moves a card to another deck and back, with the keyboard', a
     await expect(window.getByRole('button', { name: 'Desfazer' })).toHaveCount(0)
     await expect(window.getByRole('button', { name: 'Novo card' })).toBeFocused()
     expect(cardsIn('lesson')).toEqual([])
+
+    // A lateral cresce com a janela até 280, e o conteúdo, até 1152.
+    await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.setContentSize(1920, 1000))
+    await expect.poll(() => window.evaluate('innerWidth')).toBe(1920)
+    const [nav, header] = [window.getByRole('navigation'), window.locator('main > header')]
+    await expect.poll(async () => (await nav.boundingBox())?.width).toBe(280)
+    expect((await header.boundingBox())?.width).toBe(1152)
+    const left = (await nav.boundingBox())!.x
+    const end = (await header.boundingBox())!
+    await screenshot(window, 'wide')
+    expect(Math.abs(left - (1920 - end.x - end.width))).toBeLessThan(20)
   } finally {
     await close().catch(() => undefined)
     rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 })
