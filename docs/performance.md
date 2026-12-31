@@ -25,6 +25,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até o painel ser desenhado, com o deck do dia e o MAR. Até a T-15, ia só até a janela carregar e o vault ser lido.
+- No Linux, se `/tmp` for `tmpfs`, use `TMPDIR` em uma pasta pessoal: na memória, o disco não é medido. Deixe a janela do app visível até o fim, e meça o índice de novo se o vault acabou de ser gerado.
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
 - "Abrir uma história" vai do clique na lista até o texto e os grifos serem desenhados.
 - O resumo de MAR é medido com um mês cheio: a medição copia para o mês atual as revisões do último mês gerado e as apaga no fim.
@@ -79,3 +80,13 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-28 | T-26 | a mesma | Abrir o resumo de MAR (50 vezes) | 114 ms | 136 ms | sim |  |
 | 2026-12-28 | T-26 | a mesma | Abrir a lista de histórias (50 vezes) | 162 ms | 175 ms | sim | Primeira medição, com 500 histórias |
 | 2026-12-28 | T-26 | a mesma | Abrir uma história (50 vezes) | 65 ms | 73 ms | sim | Primeira medição, com 3 a 8 partes e 4 grifos |
+| 2026-12-31 | T-26 | CachyOS, i7-1165G7, btrfs | Refazer o índice do zero (3 vezes) | 10.032 ms | 10.143 ms | sim | Primeira medição no Linux. Logo depois de gerar o vault, deu 15.730 ms, com p95 de 17.741 ms, fora da meta. Com o vault na memória, 9.812 ms |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.580 ms | 1.983 ms | sim | A janela leva 928 ms para carregar |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 675 ms | 690 ms | sim |  |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir o vault com 200 cards editados e revisados (10 vezes) | 1.061 ms | 1.504 ms | sem meta |  |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Criar um card, sem áudio (50 vezes) | 117 ms | 149 ms | sim |  |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Virar um card (50 vezes) | 14 ms | 15 ms | sim |  |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Responder um card e ver o próximo (50 vezes) | 77 ms | 90 ms | sim |  |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir o resumo de MAR (50 vezes) | 139 ms | 153 ms | sim |  |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir a lista de histórias (50 vezes) | 193 ms | 232 ms | sim | A medição anterior deu 226 ms, com p95 de 319 ms, fora da meta. Pouca folga |
+| 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir uma história (50 vezes) | 65 ms | 78 ms | sim |  |
