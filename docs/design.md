@@ -197,6 +197,12 @@ Um só botão de destaque por card. Ação destrutiva usa o verbo ("Excluir deck
 - **Com áudio:** fundo `soft`, selo de visto, o nome do arquivo e os botões de trocar e remover. A altura não muda.
 - **Arrastando um arquivo sobre a janela:** o contorno de todas vira `accent`. A que está sob o cursor fica em `soft`, com contorno de 2 px, o ícone sobe e o texto vira "Solte para anexar" ou "Solte para trocar".
 
+### Atalhos do teclado
+
+- Um botão só com ícone que tem atalho mostra a tecla na dica, como "Editar card (E)".
+- `?` abre a lista de atalhos: um diálogo com os grupos em 13/600 `ink-2` e cada tecla em um quadro de raio 6 com borda 1,5 px `line-strong`.
+- No deck, um clique seleciona o card, que fica em `canvas`. `E` e `R` valem para ele.
+
 ### Seleção
 
 - **Controle segmentado:** trilho `soft` de raio 12, 4 px de espaço interno, opções com 44 de altura e raio 8, a ativa em `accent`. Serve para semana e mês e para a compreensão de 1 a 5.

@@ -1,21 +1,21 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
+import type { CardDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
+import { pausePlayback, replayAudio } from '../../components/audio-playback'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
+import { Dialog } from '../../components/Dialog'
 import { IconButton } from '../../components/IconButton'
-import { BackIcon, CloseIcon, NextIcon } from '../../components/icons'
+import { BackIcon, CloseIcon, EditIcon, NextIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
+import { useShortcuts } from '../../components/shortcuts'
 import { ReviewCard } from '../review/ReviewCard'
 import { useVaultData } from '../vaults/use-vault-data'
-
-/** Os controles que já usam o espaço. */
-const CONTROLS = 'button, input, select, textarea, a'
-/** Os que já usam as setas, como a barra do player. */
-const ARROW_CONTROLS = 'input, select, textarea'
+import { CardForm } from './CardForm'
 
 const ignoreLeave = () => {}
 
-/** Todos os cards do deck, um por vez. Não pede nota nem grava nada (RF-26, RN-12). */
+/** Todos os cards do deck, um por vez. Não pede nota nem grava revisões (RF-26, RN-12). */
 export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () => void }) {
   const t = useTexts()
   const load = useCallback(() => window.mairu.decks.show(deckId), [deckId])
@@ -26,6 +26,9 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
   /** O id mantém o lugar se a lista mudar por fora. A posição serve se o próprio card sumir. */
   const [place, setPlace] = useState<{ id: string | null; position: number }>({ id: null, position: 0 })
   const [flippedId, setFlippedId] = useState<string | null>(null)
+  /** O card como estava ao abrir a edição. */
+  const [editing, setEditing] = useState<CardDetails | null>(null)
+  const audioRef = useRef<HTMLDivElement>(null)
   const found = cards.findIndex(({ id }) => id === place.id)
   const position = found === -1 ? Math.max(0, Math.min(place.position, cards.length - 1)) : found
   const card = cards[position] ?? null
@@ -38,30 +41,19 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
   }
   const flip = () => card && setFlippedId(card.id)
 
-  function handleKey(event: KeyboardEvent) {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
-    const target = event.target instanceof Element ? event.target : null
-    if (event.key === ' ') {
-      if (target?.closest(CONTROLS)) return
-      // Sem isto, o espaço rolaria a página.
-      event.preventDefault()
-      if (!event.repeat) flip()
-      return
-    }
-    if (target?.closest(ARROW_CONTROLS)) return
-    if (event.key === 'ArrowLeft') goTo(position - 1)
-    if (event.key === 'ArrowRight') goTo(position + 1)
+  function edit() {
+    if (!card) return
+    pausePlayback()
+    setEditing(card)
   }
 
-  const handleKeyRef = useRef(handleKey)
-  useLayoutEffect(() => {
-    handleKeyRef.current = handleKey
+  useShortcuts({
+    flip,
+    previous: () => goTo(position - 1),
+    next: () => goTo(position + 1),
+    replay: () => replayAudio(audioRef.current?.querySelector('audio')),
+    edit,
   })
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => handleKeyRef.current(event)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   return (
     <div className="mx-auto flex w-full max-w-190 flex-col gap-5 pb-10">
@@ -73,6 +65,7 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
             {t.common.position(position + 1, cards.length)}
           </p>
         )}
+        {card && <IconButton icon={EditIcon} label={t.cards.edit} shortcut="E" onClick={edit} />}
       </header>
       {result.status === 'failed' && <AlertMessage>{t.decks.loadError}</AlertMessage>}
       {result.status === 'ready' && !deck && <AlertMessage>{t.decks.missing}</AlertMessage>}
@@ -87,7 +80,11 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
             onFlip={flip}
             onLeave={ignoreLeave}
           />
-          {card.audio && <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />}
+          {card.audio && (
+            <div ref={audioRef}>
+              <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />
+            </div>
+          )}
           <div className="flex justify-between gap-3">
             <Button
               icon={BackIcon}
@@ -107,6 +104,11 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
             </Button>
           </div>
         </>
+      )}
+      {editing && (
+        <Dialog labelledBy="card-form-title" onClose={() => setEditing(null)}>
+          <CardForm card={editing} onClose={() => setEditing(null)} />
+        </Dialog>
       )}
     </div>
   )

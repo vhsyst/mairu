@@ -1,5 +1,5 @@
-import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
-import { audioUrl, claimPlayback, formatPlaybackTime, PLAYBACK_RATES, usePlaybackRate } from './audio-playback'
+import { type CSSProperties, type KeyboardEvent, useEffect, useEffectEvent, useRef, useState } from 'react'
+import { audioUrl, claimPlayback, formatPlaybackTime, PLAYBACK_RATES, registerPlayer, usePlaybackRate } from './audio-playback'
 import { AlertMessage } from './AlertMessage'
 import { IconButton } from './IconButton'
 import { PauseIcon, PlayIcon } from './icons'
@@ -87,7 +87,11 @@ export function AudioPlayer({
   async function togglePlay() {
     const audio = audioRef.current
     if (!audio) return
-    if (!audio.paused) return audio.pause()
+    if (audio.paused) await play(audio)
+    else audio.pause()
+  }
+
+  async function play(audio: HTMLAudioElement) {
     // O arquivo pode ter voltado, por exemplo com um `git pull`. O Chromium guarda a falha de cada
     // endereço, então só um endereço novo o faz pedir o arquivo de novo.
     if (audio.error) audio.src = `${audioUrl(path)}?retry=${Date.now()}`
@@ -99,6 +103,16 @@ export function AudioPlayer({
       if (!(error instanceof DOMException && error.name === 'AbortError')) setFailed(true)
     }
   }
+
+  const restart = useEffectEvent((audio: HTMLAudioElement) => {
+    audio.currentTime = 0
+    setTime(0)
+    if (audio.paused) void play(audio)
+  })
+  useEffect(() => {
+    const audio = audioRef.current
+    return audio ? registerPlayer(audio, () => restart(audio)) : undefined
+  }, [])
 
   function seek(seconds: number) {
     const audio = audioRef.current

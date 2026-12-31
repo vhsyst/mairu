@@ -427,14 +427,9 @@ export type ReviewDeck = 'today' | 'again'
 /** 1 Pular, 2 Difícil, 3 Moderado, 4 Fácil. */
 export type Rating = 1 | 2 | 3 | 4
 
-export interface ReviewCard {
-  id: string
+export interface ReviewCard extends CardDetails {
   /** Devolva ao responder. `null` se o card é novo. */
   lastReviewAt: string | null
-  front: string
-  back: string
-  /** Caminho dentro do vault. */
-  audio: string | null
 }
 
 export interface ReviewState {

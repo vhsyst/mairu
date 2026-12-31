@@ -6,8 +6,8 @@ Atualizado em: 2026-12-31
 
 - **Etapa:** 4, uso diário (0.2.0)
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-36, atalhos `R` e `E`
-- **Como continuar:** a T-35 está concluída. Comece a T-36 pelo plano, em `docs/tarefas.md` e `docs/roadmap.md`. A 0.1.0 está publicada no GitHub para Windows e Linux.
+- **Próxima tarefa:** T-37, mover card entre decks
+- **Como continuar:** a T-36 está concluída. Comece a T-37 pelo plano, em `docs/tarefas.md` e `docs/roadmap.md`. A 0.1.0 está publicada no GitHub para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas
@@ -27,7 +27,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-33 Idiomas da interface: português, inglês, espanhol e japonês
 - [x] T-34 Ícones e cantos mais retos
 - [x] T-35 Arrastar e soltar áudio
-- [ ] T-36 Atalhos `R` e `E`
+- [x] T-36 Atalhos `R` e `E`
 - [ ] T-37 Mover card entre decks
 - [ ] T-38 Filtro de histórias e decks
 - [ ] T-39 Busca geral com `Ctrl+F`
@@ -85,6 +85,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-31: T-33, no plano aprovado pelo usuário: dicionários próprios, sem `i18next`, como objeto tipado. `pt-BR.ts` define as chaves (`Texts`), e a tela lê com `useTexts()` (`renderer/components/language-store.ts`). O `main` usa `texts()` nas janelas do sistema. O campo de data é do Chromium e só muda de idioma ao abrir o app: `readLanguage` passa `--lang` antes do `ready`, e Ajustes avisa. A ordem dos decks não muda com o idioma. `tests/screen-texts.test.ts` recusa texto fixo nas telas. O espanhol e o japonês ainda não foram lidos por alguém que fale esses idiomas.
 - 2026-12-31: T-34, com as telas aprovadas pelo usuário: `renderer/components/icons.ts` liga cada ação ao seu ícone e é o único que importa o Phosphor. `tests/screen-design.test.ts` recusa outra biblioteca e cantos fora de `main.css`. Nos botões de destaque, `icon` entra no lugar da seta ao criar, salvar ou concluir. O tamanho da fonte usa lupas, porque o Phosphor não tem "A menor" e "A maior". A pedido do usuário, o espaçamento é um só em todas as telas: 20 entre blocos e 28 do título da tela ao conteúdo (`docs/design.md`, seção 4).
 - 2026-12-31: T-35, no plano aprovado pelo usuário: `followFileDrag` (`renderer/components/file-drag.ts`) acompanha os arquivos arrastados na janela inteira, e cada área se identifica com `data-drop-zone`. O caminho só existe no `preload` (`webUtils.getPathForFile`), e um `File` criado pela tela não tem caminho, então é recusado. `checkAudioSource` (`infrastructure/audio`) serve ao soltar e ao salvar. Nos testes, o `Input.dispatchDragEvent` do Chromium arrasta arquivos com caminho real, mas cancelar por ele não avisa a página.
+- 2026-12-31: T-36, no plano aprovado pelo usuário: todo atalho fica em `renderer/components/shortcuts.ts`, e a tela diz o que ele faz com `useShortcuts`. Um novo entra também em `ShortcutsDialog`, a lista do `?`. Os players se registram em `audio-playback.ts`, e `replayAudio` recebe o áudio que vale se nenhum tocou (RN-59). Em uma história sem parte atual, vale o geral, e `E` também funciona ao folhear, aprovados pelo usuário. O card da revisão traz a `revision`, para a edição.
 - 2026-12-29: a versão continua 0.1.0, decidido pelo usuário, porque ela nunca foi publicada. A próxima função nova sobe a versão, com a skill `release`, que publica sem subir o número quando a versão atual não tem tag.
 
 ## Problemas conhecidos
@@ -100,11 +101,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-31: T-36 concluída no CachyOS, com as telas aprovadas: atalhos `R`, `E` e `?`, registro único de atalhos e botão de editar na revisão e ao folhear. `validate` (574 testes) e os 32 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta e igual ao commit anterior. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-35 concluída no CachyOS, com as telas aprovadas: arrastar e soltar áudio no card, na história e em cada parte, em uma área nova e sempre visível. `validate` (566 testes) e os 30 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta, antes do visual final da área. Pendente: `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-34 concluída no CachyOS: ícones do Phosphor, cantos mais retos e espaçamento único em todas as telas. `validate` (562 testes) e os 29 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. O teste das cópias de dois clones falhava às vezes, por depender do tempo, e foi corrigido. Pendente: a prévia e as imagens de `docs/design/` ainda mostram o visual antigo, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-33 concluída no CachyOS, com as telas aprovadas: português, inglês, espanhol e japonês, com a escolha em Ajustes. `validate` (559 testes) e os 29 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. Pendente: leitura do espanhol e do japonês por quem fale os idiomas, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-32 concluída no CachyOS, com as telas aprovadas: lista de problemas e "Refazer o índice" em Ajustes, aviso no painel e testes. `validate` (532 testes) e os 23 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. Pendente: conferir "Abrir local" em um gerenciador de arquivos real, `test:package`, na próxima vez que o app for empacotado, e Windows.
-- 2026-12-31: T-31 concluída no CachyOS, com as telas aprovadas: cópia diária, card em Ajustes, avisos e testes. `validate` (527 testes) e os 22 de `test:e2e` passam, em tela virtual. Do `perf`, só a operação nova, `backup`, foi medida. Pendente: `test:package`, na próxima vez que o app for empacotado, e Windows.
 
 ---
 

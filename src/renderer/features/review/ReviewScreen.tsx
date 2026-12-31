@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import type { Rating, ReviewDeck, ReviewState } from '../../../shared/ipc'
+import { useCallback, useRef, useState } from 'react'
+import type { CardDetails, Rating, ReviewDeck, ReviewState } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
+import { pausePlayback, replayAudio } from '../../components/audio-playback'
 import { AudioPlayer } from '../../components/AudioPlayer'
+import { Dialog } from '../../components/Dialog'
 import { IconButton } from '../../components/IconButton'
-import { CloseIcon, UndoIcon } from '../../components/icons'
+import { CloseIcon, EditIcon, UndoIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
+import { useShortcuts } from '../../components/shortcuts'
+import { CardForm } from '../decks/CardForm'
 import { useVaultData } from '../vaults/use-vault-data'
 import { playCardExit } from './card-exit'
 import { describeFailure, SKIP } from './messages'
@@ -12,9 +16,6 @@ import { RatingButtons } from './RatingButtons'
 import { ReviewCard } from './ReviewCard'
 import { ReviewProgress } from './ReviewProgress'
 import { SessionEnd } from './SessionEnd'
-
-/** Os controles que já usam o espaço. */
-const CONTROLS = 'button, input, select, textarea, a'
 
 /** As bordas dos próximos cards, atrás do atual. */
 const STACK = ['translate-y-3.5 scale-95 opacity-60 dark:opacity-100', 'translate-y-7 scale-90 opacity-30 dark:opacity-55']
@@ -61,6 +62,9 @@ export function ReviewScreen({
   const [lastAnswer, setLastAnswer] = useState<{ id: string; advanced: boolean } | null>(null)
   const [recording, setRecording] = useState<Recording | null>(null)
   const [failure, setFailure] = useState<string | null>(null)
+  /** O card como estava ao abrir a edição. */
+  const [editing, setEditing] = useState<CardDetails | null>(null)
+  const audioRef = useRef<HTMLDivElement>(null)
   const exitRef = useRef<HTMLDivElement>(null)
   const exitSideRef = useRef<'left' | 'right' | null>(null)
 
@@ -109,36 +113,20 @@ export function ReviewScreen({
     })
   }
 
-  function handleKey(event: KeyboardEvent) {
-    const target = event.target instanceof Element ? event.target : null
-    if ((event.ctrlKey || event.metaKey) && !event.shiftKey && !event.altKey && event.key.toLowerCase() === 'z') {
-      event.preventDefault()
-      if (!event.repeat) undo()
-      return
-    }
-    if (event.ctrlKey || event.metaKey || event.altKey) return
-    if (event.key === ' ') {
-      if (target?.closest(CONTROLS)) return
-      // Sem isto, o espaço rolaria a página.
-      event.preventDefault()
-      if (!event.repeat) setFlipped(true)
-      return
-    }
-    // Em uma lista, os números escolhem uma opção.
-    if (event.repeat || target?.closest('select')) return
-    if (['1', '2', '3', '4'].includes(event.key)) answer(Number(event.key) as Rating)
+  function edit() {
+    if (!card || busy) return
+    // O diálogo cobre a tela, e o botão de pausar ficaria fora de alcance.
+    pausePlayback()
+    setEditing(card)
   }
 
-  const handleKeyRef = useRef(handleKey)
-  // Antes de o card aparecer: uma tecla logo em seguida ainda responderia ao que estava na tela.
-  useLayoutEffect(() => {
-    handleKeyRef.current = handleKey
+  useShortcuts({
+    flip: card ? () => setFlipped(true) : undefined,
+    rate: (key) => answer(Number(key) as Rating),
+    undo,
+    replay: () => replayAudio(audioRef.current?.querySelector('audio')),
+    edit,
   })
-  useEffect(() => {
-    const listener = (event: KeyboardEvent) => handleKeyRef.current(event)
-    window.addEventListener('keydown', listener)
-    return () => window.removeEventListener('keydown', listener)
-  }, [])
 
   /** O card respondido sai para o lado da resposta. Ao desfazer ou fechar, ele só some. */
   function leave(element: HTMLElement) {
@@ -159,9 +147,11 @@ export function ReviewScreen({
           ) : (
             <span className="flex-1" />
           )}
+          {card && <IconButton icon={EditIcon} label={t.cards.edit} shortcut="E" onClick={edit} />}
           <IconButton
             icon={UndoIcon}
             label={t.review.undo}
+            title={`${t.review.undo} (Ctrl Z)`}
             onClick={undo}
             disabled={!lastAnswer}
             aria-keyshortcuts="Control+Z Meta+Z"
@@ -189,7 +179,11 @@ export function ReviewScreen({
               <div ref={exitRef} className="pointer-events-none absolute inset-x-0 top-0" />
             </div>
             {/* Fora do card, para o som continuar enquanto ele gira. */}
-            {card.audio && <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />}
+            {card.audio && (
+              <div ref={audioRef}>
+                <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />
+              </div>
+            )}
             <RatingButtons flipped={flipped} onAnswer={answer} />
           </>
         )}
@@ -197,6 +191,12 @@ export function ReviewScreen({
           <SessionEnd deck={deck} done={done} remaining={review.remaining} onStart={onStart} onClose={onClose} />
         )}
       </div>
+      {/* O progresso da sessão e o lado do card continuam na tela, por baixo. */}
+      {editing && (
+        <Dialog labelledBy="card-form-title" onClose={() => setEditing(null)}>
+          <CardForm card={editing} onClose={() => setEditing(null)} />
+        </Dialog>
+      )}
     </div>
   )
 }

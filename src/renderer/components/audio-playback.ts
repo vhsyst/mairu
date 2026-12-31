@@ -9,6 +9,21 @@ type Playback = Pick<HTMLMediaElement, 'pause'>
 
 let current: Playback | null = null
 
+/** Os players na tela e como cada um recomeça. Ao sair dela, um player deixa de ser o último usado. */
+const players = new Map<Playback, () => void>()
+
+/** Devolve a função que o tira da lista. */
+export function registerPlayer(audio: Playback, restart: () => void): () => void {
+  players.set(audio, restart)
+  return () => players.delete(audio)
+}
+
+/** Toca do início o último áudio usado na tela ou, se nenhum tocou ainda, `fallback` (RN-59). */
+export function replayAudio(fallback: Playback | null | undefined): void {
+  const restart = (current && players.get(current)) ?? (fallback && players.get(fallback))
+  restart?.()
+}
+
 /** Chame quando um áudio começar: o que estava tocando para (RN-36). */
 export function claimPlayback(audio: Playback): void {
   if (current !== audio) current?.pause()

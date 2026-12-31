@@ -1,11 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { FontSizeChange, FontSizeState } from '../../../shared/ipc'
+import { useShortcuts } from '../../components/shortcuts'
 
 /** Se a leitura do ajuste falhar, a história ainda abre. */
 const FALLBACK: FontSizeState = { size: 20, canIncrease: true, canDecrease: true }
-
-/** Teclas com `Ctrl`, ou `Cmd` no macOS. O `=` é o `+` sem o Shift. */
-const SHORTCUTS: Record<string, FontSizeChange> = { '+': 'increase', '=': 'increase', '-': 'decrease', '0': 'reset' }
 
 /** O tamanho do texto das histórias, com os atalhos (RF-14). `null` até ele ser lido. */
 export function useFontSize() {
@@ -32,17 +30,11 @@ export function useFontSize() {
     }
   }
 
-  useEffect(() => {
-    function handleKey(event: KeyboardEvent) {
-      const shortcut = SHORTCUTS[event.key]
-      if (!shortcut || event.altKey || !(event.ctrlKey || event.metaKey)) return
-      // Sem isto, o menu do Electron também daria zoom na janela.
-      event.preventDefault()
-      void change(shortcut)
-    }
-    window.addEventListener('keydown', handleKey)
-    return () => window.removeEventListener('keydown', handleKey)
-  }, [])
+  useShortcuts({
+    smallerFont: () => void change('decrease'),
+    largerFont: () => void change('increase'),
+    resetFont: () => void change('reset'),
+  })
 
   return { fontSize, failed, change }
 }

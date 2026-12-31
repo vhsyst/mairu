@@ -61,6 +61,22 @@ export const ja: Texts = {
     settings: '設定',
   },
 
+  shortcuts: {
+    title: 'キーボードショートカット',
+    general: '全般',
+    browsing: 'デッキをめくるとき',
+    story: 'ストーリー',
+    actions: {
+      replay: '音声をもう一度再生',
+      edit: 'カードまたはストーリーを編集',
+      help: 'この一覧を表示',
+      rate: '回答する',
+      browse: '前のカードと次のカード',
+      fontSize: '文字を小さく・大きく',
+      resetFont: '文字の大きさを元に戻す',
+    },
+  },
+
   audio: {
     group: (owner = '') => `${owner}音声`,
     current: (name) => `音声：${name}`,

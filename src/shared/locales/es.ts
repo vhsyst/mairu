@@ -61,6 +61,22 @@ export const es: Texts = {
     settings: 'Ajustes',
   },
 
+  shortcuts: {
+    title: 'Atajos de teclado',
+    general: 'General',
+    browsing: 'Al hojear un mazo',
+    story: 'En la historia',
+    actions: {
+      replay: 'Repetir el audio',
+      edit: 'Editar la tarjeta o la historia',
+      help: 'Mostrar esta lista',
+      rate: 'Responder',
+      browse: 'Tarjeta anterior y siguiente',
+      fontSize: 'Reducir y aumentar la letra',
+      resetFont: 'Restablecer el tamaño de la letra',
+    },
+  },
+
   audio: {
     group: (owner) => `Audio${suffix(owner)}`,
     current: (name) => `Audio: ${name}`,

@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { StoryDetails, StoryStatusChange, StudyStoryOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
-import { pausePlayback } from '../../components/audio-playback'
+import { pausePlayback, replayAudio } from '../../components/audio-playback'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
@@ -18,6 +18,7 @@ import {
   SmallerFontIcon,
 } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
+import { useShortcuts } from '../../components/shortcuts'
 import { Tag } from '../../components/Tag'
 import { leaveScreen } from '../../components/unsaved-changes'
 import { HighlightedStory } from '../notes/HighlightedStory'
@@ -40,12 +41,15 @@ const countUnread = ({ read }: StoryDetails) => read.filter((isRead) => !isRead)
 /** A leitura: o player geral, um card por parte e o progresso. */
 export function StoryScreen({
   id,
+  initialScroll,
   onClose,
   onEdit,
   onOpenDeck,
   onBrowse,
 }: {
   id: string
+  /** Ao voltar da edição, a altura em que a página estava (RN-60). */
+  initialScroll?: number | undefined
   onClose: () => void
   onEdit: (story: StoryDetails) => void
   onOpenDeck: (id: string) => void
@@ -67,6 +71,7 @@ export function StoryScreen({
   const endRef = useRef<HTMLElement>(null)
   /** Para onde levar o usuário no próximo desenho. Ao abrir, à parte em que ele parou (RF-13). */
   const goToRef = useRef<'opened' | 'current' | 'end' | null>('opened')
+  const storyAudioRef = useRef<HTMLDivElement>(null)
   const notesRef = useRef<HTMLElement>(null)
   const goToNotesRef = useRef(false)
   const ready = story !== null && fontSize !== null && notes.ready
@@ -75,12 +80,17 @@ export function StoryScreen({
     const goTo = goToRef.current
     if (!ready || !goTo) return
     goToRef.current = null
+    if (goTo === 'opened' && initialScroll !== undefined) {
+      currentPartRef.current?.focus({ preventScroll: true })
+      window.scrollTo(0, initialScroll)
+      return
+    }
     // No começo da história, a tela abre no topo, com o título à vista.
     if (goTo === 'opened' && (story.status !== 'reading' || !story.currentPart)) return
     const target = goTo === 'end' ? endRef.current : (currentPartRef.current ?? endRef.current)
     target?.focus({ preventScroll: true })
     target?.scrollIntoView({ block: goTo === 'end' ? 'nearest' : 'start' })
-  }, [ready, story])
+  }, [ready, story, initialScroll])
 
   // Em janela estreita, as notas abrem depois das partes, longe do botão.
   useLayoutEffect(() => {
@@ -151,6 +161,13 @@ export function StoryScreen({
     setDialog({ type, story })
   }
 
+  const edit = story ? () => leaveScreen(() => onEdit(story)) : undefined
+  useShortcuts({
+    edit,
+    // Sem uma parte atual, como em uma história não iniciada, vale o áudio geral.
+    replay: () => replayAudio((currentPartRef.current ?? storyAudioRef.current)?.querySelector('audio')),
+  })
+
   const failureAt = (place: Place) => (failure?.place === place ? failure.message : null)
 
   return (
@@ -188,7 +205,7 @@ export function StoryScreen({
                   />
                 )}
               </span>
-              <IconButton icon={EditIcon} label={t.stories.edit} onClick={() => leaveScreen(() => onEdit(story))} />
+              <IconButton icon={EditIcon} label={t.stories.edit} shortcut="E" onClick={edit} />
               <IconButton icon={DeleteIcon} label={t.stories.delete} onClick={() => openDialog('delete', story)} />
             </div>
           </>
@@ -201,7 +218,9 @@ export function StoryScreen({
       {story && fontSize && notes.ready && (
         <>
           {story.audio && (
-            <AudioPlayer key={story.audio} path={story.audio} label={t.audio.ofStory} tone="inverse" />
+            <div ref={storyAudioRef}>
+              <AudioPlayer key={story.audio} path={story.audio} label={t.audio.ofStory} tone="inverse" />
+            </div>
           )}
           <section aria-label={t.reading.progress} className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-4">

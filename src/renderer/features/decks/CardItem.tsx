@@ -22,7 +22,12 @@ export const CardItem = memo(
   }) {
     const t = useTexts()
     return (
-      <li className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 rounded-tile px-3 py-2 transition-colors duration-200 hover:bg-canvas sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:px-4">
+      // Um clique seleciona o card, para o `E` e o `R`. Pelo teclado, basta o foco em um botão dele.
+      <li
+        data-card={card.id}
+        tabIndex={-1}
+        className="grid min-h-14 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-5 gap-y-2 rounded-tile px-3 py-2 transition-colors duration-200 focus-within:bg-canvas hover:bg-canvas sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:px-4"
+      >
         <div role="group" aria-label={t.review.front} className="font-semibold">
           {card.front ? <MarkdownText>{card.front}</MarkdownText> : <Empty>{t.review.audioOnly}</Empty>}
         </div>
@@ -36,7 +41,7 @@ export const CardItem = memo(
           </div>
         )}
         <div className="col-start-2 row-start-1 flex gap-1 self-start sm:col-start-3">
-          <IconButton icon={EditIcon} label={t.cards.editAt(position)} tone="quiet" onClick={() => onEdit(card)} />
+          <IconButton icon={EditIcon} label={t.cards.editAt(position)} tone="quiet" shortcut="E" onClick={() => onEdit(card)} />
           <IconButton icon={DeleteIcon} label={t.cards.deleteAt(position)} tone="quiet" onClick={() => onDelete(card)} />
         </div>
       </li>

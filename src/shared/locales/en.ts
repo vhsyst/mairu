@@ -59,6 +59,22 @@ export const en: Texts = {
     settings: 'Settings',
   },
 
+  shortcuts: {
+    title: 'Keyboard shortcuts',
+    general: 'General',
+    browsing: 'When browsing a deck',
+    story: 'In a story',
+    actions: {
+      replay: 'Replay the audio',
+      edit: 'Edit the card or story',
+      help: 'Show this list',
+      rate: 'Answer',
+      browse: 'Previous and next card',
+      fontSize: 'Smaller and larger text',
+      resetFont: 'Reset the text size',
+    },
+  },
+
   audio: {
     group: (owner) => `Audio${suffix(owner)}`,
     current: (name) => `Audio: ${name}`,

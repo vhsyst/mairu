@@ -16,8 +16,9 @@ const LAST_DELAYED = 7
 
 export type StoriesView =
   | { type: 'list' }
-  | { type: 'story'; id: string }
-  | { type: 'editor'; story: StoryDetails | null }
+  | { type: 'story'; id: string; scroll?: number }
+  /** `scroll` é a altura em que a leitura estava, para voltar a ela. */
+  | { type: 'editor'; story: StoryDetails | null; scroll?: number }
   | { type: 'browse'; storyId: string; deckId: string }
 
 const loadStories = () => window.mairu.stories.list()
@@ -32,23 +33,31 @@ export function StoriesScreen({
 }) {
   const [view, setView] = useState(initialView)
   const openList = () => setView({ type: 'list' })
-  const openStory = (id: string) => setView({ type: 'story', id })
+  const openStory = (id: string, scroll?: number) =>
+    setView({ type: 'story', id, ...(scroll !== undefined && { scroll }) })
 
   if (view.type === 'story')
     return (
       <StoryScreen
         key={view.id}
         id={view.id}
+        initialScroll={view.scroll}
         onClose={openList}
-        onEdit={(story) => setView({ type: 'editor', story })}
+        onEdit={(story) => setView({ type: 'editor', story, scroll: window.scrollY })}
         onOpenDeck={onOpenDeck}
         onBrowse={(deckId) => setView({ type: 'browse', storyId: view.id, deckId })}
       />
     )
   if (view.type === 'browse') return <BrowseScreen deckId={view.deckId} onClose={() => openStory(view.storyId)} />
   if (view.type === 'editor') {
-    const { story } = view
-    return <StoryEditor story={story} onSaved={openStory} onCancel={story ? () => openStory(story.id) : openList} />
+    const { story, scroll } = view
+    return (
+      <StoryEditor
+        story={story}
+        onSaved={(id) => openStory(id, scroll)}
+        onCancel={story ? () => openStory(story.id, scroll) : openList}
+      />
+    )
   }
   return <StoryList onOpen={openStory} onCreate={() => setView({ type: 'editor', story: null })} />
 }

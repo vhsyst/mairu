@@ -63,6 +63,22 @@ export const ptBR = {
     settings: 'Ajustes',
   },
 
+  shortcuts: {
+    title: 'Atalhos do teclado',
+    general: 'Geral',
+    browsing: 'Ao folhear um deck',
+    story: 'Na história',
+    actions: {
+      replay: 'Repetir o áudio',
+      edit: 'Editar o card ou a história',
+      help: 'Mostrar esta lista',
+      rate: 'Responder',
+      browse: 'Card anterior e próximo',
+      fontSize: 'Diminuir e aumentar a fonte',
+      resetFont: 'Voltar a fonte ao tamanho padrão',
+    },
+  },
+
   audio: {
     group: (owner?: string) => `Áudio${suffix(owner)}`,
     current: (name: string) => `Áudio: ${name}`,

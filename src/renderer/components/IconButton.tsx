@@ -15,16 +15,20 @@ export function IconButton({
   icon: ButtonIcon,
   label,
   tone = 'surface',
+  shortcut,
   ...props
 }: Omit<ComponentProps<'button'>, 'className' | 'children' | 'aria-label'> & {
   icon: Icon
   label: string
   tone?: keyof typeof TONES
+  /** A tecla que faz o mesmo, mostrada na dica. */
+  shortcut?: string
 }) {
   return (
     <button
       type="button"
-      title={label}
+      title={shortcut ? `${label} (${shortcut})` : label}
+      aria-keyshortcuts={shortcut}
       {...props}
       aria-label={label}
       className={`springy grid shrink-0 place-items-center rounded-full enabled:hover:scale-108 disabled:border-[1.5px] disabled:border-dashed disabled:border-line-strong disabled:bg-soft disabled:text-ink-2 ${TONES[tone]}`}

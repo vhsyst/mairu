@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { AlertMessage } from './components/AlertMessage'
+import { ShortcutsDialog } from './components/ShortcutsDialog'
 import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
 import { followFileDrag } from './components/file-drag'
 import { followLanguage, useLanguage, useTexts } from './components/language-store'
@@ -51,6 +52,7 @@ export function App() {
         {problem && <VaultProblemNotice problem={problem} />}
       </VaultScreens>
       <UnsavedChangesDialog />
+      <ShortcutsDialog />
       <p
         role="status"
         className="fixed top-5 right-5 z-10 rounded-full text-caption font-semibold tabular-nums not-empty:bg-soft not-empty:px-4 not-empty:py-2"

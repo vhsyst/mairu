@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { CardDetails, DeckDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
-import { pausePlayback } from '../../components/audio-playback'
+import { pausePlayback, replayAudio } from '../../components/audio-playback'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
@@ -13,6 +13,7 @@ import { AddIcon, BackIcon, DeleteIcon, EditIcon, ShowMoreIcon, StoriesIcon } fr
 import { useTexts } from '../../components/language-store'
 import { LinkPill } from '../../components/LinkPill'
 import { MarkdownText } from '../../components/MarkdownText'
+import { useShortcuts } from '../../components/shortcuts'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
 import { DeckForm } from './DeckForm'
@@ -44,6 +45,16 @@ export function DeckScreen({
   const [action, setAction] = useState<Action | null>(null)
   const newCardRef = useRef<HTMLButtonElement>(null)
   const stop = () => setAction(null)
+  /** O card em que está o foco, também dentro dele, como em um botão. */
+  const selected = () => document.activeElement?.closest<HTMLElement>('[data-card]') ?? null
+
+  useShortcuts({
+    replay: () => replayAudio(selected()?.querySelector('audio')),
+    edit: () => {
+      const card = deck?.cards.find((card) => card.id === selected()?.dataset['card'])
+      if (card) setAction({ type: 'edit-card', card })
+    },
+  })
 
   // O diálogo cobre a tela, e o botão de pausar ficaria fora de alcance.
   useEffect(() => {

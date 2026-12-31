@@ -11,14 +11,13 @@ import { describeSaveFailure } from './messages'
 
 /** Cria cards em sequência no deck, ou edita `card` como ele estava ao abrir o formulário. */
 export function CardForm({
-  deckId,
+  deckId = '',
   card,
   onClose,
 }: {
-  deckId: string
-  card: CardDetails | null
   onClose: () => void
-}) {
+  /** O deck só é preciso para criar. */
+} & ({ deckId: string; card: CardDetails | null } | { deckId?: undefined; card: CardDetails })) {
   const t = useTexts()
   const formRef = useRef<HTMLFormElement>(null)
   const frontRef = useRef<HTMLTextAreaElement>(null)

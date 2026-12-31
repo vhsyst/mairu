@@ -2,36 +2,16 @@ import { mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } from 'node:
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { createWav } from './create-wav.ts'
 import { launchApp } from './launch-app.ts'
 import { screenshot } from './window-actions.ts'
 
-const SAMPLE_RATE = 8000
 const VAULT_SETTINGS = JSON.stringify({
   format: 1,
   id: 'vvvvvvvvvvvv',
   name: 'Inglês',
   review: { newPerDay: 10, retention: 0.9, dayStart: '04:00', fsrs: 'FSRS-7', weights: null },
 })
-
-/** Um tom baixo, em WAV de 8 bits. */
-function createWav(seconds: number): Buffer {
-  const size = seconds * SAMPLE_RATE
-  const file = Buffer.alloc(44 + size)
-  file.write('RIFF', 0)
-  file.writeUInt32LE(36 + size, 4)
-  file.write('WAVEfmt ', 8)
-  file.writeUInt32LE(16, 16)
-  file.writeUInt16LE(1, 20)
-  file.writeUInt16LE(1, 22)
-  file.writeUInt32LE(SAMPLE_RATE, 24)
-  file.writeUInt32LE(SAMPLE_RATE, 28)
-  file.writeUInt16LE(1, 32)
-  file.writeUInt16LE(8, 34)
-  file.write('data', 36)
-  file.writeUInt32LE(size, 40)
-  for (let i = 0; i < size; i++) file[44 + i] = 128 + Math.round(4 * Math.sin((i * 2 * Math.PI * 440) / SAMPLE_RATE))
-  return file
-}
 
 /** Um vault com um deck de `audios.length` cards, um para cada caminho. */
 function createVault(root: string, audios: string[]): void {

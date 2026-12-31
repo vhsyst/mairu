@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { audioUrl, claimPlayback, formatPlaybackTime, pausePlayback } from './audio-playback'
+import { audioUrl, claimPlayback, formatPlaybackTime, pausePlayback, registerPlayer, replayAudio } from './audio-playback'
 
 it('RN-36: pauses the previous audio when another one starts', () => {
   const [first, second] = [{ pause: vi.fn() }, { pause: vi.fn() }]
@@ -14,6 +14,30 @@ it('RN-36: pauses the previous audio when another one starts', () => {
   pausePlayback()
   expect(first.pause).toHaveBeenCalledOnce()
   expect(second.pause).toHaveBeenCalledOnce()
+})
+
+it('RN-59: replays the last audio used on the screen, or the current one if none played', () => {
+  const [first, second] = [{ pause: vi.fn() }, { pause: vi.fn() }]
+  const [restartFirst, restartSecond] = [vi.fn(), vi.fn()]
+  const removeFirst = registerPlayer(first, restartFirst)
+  const removeSecond = registerPlayer(second, restartSecond)
+  replayAudio(second)
+  expect(restartSecond).toHaveBeenCalledOnce()
+
+  claimPlayback(first)
+  replayAudio(second)
+  expect(restartFirst).toHaveBeenCalledOnce()
+
+  // O card mudou: o áudio do anterior saiu da tela.
+  removeFirst()
+  replayAudio(second)
+  expect(restartFirst).toHaveBeenCalledOnce()
+  expect(restartSecond).toHaveBeenCalledTimes(2)
+
+  removeSecond()
+  replayAudio(null)
+  replayAudio(second)
+  expect(restartSecond).toHaveBeenCalledTimes(2)
 })
 
 it('escapes each part of the path, but not the slashes', () => {

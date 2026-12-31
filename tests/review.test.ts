@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createCard } from '../src/application/decks/create-card'
 import { createDeck } from '../src/application/decks/create-deck'
 import { deleteCard } from '../src/application/decks/delete-card'
+import { editCard } from '../src/application/decks/edit-card'
 import { answerCard } from '../src/application/review/answer-card'
 import { type ReviewDeck, showReview } from '../src/application/review/show-review'
 import { undoAnswer } from '../src/application/review/undo-answer'
@@ -97,12 +98,31 @@ describe('reviewing', () => {
     const [climb, fall] = await addCards('climb', 'fall')
     expect(show('today')).toEqual({
       remaining: { today: 2, again: 0 },
-      card: { id: climb, lastReviewAt: null, front: 'climb', back: 'climb (verso)', audio: null },
+      card: { id: climb, revision: expect.any(String), lastReviewAt: null, front: 'climb', back: 'climb (verso)', audio: null },
     })
     await answerNext('today', 3)
     expect(show('today')).toMatchObject({ remaining: { today: 1 }, card: { id: fall } })
     await answerNext('today', 4)
     expect(show('today')).toEqual({ remaining: { today: 0, again: 0 }, card: null })
+  })
+
+  it('RN-14, RN-60: edits the card on the screen without losing its reviews or its turn', async () => {
+    const [climb] = await addCards('climb', 'fall')
+    await answerNext('today', 1)
+    const before = show('again')
+    const { id, revision, back } = before.card!
+    expect(id).toBe(climb)
+    const lines = historyLines()
+    const edited = { id, revision, front: 'to climb', back, audio: { type: 'keep' as const } }
+    expect(await vaults.run((deps) => editCard(deps, edited))).toMatchObject({ status: 'saved' })
+
+    expect(historyLines()).toEqual(lines)
+    expect(show('again')).toEqual({
+      ...before,
+      card: { ...before.card, front: 'to climb', revision: expect.not.stringMatching(revision) },
+    })
+    // A versão antiga não grava por cima.
+    expect(await vaults.run((deps) => editCard(deps, edited))).toEqual({ status: 'changed-outside' })
   })
 
   it.each([1, 2, 3, 4] as const)('RN-23: rating %i adds one line to the history', async (rating) => {

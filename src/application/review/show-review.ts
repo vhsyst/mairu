@@ -11,6 +11,8 @@ export type ReviewLimits = Pick<ReviewSettings, 'newPerDay' | 'dayStart'>
 
 export interface ReviewCard {
   id: string
+  /** Devolvido ao editar, para não gravar por cima de uma mudança feita por fora. */
+  revision: string
   /** Devolvido ao responder, para a resposta valer só para o que a tela mostrou. */
   lastReviewAt: string | null
   front: string
@@ -39,5 +41,6 @@ export function showReview(
   const remaining = { today: queue.due.length + queue.new.length, again: queue.reviewAgain.length }
   if (!next || !stored) return { remaining, card: null }
   const { id, front, back, audio } = stored.value
-  return { remaining, card: { id, lastReviewAt: next.schedule?.lastReviewAt ?? null, front, back, audio } }
+  const lastReviewAt = next.schedule?.lastReviewAt ?? null
+  return { remaining, card: { id, revision: stored.revision, lastReviewAt, front, back, audio } }
 }
