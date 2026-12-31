@@ -1,4 +1,4 @@
-import { type CSSProperties, memo, useCallback, useMemo, useState } from 'react'
+import { type CSSProperties, memo, useCallback, useEffect, useMemo, useState } from 'react'
 import type { StoryDetails, StorySummary } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
@@ -20,7 +20,7 @@ const LAST_DELAYED = 7
 
 export type StoriesView =
   | { type: 'list' }
-  | { type: 'story'; id: string; scroll?: number }
+  | { type: 'story'; id: string; scroll?: number; noteId?: string }
   /** `scroll` é a altura em que a leitura estava, para voltar a ela. */
   | { type: 'editor'; story: StoryDetails | null; scroll?: number }
   | { type: 'browse'; storyId: string; deckId: string }
@@ -39,9 +39,12 @@ export function StoriesScreen({
   filter,
   onFilter,
   onOpenDeck,
+  onStoryChange,
 }: ListFilter & {
   initialView?: StoriesView
   onOpenDeck: (id: string) => void
+  /** A história aberta na leitura ou no editor, ou `null`. Precisa ser estável. */
+  onStoryChange: (id: string | null) => void
 }) {
   const [view, setView] = useState(initialView)
   const openList = () => setView({ type: 'list' })
@@ -51,12 +54,19 @@ export function StoriesScreen({
     [],
   )
 
+  const openStoryId = view.type === 'story' ? view.id : view.type === 'editor' ? (view.story?.id ?? null) : null
+  useEffect(() => {
+    onStoryChange(openStoryId)
+    return () => onStoryChange(null)
+  }, [openStoryId, onStoryChange])
+
   if (view.type === 'story')
     return (
       <StoryScreen
         key={view.id}
         id={view.id}
         initialScroll={view.scroll}
+        initialNoteId={view.noteId}
         onClose={openList}
         onEdit={(story) => setView({ type: 'editor', story, scroll: window.scrollY })}
         onOpenDeck={onOpenDeck}

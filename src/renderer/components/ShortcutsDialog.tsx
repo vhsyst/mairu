@@ -23,6 +23,7 @@ export function ShortcutsDialog() {
     {
       name: t.shortcuts.general,
       items: [
+        [actions.search, 'Ctrl F'],
         [actions.replay, 'R'],
         [actions.edit, 'E'],
         [actions.help, '?'],

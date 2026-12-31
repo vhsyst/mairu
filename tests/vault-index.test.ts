@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import {
   appendFileSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -21,7 +22,7 @@ import { buildDailyQueue } from '../src/domain/review/daily-queue'
 import { createScheduler } from '../src/domain/review/schedule'
 import { studyDayOf } from '../src/domain/review/study-day'
 import type { Vault } from '../src/domain/vaults/vault'
-import { indexPathOf } from '../src/infrastructure/index/index-path'
+import { indexPathOf, removeOldIndex } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
 import { HistoryFiles } from '../src/infrastructure/vault/history-files'
@@ -86,7 +87,12 @@ function dump(name: string) {
   const db = new Database(join(folder, `${name}.sqlite`), { readonly: true })
   try {
     const tables = ['meta', 'items', 'events', 'schedules', 'problems']
-    return tables.map((table) => db.prepare(`SELECT * FROM ${table}`).all().map((row) => JSON.stringify(row)).sort())
+    // O `rowid` muda ao refazer, e o que importa é o texto de cada arquivo.
+    const texts = 'SELECT path, name, body FROM texts JOIN items ON items.rowid = texts.rowid'
+    const orphans = 'SELECT rowid FROM texts WHERE rowid NOT IN (SELECT rowid FROM items)'
+    return [...tables.map((table) => `SELECT * FROM ${table}`), texts, orphans].map((sql) =>
+      db.prepare(sql).all().map((row) => JSON.stringify(row)).sort(),
+    )
   } finally {
     db.close()
   }
@@ -375,6 +381,15 @@ describe('the index file', () => {
     expect(indexPathOf(folder, join(root, '..', 'vault'))).toBe(path)
     expect(indexPathOf(folder, `${root}2`)).not.toBe(path)
     expect(existsSync(join(root, 'indexes'))).toBe(false)
+  })
+
+  it('leaves the file name of the 0.1.0 free, because it cannot rebuild an index with the search table', () => {
+    const old = indexPathOf(folder, root).replace('-2.sqlite', '.sqlite')
+    mkdirSync(join(folder, 'indexes'))
+    writeFileSync(old, '')
+    writeFileSync(indexPathOf(folder, root), '')
+    removeOldIndex(folder, root)
+    expect([existsSync(old), existsSync(indexPathOf(folder, root))]).toEqual([false, true])
   })
 })
 

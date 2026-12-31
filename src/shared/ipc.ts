@@ -54,6 +54,8 @@ export const IPC_CHANNELS = {
   createSession: 'listening:create',
   editSession: 'listening:edit',
   deleteSession: 'listening:delete',
+  findInVault: 'search:find',
+  locateInText: 'search:locate',
   openLink: 'links:open',
 } as const
 
@@ -226,6 +228,27 @@ export interface StorySummary {
   read: boolean[]
   /** Posição da primeira parte não lida. `null` se todas estão lidas. */
   currentPart: number | null
+}
+
+/** Um trecho de texto e onde estão nele as palavras procuradas. */
+export interface Excerpt {
+  text: string
+  matches: TextRange[]
+}
+
+export type SearchResult =
+  /** `part` é a posição da parte com o texto, ou `null` se ele está no título. */
+  | { type: 'story'; id: string; title: Excerpt; text: Excerpt | null; part: number | null }
+  | { type: 'card'; id: string; title: Excerpt; text: Excerpt | null; deckId: string; deckName: string }
+  | { type: 'deck'; id: string; title: Excerpt; text: Excerpt | null }
+  | { type: 'note'; id: string; title: Excerpt; text: null; storyId: string; storyTitle: string; sticky: boolean }
+
+export interface SearchGroup {
+  /** `open` traz as partes e as notas da história aberta. */
+  type: 'open' | SearchResult['type']
+  /** Quantos existem, também os que passaram do limite. */
+  total: number
+  results: SearchResult[]
 }
 
 export interface TodayStories {
@@ -565,6 +588,13 @@ export interface MairuApi {
     create(input: SessionInput): Promise<SaveSessionOutcome>
     edit(id: string, revision: string, input: SessionInput): Promise<SaveSessionOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>
+  }
+  /** A busca no vault inteiro. */
+  search: {
+    /** Os resultados da história aberta vêm primeiro. Só os grupos com resultado aparecem. */
+    find(search: string, openStoryId: string | null): Promise<SearchGroup[]>
+    /** Onde as palavras procuradas estão em um texto da tela. */
+    locate(search: string, text: string): Promise<TextRange[]>
   }
   links: {
     /** Abre no navegador do sistema, só `http` e `https` (RN-44). */

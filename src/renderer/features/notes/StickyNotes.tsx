@@ -94,7 +94,9 @@ export function StickyNotes({
                 />
               ) : (
                 <div className="flex flex-col gap-2">
-                  <MarkdownText>{sticky.text}</MarkdownText>
+                  <div data-note={sticky.id}>
+                    <MarkdownText>{sticky.text}</MarkdownText>
+                  </div>
                   <div className="-mb-2 -ml-2 flex">
                     <IconButton
                       ref={(button) => {

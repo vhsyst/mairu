@@ -1,11 +1,12 @@
 import type { Worker } from 'node:worker_threads'
-import { indexPathOf } from '../infrastructure/index/index-path'
+import { indexPathOf, removeOldIndex } from '../infrastructure/index/index-path'
 import type { SyncMessage } from '../infrastructure/index/sync-worker'
 import createSyncWorker from '../infrastructure/index/sync-worker?nodeWorker'
 import { type RunSync, VaultIndex } from '../infrastructure/index/vault-index'
 
 /** O índice do vault em `root`, atualizado em um worker. `dataFolder` é a pasta de dados do app. */
 export function createVaultIndex(dataFolder: string, root: string): VaultIndex {
+  removeOldIndex(dataFolder, root)
   return new VaultIndex(root, indexPathOf(dataFolder, root), runInWorker)
 }
 

@@ -69,7 +69,7 @@ export function HighlightList({
               </>
             )
             return (
-              <li key={id} className="min-w-0">
+              <li key={id} data-note={id} className="min-w-0">
                 {range || note ? (
                   <button
                     type="button"

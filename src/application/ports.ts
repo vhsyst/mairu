@@ -6,6 +6,7 @@ import type { ListeningSession } from '../domain/listening/listening-session'
 import type { Note } from '../domain/notes/note'
 import type { Period } from '../domain/review/period'
 import type { Schedule } from '../domain/review/schedule'
+import type { SearchQuery } from '../domain/search/search-query'
 import type { Story } from '../domain/stories/story'
 import type { LanguageChoice } from '../domain/language/language'
 import type { Theme } from '../domain/theme/theme'
@@ -200,6 +201,19 @@ export interface IndexedCard {
  * O índice do vault aberto, que pode ser refeito a qualquer momento (RN-48). As consultas só valem
  * depois do primeiro `sync`. Grave sempre no arquivo primeiro e aqui depois.
  */
+export type SearchableKind = Exclude<ItemKind, 'listening'>
+
+/** O que foi achado de cada tipo, do mais relevante ao menos. */
+export type SearchMatches = Record<
+  SearchableKind,
+  {
+    /** Quantos existem, também os que passaram do limite. */
+    total: number
+    /** `parentId` é o id do deck de um card ou da história de uma nota. */
+    matches: { item: StoredItem; parentId: string | null }[]
+  }
+>
+
 export interface VaultIndexPort {
   /** Lê o que mudou por fora. Chame ao abrir o vault, ao voltar para a janela e ao salvar o `mairu.json`. */
   sync(onProgress?: (progress: SyncProgress) => void): Promise<SyncResult>
@@ -228,6 +242,11 @@ export interface VaultIndexPort {
   storyEvents(storyId: string): StoryHistoryEvent[]
   /** O mesmo, de todas as histórias de uma vez, também das excluídas. */
   allStoryEvents(): Map<string, StoryHistoryEvent[]>
+  /**
+   * Os itens com todas as palavras, até `limit` de cada tipo. `except` é o arquivo de uma história, que
+   * fica de fora com as notas dela. Itens com id repetido não aparecem.
+   */
+  search(query: SearchQuery, options: { limit: number; except: string | null }): SearchMatches
   problems(): VaultProblem[]
   /** Um item que `VaultFilesPort` acabou de salvar. */
   saveItem(item: StoredItem): Promise<void>

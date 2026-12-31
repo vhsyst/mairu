@@ -36,6 +36,17 @@ export const ja: Texts = {
     clear: '絞り込みを解除',
   },
 
+  search: {
+    title: 'vault内を検索',
+    field: '単語またはフレーズ',
+    results: '検索結果',
+    hint: 'ストーリー、カード、デッキ、メモを検索します。',
+    nothing: (search) => `「${search}」に一致するものはありません。`,
+    error: '検索できませんでした。アプリを閉じて、もう一度開いてください。',
+    note: 'メモ',
+    groups: { open: 'このストーリー', story: 'ストーリー', card: 'カード', deck: 'デッキ', note: 'メモ' },
+  },
+
   files: {
     saveBlocked: (path) =>
       `保存されませんでした。ファイル ${path} に問題があります。修正してから、もう一度お試しください。`,
@@ -78,6 +89,7 @@ export const ja: Texts = {
     browsing: 'デッキをめくるとき',
     story: 'ストーリー',
     actions: {
+      search: 'vault内を検索',
       replay: '音声をもう一度再生',
       edit: 'カードまたはストーリーを編集',
       help: 'この一覧を表示',

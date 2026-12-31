@@ -43,6 +43,7 @@ const countUnread = ({ read }: StoryDetails) => read.filter((isRead) => !isRead)
 export function StoryScreen({
   id,
   initialScroll,
+  initialNoteId = null,
   onClose,
   onEdit,
   onOpenDeck,
@@ -51,6 +52,8 @@ export function StoryScreen({
   id: string
   /** Ao voltar da edição, a altura em que a página estava (RN-60). */
   initialScroll?: number | undefined
+  /** Uma nota achada na busca. A coluna de notas já começa à vista. */
+  initialNoteId?: string | null | undefined
   onClose: () => void
   onEdit: (story: StoryDetails) => void
   onOpenDeck: (id: string) => void
@@ -62,7 +65,7 @@ export function StoryScreen({
   const result = useVaultData(load)
   const story = result.status === 'ready' ? result.data : null
   const { fontSize, failed: fontFailed, change: changeFont } = useFontSize()
-  const notes = useNotesVisibility()
+  const notes = useNotesVisibility(initialNoteId !== null)
   const [stickyDraft, setStickyDraft] = useState(false)
   const [dialog, setDialog] = useState<{ type: 'delete' | 'finish'; story: StoryDetails } | null>(null)
   const [failure, setFailure] = useState<{ place: Place; message: string } | null>(null)
@@ -257,6 +260,7 @@ export function StoryScreen({
             story={story}
             notesVisible={notes.visible}
             notesRef={notesRef}
+            initialNoteId={initialNoteId}
             onDraftChange={setStickyDraft}
           >
             <ol aria-label={t.reading.parts} className="flex flex-col gap-5">

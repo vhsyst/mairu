@@ -9,6 +9,7 @@ export type ShortcutId =
   | 'replay'
   | 'edit'
   | 'help'
+  | 'search'
   | 'smallerFont'
   | 'largerFont'
   | 'resetFont'
@@ -23,6 +24,8 @@ interface Shortcut {
   ctrl?: true
   /** Vale também ao digitar e com um diálogo aberto. */
   anywhere?: true
+  /** Vale também ao digitar, mas não com um diálogo aberto. */
+  whileTyping?: true
   /** O Shift muda o sentido da tecla. */
   noShift?: true
   /** Segurar a tecla repete a ação. */
@@ -41,6 +44,7 @@ const SHORTCUTS: Record<ShortcutId, Shortcut> = {
   replay: { keys: ['r'] },
   edit: { keys: ['e'] },
   help: { keys: ['?'] },
+  search: { keys: ['f'], ctrl: true, noShift: true, whileTyping: true },
   smallerFont: { keys: ['-'], ctrl: true, anywhere: true, repeats: true },
   // O `=` é o `+` sem o Shift.
   largerFont: { keys: ['+', '='], ctrl: true, anywhere: true, repeats: true },
@@ -58,6 +62,7 @@ export function findShortcut(press: KeyPress, focus: Focus, covered: boolean): S
     if (!shortcut.keys.includes(key) || ctrl !== (shortcut.ctrl ?? false)) continue
     if (shortcut.noShift && press.shiftKey) continue
     if (shortcut.anywhere) return id
+    if (shortcut.whileTyping) return covered ? null : id
     if (covered || focus === 'text' || focus === 'list' || shortcut.usedBy?.includes(focus)) return null
     return id
   }

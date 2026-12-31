@@ -2,6 +2,7 @@ import { rmSync } from 'node:fs'
 import type {
   IndexedCard,
   ItemKind,
+  SearchMatches,
   StoredItem,
   StoredItemOf,
   SyncProgress,
@@ -12,6 +13,7 @@ import type {
 import type { HistoryEvent, ReviewEvent, StoryHistoryEvent } from '../../domain/history/history-event'
 import type { Period } from '../../domain/review/period'
 import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
+import type { SearchQuery } from '../../domain/search/search-query'
 import { createWriteQueue } from '../vault/write-queue'
 import { IndexDatabase } from './index-database'
 import { createCheckedScheduler, type SyncOutcome, type SyncRequest } from './sync-index'
@@ -89,6 +91,10 @@ export class VaultIndex implements VaultIndexPort {
 
   allStoryEvents(): Map<string, StoryHistoryEvent[]> {
     return this.#ready().db.allStoryEvents()
+  }
+
+  search(query: SearchQuery, options: { limit: number; except: string | null }): SearchMatches {
+    return this.#ready().db.search(query, options)
   }
 
   problems(): VaultProblem[] {

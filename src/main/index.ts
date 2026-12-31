@@ -11,6 +11,7 @@ import { registerNotesIpc } from './ipc/notes'
 import { registerProblemsIpc } from './ipc/problems'
 import { registerReadingIpc } from './ipc/reading'
 import { registerReviewIpc } from './ipc/review'
+import { registerSearchIpc } from './ipc/search'
 import { registerStoriesIpc } from './ipc/stories'
 import { registerVaultsIpc } from './ipc/vaults'
 import { readLanguage, startLanguage } from './language'
@@ -69,6 +70,7 @@ async function start(preferences: PreferencesFile): Promise<void> {
   registerDecksIpc(vaults, audios)
   registerReviewIpc(vaults)
   registerListeningIpc(vaults)
+  registerSearchIpc(vaults)
   registerLinksIpc()
   handleMediaRequests(() => vaults.parts?.root ?? null)
   createMainWindow()

@@ -44,6 +44,14 @@ it('leaves Ctrl+Z to the text being written', () => {
   expect(findShortcut(press('Z', { ctrlKey: true, shiftKey: true }), null, false)).toBeNull()
 })
 
+it('opens the search while typing, but not under a dialog', () => {
+  const search = press('f', { ctrlKey: true })
+  expect([findShortcut(search, null, false), findShortcut(search, 'text', false)]).toEqual(['search', 'search'])
+  expect(findShortcut(press('F', { metaKey: true }), 'list', false)).toBe('search')
+  expect(findShortcut(search, 'text', true)).toBeNull()
+  expect(find('f')).toBeNull()
+})
+
 it('RF-14: changes the font size from anywhere', () => {
   const sizes = ['-', '+', '=', '0'].map((key) => findShortcut(press(key, { ctrlKey: true }), 'text', true))
   expect(sizes).toEqual(['smallerFont', 'largerFont', 'largerFont', 'resetFont'])

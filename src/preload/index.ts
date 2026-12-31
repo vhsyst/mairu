@@ -30,6 +30,10 @@ const api: MairuApi = {
     // O caminho só existe aqui. Um arquivo criado pela própria tela não tem caminho e é recusado.
     drop: (file) => ipcRenderer.invoke(IPC_CHANNELS.dropAudio, webUtils.getPathForFile(file)),
   },
+  search: {
+    find: (search, openStoryId) => ipcRenderer.invoke(IPC_CHANNELS.findInVault, search, openStoryId),
+    locate: (search, text) => ipcRenderer.invoke(IPC_CHANNELS.locateInText, search, text),
+  },
   stories: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listStories),
     today: () => ipcRenderer.invoke(IPC_CHANNELS.showTodayStories),

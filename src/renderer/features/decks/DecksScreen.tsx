@@ -28,11 +28,14 @@ const loadDecks = () => window.mairu.decks.list()
 /** A lista de decks ou o deck aberto. */
 export function DecksScreen({
   initialDeckId = null,
+  initialCardId = null,
   filter,
   onFilter,
   onOpenStory,
 }: ListFilter & {
   initialDeckId?: string | null
+  /** Um card achado na busca, para a lista já começar com ele. */
+  initialCardId?: string | null
   onOpenStory: (id: string) => void
 }) {
   const [openDeckId, setOpenDeckId] = useState(initialDeckId)
@@ -41,6 +44,7 @@ export function DecksScreen({
       <DeckScreen
         key={openDeckId}
         id={openDeckId}
+        initialCardId={openDeckId === initialDeckId ? initialCardId : null}
         onClose={() => setOpenDeckId(null)}
         onOpenStory={onOpenStory}
       />

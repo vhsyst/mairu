@@ -1,23 +1,33 @@
 import Database from 'better-sqlite3'
-import type { IndexedCard, ItemKind, StoredItem, VaultProblem } from '../../application/ports'
+import type {
+  IndexedCard,
+  ItemKind,
+  SearchableKind,
+  SearchMatches,
+  StoredItem,
+  VaultProblem,
+} from '../../application/ports'
+import { searchableTextOf } from '../../application/search/searchable-text'
 import type { HistoryEvent, ReviewEvent, StoryHistoryEvent } from '../../domain/history/history-event'
 import { type EffectiveEvent, mergeHistory } from '../../domain/history/merge-history'
 import type { Period } from '../../domain/review/period'
 import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
 import { nextDay } from '../../domain/review/study-day'
+import { foldText, type SearchQuery } from '../../domain/search/search-query'
 import { HISTORY_FOLDER } from '../vault/vault-paths'
 
 /**
  * Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. Vale também para um
  * tipo novo de evento, porque a versão anterior o ignorou e não leria de novo um arquivo que não mudou.
  */
-const INDEX_VERSION = 4
+const INDEX_VERSION = 5
 
 /** A partir daqui, juntar todo o histórico de uma vez é mais rápido do que buscar card por card. */
 const MANY_CARDS = 1000
 
 // `items` guarda também as cópias com id repetido: se uma sair, a outra volta a valer.
 // `events` guarda os eventos como estão nos arquivos, e `mergeHistory` decide quais contam.
+// `texts` tem o texto de cada item, com o mesmo `rowid`, já sem acentos nem maiúsculas.
 const SCHEMA = `
   CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL) WITHOUT ROWID;
   CREATE TABLE files (path TEXT PRIMARY KEY, size INTEGER, mtime REAL) WITHOUT ROWID;
@@ -33,6 +43,7 @@ const SCHEMA = `
     card TEXT PRIMARY KEY, dueAt TEXT NOT NULL, dueDay TEXT NOT NULL, firstReviewDay TEXT NOT NULL,
     lastReviewAt TEXT NOT NULL, lastRating INTEGER NOT NULL
   ) WITHOUT ROWID;
+  CREATE VIRTUAL TABLE texts USING fts5(name, body, tokenize = 'unicode61 remove_diacritics 2', prefix = '2 3');
   PRAGMA user_version = ${INDEX_VERSION};
 `
 
@@ -101,10 +112,14 @@ export class IndexDatabase {
   /** Apaga tudo, de qualquer versão, e guarda `files`. */
   refill(files: Iterable<{ path: string; stamp: FileStamp; content: FileContent }>): void {
     const tables = this.#db
-      .prepare<[], string>(`SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'`)
+      .prepare<[], string>(
+        // As virtuais primeiro: elas levam as suas tabelas internas, que não podem sair antes.
+        `SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'
+         ORDER BY sql LIKE 'CREATE VIRTUAL%' DESC`,
+      )
       .pluck()
       .all()
-    for (const table of tables) this.#db.exec(`DROP TABLE "${table}"`)
+    for (const table of tables) this.#db.exec(`DROP TABLE IF EXISTS "${table}"`)
     this.#db.exec(SCHEMA)
     for (const { path, stamp, content } of files) {
       this.#insertFile(path, stamp, content)
@@ -263,6 +278,48 @@ export class IndexDatabase {
     return Map.groupBy(this.#mergeStoryEvents('story IS NOT NULL'), ({ story }) => story)
   }
 
+  search(query: SearchQuery, { limit, except }: { limit: number; except: string | null }): SearchMatches {
+    const found: SearchMatches = {
+      story: { total: 0, matches: [] },
+      card: { total: 0, matches: [] },
+      deck: { total: 0, matches: [] },
+      note: { total: 0, matches: [] },
+    }
+    if (query.length === 0) return found
+    const prefixes = query.filter(({ match }) => match === 'prefix').map(({ text }) => `"${text.replaceAll('"', '')}"*`)
+    const inside = query.filter(({ match }) => match === 'inside').map(({ text }) => text)
+    const conditions = [
+      ...(prefixes.length > 0 ? ['texts MATCH ?'] : []),
+      // O FTS5 não separa as palavras do japonês e do chinês.
+      ...inside.map(() => 'instr(name || char(10) || body, ?) > 0'),
+    ]
+    // A ordem por relevância só existe com MATCH. O que está em `name` pesa mais.
+    const score = prefixes.length > 0 ? 'bm25(texts, 5.0, 1.0)' : 'instr(name, ?) = 0'
+    const rows = this.#all<ItemRow & { kind: SearchableKind; total: number; parentId: string | null }>(
+      `WITH found AS MATERIALIZED (SELECT rowid AS row, ${score} AS score FROM texts WHERE ${conditions.join(' AND ')}),
+         ranked AS (
+           SELECT row, COUNT(*) OVER (PARTITION BY kind) AS total,
+             ROW_NUMBER() OVER (PARTITION BY kind ORDER BY score, path) AS place
+           FROM found JOIN items ON items.rowid = row
+           WHERE path IS NOT ? AND parent IS NOT ? AND ${IS_UNIQUE}
+         )
+       SELECT items.*, total, (SELECT id FROM items AS owner WHERE owner.path = items.parent) AS parentId
+       FROM ranked JOIN items ON items.rowid = row WHERE place <= ? ORDER BY place`,
+      ...(prefixes.length > 0 ? [prefixes.join(' ')] : [inside[0]]),
+      ...inside,
+      except,
+      // Sem isto, `parent IS NOT NULL` tiraria os itens que não estão dentro de outro.
+      except ?? '',
+      limit,
+    )
+    for (const row of rows) {
+      const group = found[row.kind]
+      group.total = row.total
+      group.matches.push({ item: toItem(row), parentId: row.parentId })
+    }
+    return found
+  }
+
   problems(): VaultProblem[] {
     const rows = this.#all<Omit<VaultProblem, 'line'> & { line: number | null }>(
       `SELECT path, line, reason, detail FROM problems
@@ -278,6 +335,7 @@ export class IndexDatabase {
   }
 
   #deleteFile(path: string): void {
+    this.#run('DELETE FROM texts WHERE rowid = (SELECT rowid FROM items WHERE path = ?)', path)
     for (const table of ['files', 'items', 'problems']) this.#run(`DELETE FROM ${table} WHERE path = ?`, path)
   }
 
@@ -289,10 +347,18 @@ export class IndexDatabase {
     if (content.type === 'history') for (const problem of content.problems) this.#saveProblem(problem)
   }
 
-  #saveItem({ kind, value, path, revision, parentPath }: StoredItem): void {
+  #saveItem(item: StoredItem): void {
+    const { kind, value, path, revision, parentPath } = item
     const created = 'created' in value ? value.created : null
     const values = [path, kind, value.id, revision, parentPath, created, JSON.stringify(value)]
     this.#run('INSERT INTO items VALUES (?, ?, ?, ?, ?, ?, ?)', ...values)
+    const text = searchableTextOf(item)
+    if (text)
+      this.#run(
+        'INSERT INTO texts (rowid, name, body) VALUES (last_insert_rowid(), ?, ?)',
+        foldText(text.name),
+        foldText(text.body),
+      )
   }
 
   #saveProblem({ path, line, reason, detail }: VaultProblem): void {

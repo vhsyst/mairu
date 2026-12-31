@@ -41,6 +41,17 @@ export const ptBR = {
     clear: 'Limpar filtros',
   },
 
+  search: {
+    title: 'Buscar no vault',
+    field: 'Palavra ou frase',
+    results: 'Resultados',
+    hint: 'Procure em histórias, cards, decks e notas.',
+    nothing: (search: string) => `Nada encontrado com “${search}”.`,
+    error: 'Não foi possível buscar. Feche o app e abra de novo.',
+    note: 'Nota',
+    groups: { open: 'Nesta história', story: 'Histórias', card: 'Cards', deck: 'Decks', note: 'Notas' },
+  },
+
   files: {
     saveBlocked: (path: string) => `Nada foi gravado: o arquivo ${path} tem um problema. Corrija-o e tente de novo.`,
     saveChanged: 'O arquivo mudou fora do app, e nada foi gravado. Copie o seu texto, cancele e abra de novo.',
@@ -79,6 +90,7 @@ export const ptBR = {
     browsing: 'Ao folhear um deck',
     story: 'Na história',
     actions: {
+      search: 'Buscar no vault',
       replay: 'Repetir o áudio',
       edit: 'Editar o card ou a história',
       help: 'Mostrar esta lista',

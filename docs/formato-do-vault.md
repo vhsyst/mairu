@@ -271,7 +271,7 @@ desktop.ini
 
 ## Índice local
 
-Fica em `<dados do app>/indexes/<hash do caminho do vault>.sqlite`, fora do vault. Guarda tamanho e data de modificação de cada arquivo. Ao abrir o vault e ao voltar para a janela, só o que mudou é lido de novo, e só os cards afetados são recalculados.
+Fica em `<dados do app>/indexes/<hash do caminho do vault>-2.sqlite`, fora do vault. Guarda tamanho e data de modificação de cada arquivo. Ao abrir o vault e ao voltar para a janela, só o que mudou é lido de novo, e só os cards afetados são recalculados.
 
 - Um arquivo alterado menos de 2 s antes da leitura é lido de novo na próxima vez, porque outra mudança poderia deixá-lo com a mesma data.
 - Se `retention`, `weights`, `dayStart`, `fsrs` ou a versão do `ts-fsrs` mudar, todos os cards são recalculados.

@@ -37,6 +37,17 @@ export const es: Texts = {
     clear: 'Borrar filtros',
   },
 
+  search: {
+    title: 'Buscar en el vault',
+    field: 'Palabra o frase',
+    results: 'Resultados',
+    hint: 'Busca en historias, tarjetas, mazos y notas.',
+    nothing: (search) => `No se encontró nada con “${search}”.`,
+    error: 'No se pudo buscar. Cierra la aplicación y vuelve a abrirla.',
+    note: 'Nota',
+    groups: { open: 'En esta historia', story: 'Historias', card: 'Tarjetas', deck: 'Mazos', note: 'Notas' },
+  },
+
   files: {
     saveBlocked: (path) => `No se guardó nada: el archivo ${path} tiene un problema. Corrígelo e inténtalo de nuevo.`,
     saveChanged:
@@ -78,6 +89,7 @@ export const es: Texts = {
     browsing: 'Al hojear un mazo',
     story: 'En la historia',
     actions: {
+      search: 'Buscar en el vault',
       replay: 'Repetir el audio',
       edit: 'Editar la tarjeta o la historia',
       help: 'Mostrar esta lista',

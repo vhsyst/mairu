@@ -15,13 +15,14 @@ Usado pela skill `performance`. As metas valem para o p95, com o vault de teste 
 | Começar a tocar um áudio | 300 ms | proposta |
 | Trocar de vault, com índice pronto | 2.000 ms | proposta, viável na T-04 |
 | Abrir o resumo de MAR | 200 ms | proposta |
+| Buscar no vault | 150 ms | roadmap, F-07 |
 | Refazer o índice do zero | 15.000 ms | proposta, viável na T-04, com pouca folga |
 
 As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: nenhuma mudou. As que dependem de telas serão revistas quando elas existirem.
 
 ## Como medir
 
-`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`, `stories`, `backup`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`, `stories`, `search`, `backup`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até o painel ser desenhado, com o deck do dia e o MAR. Até a T-15, ia só até a janela carregar e o vault ser lido.
@@ -29,6 +30,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
 - `backup` mede a abertura que espera a cópia, como em uma versão nova, e a que faz a cópia do dia em segundo plano. Nas outras medições, a cópia de hoje já está feita.
 - "Abrir uma história" vai do clique na lista até o texto e os grifos serem desenhados.
+- "Buscar no vault" vai do texto digitado até os resultados serem desenhados, com seis buscas: da que acha 17 mil cards à que não acha nada.
 - O resumo de MAR é medido com um mês cheio: a medição copia para o mês atual as revisões do último mês gerado e as apaga no fim.
 - Com 10 execuções, o p95 é a mais lenta delas.
 - O índice é atualizado em um worker. "blocked" é a maior pausa do processo principal nesse tempo, que travaria a janela.
@@ -115,3 +117,7 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-31 | T-38 | a mesma, no CachyOS | Abrir a lista de histórias (50 vezes) | 178 ms | 201 ms | sim | Com o filtro no topo |
 | 2026-12-31 | T-38 | a mesma, no CachyOS | Abrir uma história (50 vezes) | 65 ms | 78 ms | sim |  |
 | 2026-12-31 | T-38 | a mesma, no CachyOS | Filtrar 500 histórias, da letra digitada até a lista mudar (132 vezes) | 7 ms | 11 ms | sem meta | Script avulso, em janela `headless`. Até o quadro seguinte, o p95 foi 74 ms |
+| 2026-12-31 | T-39 | a mesma, no CachyOS | Buscar no vault (60 vezes) | 53 ms | 67 ms | sim | Primeira medição |
+| 2026-12-31 | T-39 | a mesma, no CachyOS | Refazer o índice do zero (3 vezes) | 9.975 ms | 10.238 ms | sim | Vault em `tmpfs`. Com o texto de cada item no índice, que foi de 79 para 88 MB. Acontece uma vez ao atualizar |
+| 2026-12-31 | T-39 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.220 ms | 1.298 ms | sim |  |
+| 2026-12-31 | T-39 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 496 ms | 507 ms | sim |  |

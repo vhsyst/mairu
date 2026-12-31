@@ -37,6 +37,17 @@ export const en: Texts = {
     clear: 'Clear filters',
   },
 
+  search: {
+    title: 'Search the vault',
+    field: 'Word or phrase',
+    results: 'Results',
+    hint: 'Search stories, cards, decks and notes.',
+    nothing: (search) => `Nothing found with “${search}”.`,
+    error: 'Could not search. Close the app and open it again.',
+    note: 'Note',
+    groups: { open: 'In this story', story: 'Stories', card: 'Cards', deck: 'Decks', note: 'Notes' },
+  },
+
   files: {
     saveBlocked: (path) => `Nothing was saved: the file ${path} has a problem. Fix it and try again.`,
     saveChanged: 'The file changed outside the app, and nothing was saved. Copy your text, cancel and open it again.',
@@ -75,6 +86,7 @@ export const en: Texts = {
     browsing: 'When browsing a deck',
     story: 'In a story',
     actions: {
+      search: 'Search the vault',
       replay: 'Replay the audio',
       edit: 'Edit the card or story',
       help: 'Show this list',

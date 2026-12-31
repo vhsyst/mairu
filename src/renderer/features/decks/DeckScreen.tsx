@@ -37,10 +37,13 @@ type Action =
 /** Todos os cards do deck, frente e verso (RF-25). */
 export function DeckScreen({
   id,
+  initialCardId = null,
   onClose,
   onOpenStory,
 }: {
   id: string
+  /** Um card achado na busca, para a lista já começar com ele. */
+  initialCardId?: string | null
   onClose: () => void
   onOpenStory: (id: string) => void
 }) {
@@ -110,7 +113,7 @@ export function DeckScreen({
       </header>
       {result.status === 'failed' && <AlertMessage>{t.decks.loadError}</AlertMessage>}
       {result.status === 'ready' && !deck && <AlertMessage>{t.decks.missing}</AlertMessage>}
-      {deck && <CardList cards={deck.cards} search={search} onSearch={setSearch} onAction={setAction} />}
+      {deck && <CardList cards={deck.cards} initialCardId={initialCardId} search={search} onSearch={setSearch} onAction={setAction} />}
 
       {moved && (
         <MovedNotice
@@ -183,11 +186,13 @@ export function DeckScreen({
 
 function CardList({
   cards,
+  initialCardId,
   search,
   onSearch,
   onAction,
 }: {
   cards: CardDetails[]
+  initialCardId: string | null
   search: string
   onSearch: (search: string) => void
   onAction: (action: Action) => void
@@ -195,7 +200,10 @@ function CardList({
   const t = useTexts()
   const { applied, entering, change } = useFilter(search, onSearch)
   const found = useMemo(() => filterCards(cards, applied), [cards, applied])
-  const [limit, setLimit] = useState(PAGE)
+  const [limit, setLimit] = useState(() => {
+    const position = cards.findIndex(({ id }) => id === initialCardId)
+    return Math.max(1, Math.ceil((position + 1) / PAGE)) * PAGE
+  })
   const editCard = useCallback((card: CardDetails) => onAction({ type: 'edit-card', card }), [onAction])
   const moveCard = useCallback((card: CardDetails) => onAction({ type: 'move-card', card }), [onAction])
   const deleteCard = useCallback((card: CardDetails) => onAction({ type: 'delete-card', card }), [onAction])

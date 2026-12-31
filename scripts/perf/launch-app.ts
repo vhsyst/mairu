@@ -21,6 +21,8 @@ export interface LaunchRequest {
   openListening?: number
   /** Quantas vezes abrir a lista de histórias e uma história. Vale o mesmo do `createCards`. */
   openStories?: number
+  /** Quantas vezes buscar no vault inteiro. Vale o mesmo do `createCards`. */
+  search?: number
   /** Espera o painel ser desenhado, em vez de medir só o vault. Vale o mesmo do `createCards`. */
   showDashboard?: boolean
   /** Depois do painel, espera também a cópia de segurança de hoje. */
@@ -283,6 +285,59 @@ async function answerCards(count: number): Promise<AnswerResult> {
   return result
 }
 
+/** Roda dentro da página. Do texto digitado até os resultados serem desenhados. */
+async function searchVault(count: number): Promise<number[]> {
+  // Os scripts são compilados sem os tipos do navegador.
+  type Element = { textContent: string; value: string; dispatchEvent(event: unknown): void }
+  const page = globalThis as unknown as {
+    document: { querySelector(selector: string): Element | null; querySelectorAll(selector: string): Iterable<Element> }
+    window: { dispatchEvent(event: unknown): void }
+    KeyboardEvent: new (type: string, options: object) => unknown
+    Event: new (type: string, options: object) => unknown
+    HTMLInputElement: { prototype: object }
+    requestAnimationFrame(callback: () => void): void
+  }
+  const frame = () => new Promise<void>((resolve) => page.requestAnimationFrame(resolve))
+  const waitFor = async (isReady: () => boolean, name: string): Promise<void> => {
+    const limit = performance.now() + 30_000
+    while (!isReady()) {
+      if (performance.now() > limit) throw new Error(`“${name}” não apareceu`)
+      await frame()
+    }
+  }
+  await waitFor(() => [...page.document.querySelectorAll('h2')].some((h2) => h2.textContent === 'Deck do dia'), 'Deck do dia')
+  page.window.dispatchEvent(new page.KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true }))
+  const input = () => page.document.querySelector('dialog input')
+  await waitFor(() => input() !== null, 'Busca')
+  const setValue = Object.getOwnPropertyDescriptor(page.HTMLInputElement.prototype, 'value')!.set!
+  const type = (text: string) => {
+    setValue.call(input(), text)
+    input()!.dispatchEvent(new page.Event('input', { bubbles: true }))
+  }
+  // Da que acha quase tudo à que não acha nada.
+  const searches = ['th', 'the', 'climb', 'the old man', 'wat', '駅']
+  const isShown = (text: string) => {
+    const mark = page.document.querySelector('dialog mark')
+    if (text === '駅') return page.document.querySelector('dialog [role=status]')!.textContent.includes(text)
+    return mark !== null && text.split(' ').includes(mark.textContent.toLowerCase())
+  }
+  const result: number[] = []
+  // A primeira rodada é descartada, como nas outras operações.
+  for (let run = 0; run < count + searches.length; run++) {
+    const text = searches[run % searches.length]!
+    type('')
+    await waitFor(() => page.document.querySelector('dialog mark') === null, 'Busca vazia')
+    for (let settled = 0; settled < 5; settled++) await frame()
+    const start = performance.now()
+    type(text)
+    await waitFor(() => isShown(text), text)
+    // O quadro seguinte só começa depois de este ser desenhado.
+    await frame()
+    if (run >= searches.length) result.push(performance.now() - start)
+  }
+  return result
+}
+
 app.once('browser-window-created', (_event, window) => {
   window.webContents.once('did-finish-load', async () => {
     try {
@@ -305,6 +360,11 @@ app.once('browser-window-created', (_event, window) => {
       }
       if (request.openStories) {
         const script = `(${openStories.toString()})(${request.openStories})`
+        writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
+        return app.exit(0)
+      }
+      if (request.search) {
+        const script = `(${searchVault.toString()})(${request.search})`
         writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
         return app.exit(0)
       }

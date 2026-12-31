@@ -18,10 +18,10 @@ import type { AnswerResult, CreateResult, LaunchRequest, LaunchResult, StoriesRe
 import { median, percentile } from './stats.ts'
 
 // Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
-//      npm run perf -- open              só uma: rebuild, open, pull, create, answer, listening, stories ou backup
+//      npm run perf -- open              só uma: rebuild, open, pull, create, answer, listening, stories, search ou backup
 //      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
 
-const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening', 'stories', 'backup']
+const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening', 'stories', 'search', 'backup']
 const RUNS = 10
 const QUICK_REBUILD_RUNS = 3
 const CHANGED_CARDS = 200
@@ -29,6 +29,7 @@ const CREATED_CARDS = 50
 const ANSWERED_CARDS = 50
 const LISTENING_RUNS = 50
 const STORY_RUNS = 50
+const SEARCH_RUNS = 60
 const BACKUP_RUNS = 3
 
 const args = process.argv.slice(2)
@@ -132,6 +133,7 @@ if (shouldRun('create')) measureCreate()
 if (shouldRun('answer')) measureAnswer()
 if (shouldRun('listening')) measureListening()
 if (shouldRun('stories')) measureStories()
+if (shouldRun('search')) measureSearch()
 if (shouldRun('backup')) measureBackup()
 
 function measureRebuild(): void {
@@ -273,6 +275,10 @@ function measureStories(): void {
   const { list, story } = runApp<StoriesResult>({ userData: prepareUserData(), openStories: STORY_RUNS })
   report('Abrir a lista de histórias', 300, list)
   report('Abrir uma história', 300, story)
+}
+
+function measureSearch(): void {
+  report('Buscar no vault', 150, runApp<number[]>({ userData: prepareUserData(), search: SEARCH_RUNS }))
 }
 
 /** As revisões do último mês gerado, como se fossem do mês atual. */

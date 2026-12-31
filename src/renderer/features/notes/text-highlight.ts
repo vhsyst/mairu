@@ -65,8 +65,11 @@ export function toDomRanges(root: HTMLElement, { start, end }: TextRange): Range
 
 /** Pinta os trechos sem alterar a página. O estilo é `::highlight(name)`; sem trechos, apaga a pintura. */
 export function paintHighlights(name: string, ranges: readonly Range[]): void {
-  if (ranges.length > 0) CSS.highlights.set(name, new Highlight(...ranges))
-  else CSS.highlights.delete(name)
+  if (ranges.length === 0) return void CSS.highlights.delete(name)
+  const highlight = new Highlight(...ranges)
+  // Uma palavra achada dentro de um grifo aparece por cima dele.
+  if (name === 'found') highlight.priority = 1
+  CSS.highlights.set(name, highlight)
 }
 
 /** A área que os trechos ocupam na janela, ou `null` se eles não estão mais na página. */

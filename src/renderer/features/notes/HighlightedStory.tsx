@@ -43,12 +43,15 @@ export function HighlightedStory({
   story,
   notesVisible,
   notesRef,
+  initialNoteId = null,
   onDraftChange,
   children,
 }: {
   story: StoryDetails
   notesVisible: boolean
   notesRef: Ref<HTMLElement>
+  /** Um grifo achado na busca, que já começa com a nota aberta. */
+  initialNoteId?: string | null
   /** Se um post-it tem texto não salvo. Precisa ser estável. */
   onDraftChange: (dirty: boolean) => void
   children: ReactNode
@@ -68,6 +71,7 @@ export function HighlightedStory({
   /** Onde cada grifo está na página. */
   const rangesRef = useRef(new Map<string, Range[]>())
   const nextKey = useRef(0)
+  const initialNoteRef = useRef(initialNoteId)
   /** Para onde vai o foco quando o popup sair da página. */
   const focusRef = useRef<{ element: HTMLElement; scroll: boolean } | null>(null)
 
@@ -114,6 +118,14 @@ export function HighlightedStory({
     },
     [],
   )
+
+  // Depois da pintura acima, que diz onde o trecho está.
+  useLayoutEffect(() => {
+    const highlight = highlights.find(({ id }) => id === initialNoteRef.current)
+    if (!highlight) return
+    initialNoteRef.current = null
+    openHighlight(highlight, document.querySelector<HTMLElement>(`[data-note="${highlight.id}"] button`))
+  }, [highlights])
 
   // Depois que o popup e a confirmação saíram, porque eles também devolvem o foco.
   useLayoutEffect(() => {
