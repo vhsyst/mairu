@@ -1,14 +1,14 @@
 # Progresso do Mairú
 
-Atualizado em: 2026-12-29
+Atualizado em: 2026-12-30
 
 ## Agora
 
 - **Etapa:** 3, anotações
 - **Tarefa em construção:** T-26, passo 5. A T-29 foi aprovada pelo usuário
 - **Próxima tarefa:** escrever as tarefas da etapa 4, depois da T-26
-- **Como continuar:** a 0.1.0 foi gerada no Windows em 2026-12-29, com `validate`, `test:e2e` e `test:package` passando, e é a primeira publicada no GitHub. Para fechar a T-26, faltam o `perf` e o teste no Linux, com o instalador anexado à mesma versão pela skill `release`.
-- **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima.
+- **Como continuar:** a 0.1.0 foi gerada no Windows em 2026-12-29, com `validate`, `test:e2e` e `test:package` passando, e é a primeira publicada no GitHub. Em 2026-12-30, o AppImage foi gerado do mesmo commit e passou nos mesmos testes no CachyOS. Para fechar a T-26, faltam o `perf` e anexar o AppImage à mesma versão pela skill `release`.
+- **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas
 
@@ -93,21 +93,21 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 ## Problemas conhecidos
 
 - Dois computadores com o mesmo nome e a pasta de dados copiada de um para o outro ainda teriam o mesmo id de instalação.
-- O AppImage só foi testado no Fedora do WSL. Falta um Linux comum: o usuário testará no CachyOS.
+- No Hyprland, `test:e2e` falha: a janela é encaixada e ignora o tamanho pedido pelos testes. Em 2026-12-30, eles passaram com `--ozone-platform=headless`, acrescentado só em uma cópia temporária de `launch-app.ts`.
+- No Linux, os testes que usam a lixeira falham se `/tmp` for `tmpfs`, porque o `gio` a recusa ali. Use `TMPDIR` em uma pasta pessoal.
 - `npm audit` acusa 8 falhas (1 alta, no `tar`), todas nas dependências do electron-builder, que não vão para o app. Sem correção na versão 26 atual.
-- O áudio por `media://` e o grifo ainda não foram verificados no Linux.
-- A lixeira do sistema só foi verificada no Windows. Onde não houver lixeira, como em alguns discos de rede, o app avisa e não exclui.
+- A lixeira do sistema foi verificada no Windows e no CachyOS. Onde não houver lixeira, como em alguns discos de rede, o app avisa e não exclui.
 - Uma palavra comum grifada e apagada ainda pode pular para outra igual que tenha a mesma vizinha, como "in the".
 
 ## Últimas sessões
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-30: AppImage da 0.1.0 gerado de um clone limpo do commit `d61356f` e instalado no CachyOS, com atalho e ícones. `validate` e os 20 testes de `test:e2e` e de `test:package` passam, em tela virtual. O app instalado abre pelo atalho no Hyprland. Pendente: `perf` e anexar o AppImage à versão no GitHub.
 - 2026-12-29: T-29 concluída no Windows, com as telas aprovadas: modo escuro, tela Ajustes, botão no painel, testes do tema e fotos do README. `validate` e os 20 testes de `test:e2e` passam. O claro foi comparado por pixel com o de antes, em 1360, 900 e 480 px: só mudaram o item Ajustes e o botão. Criada a skill `release` e gerada a 0.1.0. Pendente: trocar o tema do Windows com o app aberto em "Igual ao sistema", `perf` e Linux.
 - 2026-12-28: T-27 e T-28 concluídas no Windows, com as telas aprovadas: arte oficial, ícones, layouts e fotos do README. `validate` e os 18 testes de `test:e2e` passam, e as telas foram comparadas com o design em 1360, 1100, 900 e 480 px. Pendente: `perf`, `test:package` e Linux.
 - 2026-12-28: T-25 concluída no Windows, com as telas aprovadas: ao salvar, os grifos seguem o texto, e a nota sem trecho vira post-it. `validate` e `test:e2e` passam. Na T-26, feitos o teste de ponta a ponta das histórias, os clones do git, o `perf`, dentro das metas, e o README. Pendente: versão, `test:package` e Linux.
 - 2026-12-28: T-24 concluída no Windows, com as telas aprovadas: coluna de notas com post-its, esconder e mostrar, e grifos sem lugar. `validate` e os 16 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
-- 2026-12-28: T-23 concluída no Windows, com as telas aprovadas: grifar com ou sem nota, popup, lista de grifos, remoção e saída da página de teste. `validate` e os 15 testes de `test:e2e` passam. Pendente: `perf`, `test:package` e Linux, na T-26.
 
 ---
 
