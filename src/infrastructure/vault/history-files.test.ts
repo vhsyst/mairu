@@ -163,18 +163,44 @@ describe('read', () => {
   })
 
   it('RN-52: reports an invalid line and a conflicted file, and reads the rest', async () => {
-    const unknown = lineOf(review('e2')).replace('review', 'future')
-    write(PATH, `${lineOf(review('e1'))}\n${unknown}\n\n${lineOf(review('e3'))}\n`)
+    const invalid = lineOf({ ...review('e2'), rating: 5 } as unknown as HistoryEvent)
+    write(PATH, `${lineOf(review('e1'))}\n${invalid}\n\n${lineOf(review('e3'))}\n`)
     write(OTHER_PATH, '<<<<<<< HEAD\n')
     expect(await history.readAll()).toEqual([
       {
         path: PATH,
         events: [review('e1'), review('e3')],
-        problems: [{ path: PATH, reason: 'invalid-field', detail: 'type', line: 2 }],
+        problems: [{ path: PATH, reason: 'invalid-field', detail: 'rating', line: 2 }],
       },
       { path: OTHER_PATH, events: [], problems: [{ path: OTHER_PATH, reason: 'git-conflict', detail: null }] },
     ])
   })
+
+  it('RN-86: ignores an event of an unknown type and keeps its line', async () => {
+    const lines = [
+      lineOf(review('e1')),
+      '{"id":"e20000000000","type":"quiz_finished","score":8,"at":"2026-12-28T10:34:00-03:00"}',
+      '{"type":"future"}',
+    ]
+    write(PATH, `${lines.join('\n')}\n`)
+    expect(await history.read(PATH)).toEqual({ path: PATH, events: [review('e1')], problems: [] })
+
+    await history.append(review('e3'))
+    expect(disk(PATH)).toBe(`${[...lines, lineOf(review('e3'))].join('\n')}\n`)
+    expect(await history.read(PATH)).toEqual({ path: PATH, events: [review('e1'), review('e3')], problems: [] })
+  })
+
+  it.each([['missing', undefined], ['empty', ''], ['a number', 1]])(
+    'RN-52: an event whose type is %s is a problem',
+    async (_name, type) => {
+      write(PATH, `${JSON.stringify({ ...review('e1'), type })}\n`)
+      expect(await history.read(PATH)).toEqual({
+        path: PATH,
+        events: [],
+        problems: [{ path: PATH, reason: 'invalid-field', detail: 'type', line: 1 }],
+      })
+    },
+  )
 
   it('accepts CRLF and BOM, and ignores files that are not history', async () => {
     write(PATH, `\uFEFF${lineOf(review('e1'))}\r\n${lineOf(review('e2'))}\r\n`)

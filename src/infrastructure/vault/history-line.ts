@@ -1,14 +1,28 @@
 import { isDeepStrictEqual } from 'node:util'
 import type { HistoryEvent, Rating } from '../../domain/history/history-event'
-import { type Fields, readDateTime, readId } from './fields'
+import { type Fields, readDateTime, readId, readText } from './fields'
 import { parseJson } from './json'
 import { VaultFileError } from './vault-file-error'
 
-export function parseEvent(line: string): HistoryEvent {
+const EVENT_TYPES: ReadonlySet<HistoryEvent['type']> = new Set([
+  'review',
+  'undo',
+  'part_read',
+  'part_unread',
+  'story_started',
+  'story_finished',
+  'story_reopened',
+  'story_reread',
+])
+
+/** `null` se o tipo é desconhecido: o evento veio de uma versão mais nova do app (RN-86). */
+export function parseEvent(line: string): HistoryEvent | null {
   const fields = parseJson(line)
+  const type = readText(fields, 'type') as HistoryEvent['type']
+  // Antes dos outros campos, que em um tipo novo podem ter outras regras.
+  if (!EVENT_TYPES.has(type)) return null
   const id = readId(fields, 'id')
   const at = readDateTime(fields, 'at')
-  const type = fields['type'] as HistoryEvent['type']
   switch (type) {
     case 'review':
       return { id, type, card: readId(fields, 'card'), rating: readRating(fields), at }
@@ -22,14 +36,13 @@ export function parseEvent(line: string): HistoryEvent {
     case 'story_reopened':
     case 'story_reread':
       return { id, type, story: readId(fields, 'story'), at }
-    default:
-      throw new VaultFileError('invalid-field', 'type')
   }
 }
 
 /** Linha do evento, sem a quebra. Recusa o que não seria lido de volta igual. */
 export function formatEvent(event: HistoryEvent): string {
   const parsed = parseEvent(JSON.stringify(event))
+  if (parsed === null) throw new VaultFileError('invalid-field', 'type')
   if (!isDeepStrictEqual(parsed, event)) throw new VaultFileError('ambiguous-text')
   return JSON.stringify(parsed)
 }

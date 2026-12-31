@@ -193,6 +193,7 @@ Uma linha JSON por evento. A pasta é o mês do evento, no fuso escrito nele, e 
 - `undo` só anula revisões, esteja em que arquivo estiver. Não anula outro `undo`.
 - Se um id repetido tiver conteúdos diferentes, vale o de menor instante e, no empate, o de menor texto.
 - Se a última linha não terminar em quebra, ela conta se o JSON estiver completo e é ignorada se estiver cortado. O próximo acréscimo grava antes uma quebra de linha.
+- Um evento de tipo desconhecido é ignorado e continua no arquivo, sem virar problema: ele veio de uma versão mais nova (RN-86). Um `type` ausente, ou que não é texto, é um campo inválido.
 - Uma linha inválida vai para a lista de problemas, com o seu número, e as outras contam. Isso inclui a linha cortada que ficou no meio do arquivo.
 - Um arquivo com conflito do git ou que não é UTF-8 é ignorado por inteiro e não recebe acréscimos.
 

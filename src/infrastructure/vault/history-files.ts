@@ -100,7 +100,8 @@ function parseLines(path: string, text: string): Omit<HistoryFileContents, 'path
   lines.forEach((line, index) => {
     if (line.trim() === '') return
     try {
-      events.push(parseEvent(line))
+      const event = parseEvent(line)
+      if (event) events.push(event)
     } catch (error) {
       const fileError = toFileError(error)
       // Sem quebra no fim, a última linha foi cortada no meio da gravação.

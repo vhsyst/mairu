@@ -7,8 +7,11 @@ import type { ReviewScheduler, Schedule } from '../../domain/review/schedule'
 import { nextDay } from '../../domain/review/study-day'
 import { HISTORY_FOLDER } from '../vault/vault-paths'
 
-/** Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. */
-const INDEX_VERSION = 3
+/**
+ * Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. Vale também para um
+ * tipo novo de evento, porque a versão anterior o ignorou e não leria de novo um arquivo que não mudou.
+ */
+const INDEX_VERSION = 4
 
 /** A partir daqui, juntar todo o histórico de uma vez é mais rápido do que buscar card por card. */
 const MANY_CARDS = 1000
