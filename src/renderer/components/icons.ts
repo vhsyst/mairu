@@ -20,6 +20,7 @@ export {
   CheckCircleIcon as FinishIcon,
   CheckIcon,
   CircleNotchIcon as LoadingIcon,
+  FileAudioIcon as AudioFileIcon,
   FlipHorizontalIcon as FlipIcon,
   FloppyDiskIcon as SaveIcon,
   FolderIcon as VaultIcon,
@@ -45,6 +46,7 @@ export {
   StackIcon as ReviewIcon,
   SunIcon as LightThemeIcon,
   TrashIcon as DeleteIcon,
+  UploadSimpleIcon as UploadIcon,
   WarningCircleIcon as AlertIcon,
   XIcon as CloseIcon,
 } from '@phosphor-icons/react'

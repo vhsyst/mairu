@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { AlertMessage } from './components/AlertMessage'
 import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
+import { followFileDrag } from './components/file-drag'
 import { followLanguage, useLanguage, useTexts } from './components/language-store'
 import { followTheme } from './features/settings/theme-store'
 import { HomeScreen } from './features/vaults/HomeScreen'
@@ -18,6 +19,7 @@ export function App() {
   useEffect(followVaults, [])
   useEffect(followTheme, [])
   useEffect(followLanguage, [])
+  useEffect(followFileDrag, [])
 
   if (!languageReady) return null
   if (failed) return (

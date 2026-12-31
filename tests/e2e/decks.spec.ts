@@ -89,7 +89,7 @@ test('RF-22, RF-24, RF-25, RN-15, RN-35: manages decks and cards with the keyboa
 
     await press(window, 'Editar card 1')
     await press(window, 'Remover áudio')
-    await expect(window.getByText('Sem áudio (opcional)')).toBeVisible()
+    await expect(window.getByText('Arraste o áudio aqui ou')).toBeVisible()
     await expect(window.getByRole('button', { name: 'Escolher áudio' })).toBeFocused()
     await press(window, 'Cancelar')
     await expect(cards.first()).toContainText(/climb-[0-9a-f]{8}\.mp3/)

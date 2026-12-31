@@ -18,6 +18,7 @@ export const IPC_CHANNELS = {
   changeLanguage: 'language:change',
   languageChanged: 'language:changed',
   chooseAudio: 'audio:choose',
+  dropAudio: 'audio:drop',
   listStories: 'stories:list',
   showTodayStories: 'stories:today',
   showStory: 'stories:show',
@@ -176,6 +177,11 @@ export interface ChosenAudio {
   id: string
   name: string
 }
+
+/** O que aconteceu com um arquivo solto em uma área de áudio. */
+export type DropAudioOutcome =
+  | { status: 'chosen'; audio: ChosenAudio }
+  | { status: 'refused'; reason: 'folder' | 'missing' | 'unsupported' }
 
 export type AudioChange = { type: 'keep' } | { type: 'remove' } | { type: 'replace'; chosenId: string }
 
@@ -479,6 +485,8 @@ export interface MairuApi {
   audio: {
     /** Pergunta qual áudio usar. `null` se o usuário cancelar. Só é copiado ao salvar o item. */
     choose(): Promise<ChosenAudio | null>
+    /** Escolhe o arquivo que o usuário soltou na janela. Também só é copiado ao salvar. */
+    drop(file: File): Promise<DropAudioOutcome>
   }
   stories: {
     /** Em andamento primeiro e concluídas no fim. */

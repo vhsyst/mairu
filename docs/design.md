@@ -190,6 +190,13 @@ Um só botão de destaque por card. Ação destrutiva usa o verbo ("Excluir deck
 - Erro: borda `ink` de 2 px e, abaixo, ícone com texto que diz como corrigir ("Digite só números, como 45.").
 - Opcional vem escrito no label: "O que ficou na cabeça (opcional)".
 
+### Área de áudio
+
+- É a mesma no card, na história e em cada parte: caixa de raio 12 e altura mínima 184, com conteúdo no centro e contorno de 1,5 px em traços de 8 com vãos de 7. O contorno é um SVG, porque o CSS não controla os traços.
+- **Sem áudio:** contorno `line-strong`, ícone de arquivo de áudio de 44 px com selo de envio, "Arraste o áudio aqui ou", "clique para escolher" em `accent` e os formatos em `ink-2`. A caixa inteira é o botão. No hover, fundo `soft`.
+- **Com áudio:** fundo `soft`, selo de visto, o nome do arquivo e os botões de trocar e remover. A altura não muda.
+- **Arrastando um arquivo sobre a janela:** o contorno de todas vira `accent`. A que está sob o cursor fica em `soft`, com contorno de 2 px, o ícone sobe e o texto vira "Solte para anexar" ou "Solte para trocar".
+
 ### Seleção
 
 - **Controle segmentado:** trilho `soft` de raio 12, 4 px de espaço interno, opções com 44 de altura e raio 8, a ativa em `accent`. Serve para semana e mês e para a compreensão de 1 a 5.

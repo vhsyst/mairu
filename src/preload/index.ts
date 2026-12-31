@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import { contextBridge, ipcRenderer, type IpcRendererEvent, webUtils } from 'electron'
 import { IPC_CHANNELS, type LanguageState, type MairuApi, type SeenStory, type ThemeState, type VaultsState } from '../shared/ipc'
 
 /** A tela passa a história inteira, e o texto dela não precisa ir junto. */
@@ -27,6 +27,8 @@ const api: MairuApi = {
   },
   audio: {
     choose: () => ipcRenderer.invoke(IPC_CHANNELS.chooseAudio),
+    // O caminho só existe aqui. Um arquivo criado pela própria tela não tem caminho e é recusado.
+    drop: (file) => ipcRenderer.invoke(IPC_CHANNELS.dropAudio, webUtils.getPathForFile(file)),
   },
   stories: {
     list: () => ipcRenderer.invoke(IPC_CHANNELS.listStories),

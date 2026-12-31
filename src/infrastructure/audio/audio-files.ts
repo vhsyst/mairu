@@ -7,7 +7,8 @@ import type { AddAudioResult, AudioFilesPort } from '../../application/ports'
 import { createSlug } from '../../domain/vaults/slug'
 import { isMissing } from '../vault/safe-write'
 import type { MoveToTrash } from '../vault/vault-files'
-import { AUDIO_EXTENSIONS, resolveAudioPath } from './resolve-audio-path'
+import { checkAudioSource } from './check-audio-source'
+import { resolveAudioPath } from './resolve-audio-path'
 
 const AUDIO_FOLDER = 'audio'
 
@@ -22,9 +23,10 @@ export class AudioFiles implements AudioFilesPort {
   }
 
   async add(source: string): Promise<AddAudioResult> {
+    const check = await checkAudioSource(source)
+    if (check === 'unsupported') return { status: 'refused', reason: 'audio-unsupported' }
+    if (check !== 'accepted') return { status: 'refused', reason: 'audio-missing' }
     const extension = extname(source).toLowerCase()
-    if (!AUDIO_EXTENSIONS.includes(extension)) return { status: 'refused', reason: 'audio-unsupported' }
-    if (!(await isFile(source))) return { status: 'refused', reason: 'audio-missing' }
 
     const folder = join(this.#root, AUDIO_FOLDER)
     await mkdir(folder, { recursive: true })

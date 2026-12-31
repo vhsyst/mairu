@@ -84,7 +84,16 @@ export function CardForm({
         aria-invalid={message !== '' && front.trim() === '' && !audio}
       />
       <TextArea label={t.review.back} value={back} onChange={(event) => setBack(event.target.value)} />
-      <AudioField current={currentAudio} draft={chosen} onChange={setChosen} onError={setMessage} />
+      <AudioField
+        current={currentAudio}
+        draft={chosen}
+        onChange={(draft) => {
+          setChosen(draft)
+          // O aviso podia ser sobre o arquivo anterior.
+          setMessage('')
+        }}
+        onError={setMessage}
+      />
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" icon={original ? SaveIcon : AddIcon} loading={saving}>
