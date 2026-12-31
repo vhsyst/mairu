@@ -4,10 +4,10 @@ Atualizado em: 2026-12-31
 
 ## Agora
 
-- **Etapa:** 4, uso diário (0.2.0)
-- **Tarefa em construção:** T-40. A licença já está pronta (`LICENSE` e `LICENSE-ARTWORK.md`)
-- **Próxima tarefa:** o resto da T-40, README em inglês e português com fotos novas
-- **Como continuar:** a T-39 está concluída. Da T-40, falta o README; comece pelo plano, em `docs/tarefas.md` e `docs/roadmap.md`. A 0.2.0 está publicada no GitHub para Linux, e a 0.1.0, para Windows e Linux.
+- **Etapa:** 5, história bilíngue (0.3.0)
+- **Tarefa em construção:** nenhuma. A T-40 está concluída
+- **Próxima tarefa:** T-41, tradução opcional na história
+- **Como continuar:** a T-41 ainda não tem código. Mostre o plano ao usuário e espere o ok, com base em `docs/tarefas.md` e `docs/roadmap.md` (F-09). A 0.2.0 está publicada no GitHub para Linux, e a 0.1.0, para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas
@@ -31,7 +31,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-37 Mover card entre decks
 - [x] T-38 Filtro de histórias e decks
 - [x] T-39 Busca geral com `Ctrl+F`
-- [~] T-40 README em inglês e português, e licença MIT
+- [x] T-40 README em inglês e português, e licença MIT
 
 **Etapa 5: história bilíngue (0.3.0)**
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-31: T-40 concluída no CachyOS: `README.md` em inglês e `README.pt-BR.md`, com fotos novas em `docs/imagens/en` e `docs/imagens/pt-BR`, tiradas do app compilado com vaults fictícios. `validate` (607 testes) passa; `test:e2e` não rodou, porque nenhum código mudou. Pendente: ao anexar à release o instalador da 0.2.0 para Windows, tirar dos dois READMEs o parágrafo que diz que ele ainda não saiu.
 - 2026-12-31: versão 0.2.0 gerada no CachyOS e publicada no GitHub, com o AppImage. `validate` (604 testes) e os 35 de ponta a ponta passam, no app compilado e no empacotado, com `--ozone-platform=headless`. O usuário decidiu publicar antes do README da T-40. Pendente: gerar o instalador no Windows, a partir da tag, e anexá-lo à release (skill `release`, última seção), e a leitura do espanhol e do japonês.
 - 2026-12-31: T-39 concluída no CachyOS, com as telas aprovadas: busca no vault inteiro com `Ctrl+F`. `validate` (604 testes) e os 35 de `test:e2e` passam, com `--ozone-platform=headless`. Do `perf`, `search`, `open` e `rebuild` foram medidos, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-38 concluída no CachyOS, com as telas aprovadas: filtro em Histórias, Decks e nos cards de um deck. `validate` (583 testes) e os 34 de `test:e2e` passam, com `--ozone-platform=headless`. Do `perf`, `open` e `stories` foram medidos, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-37 concluída no CachyOS, com as telas aprovadas: mover card com "Desfazer", menu "Mais" e conteúdo e lateral mais largos. `validate` (579 testes) e os 33 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
-- 2026-12-31: T-36 concluída no CachyOS, com as telas aprovadas: atalhos `R`, `E` e `?`, registro único de atalhos e botão de editar na revisão e ao folhear. `validate` (574 testes) e os 32 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta e igual ao commit anterior. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 
 ---
 

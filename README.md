@@ -1,148 +1,176 @@
-# Mairú
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/design/marca/mairu-logo-fundo-escuro.svg">
+    <img src="docs/design/marca/mairu-logo-fundo-claro.svg" alt="Mairú" width="320">
+  </picture>
+</p>
 
-App desktop pessoal e offline para estudar idiomas. Você lê e ouve histórias em partes, grifa e anota, cria flashcards que o app decide quando revisar, e guarda suas horas de escuta. Cada idioma fica em um **vault**, uma pasta de arquivos comuns no seu computador.
+<p align="center"><strong>English</strong> · <a href="README.pt-BR.md">Português</a></p>
 
-![Painel do Mairú, com o deck do dia, a história em andamento e as horas de escuta da semana](docs/imagens/painel.png)
+Mairú is an offline desktop app for studying languages. You read and listen to stories in parts, highlight and take notes, create flashcards that the app schedules for review, and log your listening hours. Each language lives in a **vault**, a folder of ordinary files on your computer.
 
-> Em desenvolvimento. Vaults, histórias, anotações, flashcards, revisão, registro de escuta e tema escuro já funcionam. A próxima etapa é o acabamento.
+![Mairú home screen, with today's deck, the story in progress and the listening time of the week](docs/imagens/en/home.png)
 
-## Como usar
+## Install
 
-1. **Instale.** Os instaladores ficam em [Releases](https://github.com/vhsyst/mairu/releases). Se não houver um para o seu sistema, [gere o app](#rodar-e-gerar-o-app).
-2. **Crie um vault** para o idioma: em "Criar vault", escolha uma pasta vazia. Para usar um vault que já existe, escolha "Abrir pasta".
-3. **Adicione conteúdo.** Em Histórias, cole um texto e divida-o em partes. Em Decks, crie um deck e seus cards.
-4. **Estude pelo Início.** Ele mostra os cards do dia, a história em que você parou e as horas de escuta da semana.
+Installers are on the [Releases](https://github.com/vhsyst/mairu/releases) page.
 
-Para atualizar, abra o instalador novo por cima. Seus vaults e suas preferências continuam no lugar.
-
-## O que ele faz
-
-### Histórias em partes
-
-Cole um texto e divida-o em partes. A história inteira e cada parte podem ter um áudio. Você marca o que já leu, e o app abre onde você parou. Ao concluir, dá para reler do começo sem perder as notas. O painel recomenda qual história continuar.
-
-![Uma história com áudio, trechos grifados e a coluna de notas](docs/imagens/historia.png)
-
-Selecione um trecho com o mouse para grifar, com ou sem nota. Os post-its guardam notas gerais ao lado do texto. Se você editar a história, os grifos acompanham o texto. Se o trecho sumir, a nota vira um post-it que o cita, e nunca é perdida.
-
-| Tecla | Ação |
+| System | Installer |
 |---|---|
-| Ctrl + e Ctrl - | Aumentar e diminuir a fonte |
-| Ctrl + 0 | Voltar ao tamanho normal |
+| Linux, 64-bit | `mairu-<version>-linux-x86_64.AppImage` |
+| Windows, 64-bit | `mairu-<version>-win-x64.exe` |
+| macOS | None. The app has not been tested there |
 
-### Revisão com FSRS
+The Windows installer for 0.2.0 is not out yet. Until then, you can use [0.1.0](https://github.com/vhsyst/mairu/releases/tag/v0.1.0), which has fewer features, or [build the app](#run-the-code).
 
-O deck do dia junta os cards vencidos e até 10 novos. Você vira o card e diz o quanto lembrou. O algoritmo FSRS calcula a próxima data, com alvo de 90% de retenção.
+**On Linux,** make the file executable before opening it:
 
-![Verso de um card, com o áudio e as quatro respostas](docs/imagens/revisao.png)
+```bash
+chmod +x mairu-*-linux-x86_64.AppImage
+```
 
-| Tecla | Ação |
-|---|---|
-| Espaço | Virar o card |
-| 1 | Pular: não lembrei |
-| 2 | Difícil |
-| 3 | Moderado |
-| 4 | Fácil |
-| Ctrl + Z | Desfazer a última resposta |
+**On Windows,** you may see a warning about an unknown publisher. It appears because the installer is not signed with a paid certificate, so Windows cannot confirm who made it. If you downloaded it from the Releases page above and want to continue, click "More info" and then "Run anyway".
 
-Um card pulado vai para "Rever hoje" e fica lá até você lembrar. Se fechar o app antes, ele continua esperando no dia seguinte. O dia de estudo vira às 4h.
+To update, open the new installer over the old version on Windows, or replace the AppImage on Linux. Your vaults and preferences stay where they are.
 
-### Decks e cards
+## Getting started
 
-Frente e verso aceitam Markdown, e cada card pode ter um áudio, com velocidade ajustável. Um deck pode ser ligado a histórias e folheado sem afetar a revisão. O arquivo de áudio é copiado para dentro do vault.
+1. **Create a vault** for the language: choose "Create vault" and pick an empty folder. If you already have a vault, choose "Open folder".
+2. **Add content.** In Stories, paste a text and split it into parts. In Decks, create a deck and its cards.
+3. **Study from Home.** It shows today's cards, the story you stopped at and your listening time this week.
 
-![Um deck com quatro cards](docs/imagens/deck.png)
+## What it does
 
-### Registro de escuta (MAR)
+### Stories in parts
 
-MAR é a escuta contínua de conteúdo autêntico, como podcasts e séries, sem pausar para traduzir. Ela acontece fora do app: aqui você anota título ou link, duração, compreensão de 1 a 5 e o que ficou na cabeça. O resumo mostra as horas da semana e do mês ao lado dos cards revisados.
+Paste a text and split it into parts. The whole story and each part can have audio. You mark what you have read, and the app opens where you stopped. After finishing a story, you can read it again from the start without losing your notes.
 
-![Resumo de MAR e lista de sessões](docs/imagens/mar.png)
+![A story with audio, highlighted passages and the notes column](docs/imagens/en/story.png)
 
-### Tema claro e escuro
+Select a passage with the mouse to highlight it, with or without a note. Sticky notes keep general remarks next to the text. If you edit the story, the highlights follow the text. If a passage with a note is gone, the note becomes a sticky note that quotes it.
 
-Em Ajustes, escolha Claro, Escuro ou Igual ao sistema, que é o padrão. O botão de sol ou lua do Início troca na hora. A escolha vale para todos os vaults deste computador.
+### Reviews with FSRS
 
-![Painel do Mairú no tema escuro](docs/imagens/painel-escuro.png)
+Today's deck has the cards that are due and up to 10 new ones. You flip the card and say how well you remembered it. The FSRS algorithm calculates the next date, aiming at 90% retention.
 
-## Como seus dados são guardados
+![The back of a card, with its audio and the four answers](docs/imagens/en/review.png)
+
+A skipped card goes to "Review again today" and stays there until you remember it, even if that is only the next day. The study day changes at 4 a.m.
+
+### Decks and cards
+
+The front and back support Markdown, and each card can have audio with adjustable speed. You can link a deck to stories, browse it without affecting the reviews, and move a card to another deck without losing its history.
+
+![A deck with its cards](docs/imagens/en/deck.png)
+
+To attach audio, drop the file on a card, a story or a part. The app copies it into the vault. It accepts MP3, M4A, OGG, OPUS, WAV and FLAC.
+
+### Search and filters
+
+`Ctrl+F` searches the stories, cards, decks and notes of the vault, ignoring case and accents. Opening a result takes you to the word. The lists of stories, decks and cards also have their own filters.
+
+![Search results for a word, in stories and cards](docs/imagens/en/search.png)
+
+### Listening log (MAR)
+
+MAR is what the app calls continuous listening to authentic content, such as podcasts and series, without pausing to translate. It happens outside the app. Here you write down the title or link, the duration, how much you understood from 1 to 5, and what stuck with you.
+
+![MAR summary and list of sessions](docs/imagens/en/mar.png)
+
+### Themes and languages
+
+The theme can be light, dark or the same as your system. The interface is available in English, Portuguese, Spanish and Japanese. The Spanish and Japanese texts have not been reviewed by speakers of those languages yet, so corrections are welcome.
+
+![Mairú home screen in the dark theme](docs/imagens/en/home-dark.png)
+
+## Keyboard shortcuts
+
+On macOS, use `Cmd` in place of `Ctrl`. Press `?` in the app to see this list.
+
+| Where | Key | Action |
+|---|---|---|
+| Anywhere in a vault | `Ctrl+F` | Search the vault |
+| | `R` | Replay the audio |
+| | `E` | Edit the card or story |
+| | `?` | Show the shortcuts |
+| Review | `Space` | Flip the card |
+| | `1` | Skip: I didn't remember |
+| | `2`, `3`, `4` | Hard, Moderate, Easy |
+| | `Ctrl+Z` | Undo the last answer |
+| Browsing a deck | `←`, `→` | Previous and next card |
+| Story | `Ctrl -`, `Ctrl +` | Smaller and larger text |
+| | `Ctrl 0` | Reset the text size |
+
+## Where your data lives
+
+Everything you create stays in the vault folder that you chose:
 
 ```text
 <vault>/
-├── mairu.json                  nome e configuração da revisão
-├── stories/<história>/story.md
-├── stories/<história>/notes/<id>.md
+├── mairu.json                  name and review settings
+├── stories/<story>/story.md
+├── stories/<story>/notes/<id>.md
 ├── decks/<deck>/deck.md
 ├── decks/<deck>/cards/<id>.md
-├── listening/<ano>/<data>-<id>.md
-├── history/<mês>/<instalação>.jsonl
+├── listening/<year>/<date>-<id>.md
+├── history/<month>/<installation>.jsonl
 └── audio/
 ```
 
-- **Os arquivos são a fonte da verdade.** São Markdown e JSON, legíveis sem o app. O SQLite é só um índice local, que pode ser apagado e refeito.
-- **O histórico só cresce.** Vencimentos e progresso são calculados a partir dele, nunca salvos como campo. Desfazer uma resposta acrescenta uma linha.
-- **Pronto para git.** Cada instalação escreve no próprio arquivo de histórico, para duas máquinas não entrarem em conflito. O app não executa git: isso fica com você.
-- **Nada é sobrescrito às cegas.** Um arquivo inválido ou alterado por fora é avisado, não substituído. O que você exclui vai para a lixeira do sistema.
-- **Sem rede.** Não há conta, nuvem nem telemetria. Links abrem no navegador.
+- **Your files are the source of truth.** They are Markdown and JSON, readable without the app. The SQLite index is local and can be deleted and rebuilt.
+- **Daily backup.** Once a day, the app copies the texts and history to another folder on the same computer and keeps the 7 most recent copies. Audio is not included. Settings shows the folder and how to restore a copy.
+- **Ready for git.** Each installation writes to its own history file, so two computers do not conflict there. The app never runs git: that part is up to you.
+- **No blind overwriting.** A file that is invalid or changed outside the app is reported, not replaced. What you delete goes to the system trash.
+- **No network.** There is no account, cloud or telemetry. Links open in your browser.
 
-O formato completo está em [docs/formato-do-vault.md](docs/formato-do-vault.md).
+The full format is in [docs/formato-do-vault.md](docs/formato-do-vault.md), in Portuguese.
 
-## Rodar e gerar o app
+## Run the code
 
-Requer Node 24 ou superior e git, usado por um dos testes.
+You need Node 24 or later, and git, which one of the tests uses.
 
 ```bash
+git clone https://github.com/vhsyst/mairu.git
+cd mairu
 npm install
 npm run dev
 ```
 
-| Comando | O que faz |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Abre o app em desenvolvimento, com dados separados do app instalado |
-| `npm run validate` | Confere tipos, lint e testes |
-| `npm run build` | Compila o app em `out/` |
-| `npm run test:e2e` | Testa o app compilado de ponta a ponta. Rode o `build` antes |
-| `npm run perf` | Mede os tempos com um vault de 500 histórias e 20 mil cards |
-| `npm run dist` | Gera o instalador do sistema atual em `dist/` |
-| `npm run test:package` | Repete os testes de ponta a ponta no app empacotado. Rode o `dist` antes |
+| `npm run dev` | Opens the app in development, with data separate from the installed app |
+| `npm run validate` | Checks types, lint and tests |
+| `npm run build` | Compiles the app into `out/` |
+| `npm run test:e2e` | Tests the compiled app from end to end. Run `build` first |
+| `npm run perf` | Measures times with a vault of 500 stories and 20,000 cards |
+| `npm run dist` | Creates the installer for the current system in `dist/` |
+| `npm run test:package` | Repeats the end-to-end tests on the packaged app. Run `dist` first |
 
-O app é testado no Windows 11. No Linux, o AppImage só foi aberto no Fedora do WSL até agora, e no macOS nada foi testado. O instalador não é assinado, então o Windows pode avisar que o autor é desconhecido.
+The app uses Electron, React, TypeScript, Tailwind, SQLite and `ts-fsrs`, in a hexagonal architecture. Lint checks the dependencies between layers.
 
-## Como o código se organiza
-
-Electron, React, TypeScript, Tailwind, SQLite e `ts-fsrs`, em arquitetura hexagonal. As dependências entre as camadas são conferidas pelo lint.
-
-| Pasta | Papel |
+| Folder | Role |
 |---|---|
-| `src/domain/` | Regras puras, sem disco, banco ou relógio |
-| `src/application/` | Uma ação do usuário por arquivo, e as interfaces |
-| `src/infrastructure/` | Arquivos do vault, SQLite e áudio |
-| `src/main/` e `src/preload/` | Electron, janelas e a ponte com a tela |
-| `src/renderer/` | Telas React, sem acesso a disco nem banco |
-| `src/shared/` | Tipos da comunicação entre os processos |
+| `src/domain/` | Pure rules, without disk, database or clock |
+| `src/application/` | One user action per file, and the interfaces |
+| `src/infrastructure/` | Vault files, SQLite and audio |
+| `src/main/` and `src/preload/` | Electron, windows and the bridge to the screen |
+| `src/renderer/` | React screens, without access to disk or database |
+| `src/shared/` | Types for communication between processes, and the interface texts |
 
-## Como contribuir
+## Contributing
 
-1. Em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`, que ativa a conferência das mensagens de commit.
-2. Leia o [AGENTS.md](AGENTS.md), com as regras do projeto, e o [PROGRESS.md](PROGRESS.md), com o que está pronto e o que vem a seguir.
-3. Para mudar uma tela, siga o [design](docs/design.md). Para mudar o que é gravado, siga o [formato do vault](docs/formato-do-vault.md).
-4. Escreva o teste junto com o código e cite nele a regra, como em `RN-27: is never due before the next study day`.
-5. Antes de enviar, rode `npm run validate`. Se mudou a interface, rode também `npm run build` e `npm run test:e2e`.
+Found a problem? Open an [issue](https://github.com/vhsyst/mairu/issues) with your system, the app version and the steps to repeat it. Don't attach your vault: it has your study data.
 
-Código e commits são em inglês, com o título no formato `type(scope): summary` e até 100 caracteres. A documentação é em português do Brasil, e a interface tem quatro idiomas, em `src/shared/locales/`. Dependências novas precisam de um motivo.
+To change the code:
 
-Encontrou um problema? Abra uma [issue](https://github.com/vhsyst/mairu/issues) com o sistema, a versão e os passos para repetir. Não anexe seu vault: ele tem seus dados de estudo.
+1. After `npm install`, run `git config core.hooksPath .githooks`, which turns on the commit message check.
+2. Read [AGENTS.md](AGENTS.md), with the project rules, and [PROGRESS.md](PROGRESS.md), with what is done and what comes next.
+3. To change a screen, follow the [design](docs/design.md). To change what is written to disk, follow the [vault format](docs/formato-do-vault.md).
+4. Write the test along with the code and name the rule in it, as in `RN-27: is never due before the next study day`.
+5. Before sending, run `npm run validate`. If you changed the interface, also run `npm run build` and `npm run test:e2e`.
 
-## Documentação
+Code and commits are in English, with titles in the form `type(scope): summary`, up to 100 characters. The project documents are in Brazilian Portuguese: [architecture](docs/arquitetura.md), [rules and requirements](docs/planejamento.md), [roadmap](docs/roadmap.md), [tasks](docs/tarefas.md) and [performance](docs/performance.md). New dependencies need a reason.
 
-- [Arquitetura](docs/arquitetura.md)
-- [Planejamento, regras e requisitos](docs/planejamento.md)
-- [Formato do vault](docs/formato-do-vault.md)
-- [Design](docs/design.md) e [tema escuro](docs/design-escuro.md)
-- [Tarefas](docs/tarefas.md)
-- [Desempenho](docs/performance.md)
-- [Progresso](PROGRESS.md)
+## License
 
-## Licença
-
-O código usa a licença [MIT](LICENSE). O nome, o logo, a mascote e os ícones do Mairú ficam fora dela: veja [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md).
+The code is under the [MIT](LICENSE) license. The Mairú name, logo, mascot and icons are not covered by it: see [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md).
