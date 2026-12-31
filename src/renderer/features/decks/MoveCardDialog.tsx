@@ -58,7 +58,7 @@ export function MoveCardDialog({
         {result.status === 'ready' && decks.length === 0 && <p>{t.cards.noOtherDeck}</p>}
         {decks.length > WITHOUT_SEARCH && (
           <TextField
-            label={t.cards.searchDeck}
+            label={t.decks.search}
             type="search"
             autoFocus
             value={search}

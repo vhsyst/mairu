@@ -29,6 +29,13 @@ export const ja: Texts = {
     appDataError: 'アプリのデータを読み込めませんでした。アプリを閉じて、もう一度開いてください。',
   },
 
+  filters: {
+    found: (found, total) => `${total}中${number(found)}件`,
+    nothingWith: (search) => `「${search}」に一致するものはありません。`,
+    nothing: 'この条件に一致するものはありません。',
+    clear: '絞り込みを解除',
+  },
+
   files: {
     saveBlocked: (path) =>
       `保存されませんでした。ファイル ${path} に問題があります。修正してから、もう一度お試しください。`,
@@ -304,6 +311,10 @@ export const ja: Texts = {
 
   decks: {
     title: 'デッキ',
+    count: (decks) => `${number(decks)}件のデッキ`,
+    search: 'デッキを検索',
+    storyFilter: 'リンクしたストーリー',
+    anyStory: 'すべてのデッキ',
     new: '新しいデッキ',
     edit: 'デッキを編集',
     delete: 'デッキを削除',
@@ -334,6 +345,7 @@ export const ja: Texts = {
   cards: {
     list: 'カード',
     count: cards,
+    search: 'カードを検索',
     new: '新しいカード',
     edit: 'カードを編集',
     create: 'カードを作成',
@@ -343,7 +355,6 @@ export const ja: Texts = {
     move: '移動…',
     delete: 'カードを削除',
     moveTitle: 'どのデッキに移動しますか？',
-    searchDeck: 'デッキを検索',
     noOtherDeck: 'このvaultには他のデッキがありません。カードを移動するには、「デッキ」で新しく作成してください。',
     noDeckFound: (search) => `「${search}」に一致するデッキはありません。`,
     moved: (deck) => `「${deck}」に移動しました`,
@@ -364,6 +375,9 @@ export const ja: Texts = {
     title: 'ストーリー',
     count: (stories) => `${number(stories)}件のストーリー`,
     parts,
+    search: 'ストーリーを検索',
+    statusFilter: '状態',
+    statusOptions: { all: 'すべて', new: '未読', reading: '読書中', finished: '読了' },
     new: '新しいストーリー',
     edit: 'ストーリーを編集',
     delete: 'ストーリーを削除',

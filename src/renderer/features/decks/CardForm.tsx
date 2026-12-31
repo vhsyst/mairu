@@ -13,9 +13,12 @@ import { describeSaveFailure } from './messages'
 export function CardForm({
   deckId = '',
   card,
+  onCreated,
   onClose,
 }: {
   onClose: () => void
+  /** A cada card criado. O formulário continua aberto, para o próximo. */
+  onCreated?: () => void
   /** O deck só é preciso para criar. */
 } & ({ deckId: string; card: CardDetails | null } | { deckId?: undefined; card: CardDetails })) {
   const t = useTexts()
@@ -49,6 +52,7 @@ export function CardForm({
       setBack('')
       setChosen(undefined)
       setCreated((count) => count + 1)
+      onCreated?.()
       frontRef.current?.focus()
     } catch {
       setMessage(t.files.saveError)

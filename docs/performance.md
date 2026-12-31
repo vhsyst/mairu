@@ -110,3 +110,8 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-31 | T-34 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 580 ms | 696 ms | sim |  |
 | 2026-12-31 | T-37 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.256 ms | 1.482 ms | sim |  |
 | 2026-12-31 | T-37 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 524 ms | 546 ms | sim |  |
+| 2026-12-31 | T-38 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 716 ms | 1.083 ms | sim |  |
+| 2026-12-31 | T-38 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 519 ms | 552 ms | sim |  |
+| 2026-12-31 | T-38 | a mesma, no CachyOS | Abrir a lista de histórias (50 vezes) | 178 ms | 201 ms | sim | Com o filtro no topo |
+| 2026-12-31 | T-38 | a mesma, no CachyOS | Abrir uma história (50 vezes) | 65 ms | 78 ms | sim |  |
+| 2026-12-31 | T-38 | a mesma, no CachyOS | Filtrar 500 histórias, da letra digitada até a lista mudar (132 vezes) | 7 ms | 11 ms | sem meta | Script avulso, em janela `headless`. Até o quadro seguinte, o p95 foi 74 ms |

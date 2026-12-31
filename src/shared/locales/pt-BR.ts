@@ -34,6 +34,13 @@ export const ptBR = {
     appDataError: 'Não foi possível ler os dados do app. Feche-o e abra de novo.',
   },
 
+  filters: {
+    found: (found: number, total: string) => `${number(found)} de ${total}`,
+    nothingWith: (search: string) => `Nada encontrado com “${search}”.`,
+    nothing: 'Nada encontrado com estes filtros.',
+    clear: 'Limpar filtros',
+  },
+
   files: {
     saveBlocked: (path: string) => `Nada foi gravado: o arquivo ${path} tem um problema. Corrija-o e tente de novo.`,
     saveChanged: 'O arquivo mudou fora do app, e nada foi gravado. Copie o seu texto, cancele e abra de novo.',
@@ -306,6 +313,10 @@ export const ptBR = {
 
   decks: {
     title: 'Decks',
+    count: (decks: number) => count(decks, { one: 'deck', other: 'decks' }),
+    search: 'Procurar deck',
+    storyFilter: 'História ligada',
+    anyStory: 'Todos os decks',
     new: 'Novo deck',
     edit: 'Editar deck',
     delete: 'Excluir deck',
@@ -336,6 +347,7 @@ export const ptBR = {
   cards: {
     list: 'Cards',
     count: cards,
+    search: 'Procurar card',
     new: 'Novo card',
     edit: 'Editar card',
     create: 'Criar card',
@@ -345,7 +357,6 @@ export const ptBR = {
     move: 'Mover para…',
     delete: 'Excluir card',
     moveTitle: 'Mover para qual deck?',
-    searchDeck: 'Procurar deck',
     noOtherDeck: 'Não há outro deck neste vault. Crie um em “Decks” para mover este card.',
     noDeckFound: (search: string) => `Nenhum deck com “${search}”.`,
     moved: (deck: string) => `Movido para “${deck}”`,
@@ -366,6 +377,9 @@ export const ptBR = {
     title: 'Histórias',
     count: (stories: number) => count(stories, { one: 'história', other: 'histórias' }),
     parts,
+    search: 'Procurar história',
+    statusFilter: 'Estado',
+    statusOptions: { all: 'Todas', new: 'Não iniciadas', reading: 'Em andamento', finished: 'Concluídas' },
     new: 'Nova história',
     edit: 'Editar história',
     delete: 'Excluir história',

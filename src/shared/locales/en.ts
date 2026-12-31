@@ -30,6 +30,13 @@ export const en: Texts = {
     appDataError: 'The app data could not be read. Close the app and open it again.',
   },
 
+  filters: {
+    found: (found, total) => `${number(found)} of ${total}`,
+    nothingWith: (search) => `Nothing found with “${search}”.`,
+    nothing: 'Nothing found with these filters.',
+    clear: 'Clear filters',
+  },
+
   files: {
     saveBlocked: (path) => `Nothing was saved: the file ${path} has a problem. Fix it and try again.`,
     saveChanged: 'The file changed outside the app, and nothing was saved. Copy your text, cancel and open it again.',
@@ -292,6 +299,10 @@ export const en: Texts = {
 
   decks: {
     title: 'Decks',
+    count: (decks) => count(decks, { one: 'deck', other: 'decks' }),
+    search: 'Search decks',
+    storyFilter: 'Linked story',
+    anyStory: 'All decks',
     new: 'New deck',
     edit: 'Edit deck',
     delete: 'Delete deck',
@@ -322,6 +333,7 @@ export const en: Texts = {
   cards: {
     list: 'Cards',
     count: cards,
+    search: 'Search cards',
     new: 'New card',
     edit: 'Edit card',
     create: 'Create card',
@@ -331,7 +343,6 @@ export const en: Texts = {
     move: 'Move to…',
     delete: 'Delete card',
     moveTitle: 'Move to which deck?',
-    searchDeck: 'Search decks',
     noOtherDeck: 'There is no other deck in this vault. Create one in “Decks” to move this card.',
     noDeckFound: (search) => `No deck with “${search}”.`,
     moved: (deck) => `Moved to “${deck}”`,
@@ -352,6 +363,9 @@ export const en: Texts = {
     title: 'Stories',
     count: (stories) => count(stories, { one: 'story', other: 'stories' }),
     parts,
+    search: 'Search stories',
+    statusFilter: 'Status',
+    statusOptions: { all: 'All', new: 'Not started', reading: 'In progress', finished: 'Finished' },
     new: 'New story',
     edit: 'Edit story',
     delete: 'Delete story',

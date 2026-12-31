@@ -30,6 +30,13 @@ export const es: Texts = {
     appDataError: 'No se pudieron leer los datos de la aplicación. Ciérrala y vuelve a abrirla.',
   },
 
+  filters: {
+    found: (found, total) => `${number(found)} de ${total}`,
+    nothingWith: (search) => `No se encontró nada con “${search}”.`,
+    nothing: 'No se encontró nada con estos filtros.',
+    clear: 'Borrar filtros',
+  },
+
   files: {
     saveBlocked: (path) => `No se guardó nada: el archivo ${path} tiene un problema. Corrígelo e inténtalo de nuevo.`,
     saveChanged:
@@ -303,6 +310,10 @@ export const es: Texts = {
 
   decks: {
     title: 'Mazos',
+    count: (decks) => count(decks, { one: 'mazo', other: 'mazos' }),
+    search: 'Buscar mazo',
+    storyFilter: 'Historia vinculada',
+    anyStory: 'Todos los mazos',
     new: 'Nuevo mazo',
     edit: 'Editar mazo',
     delete: 'Eliminar mazo',
@@ -333,6 +344,7 @@ export const es: Texts = {
   cards: {
     list: 'Tarjetas',
     count: cards,
+    search: 'Buscar tarjeta',
     new: 'Nueva tarjeta',
     edit: 'Editar tarjeta',
     create: 'Crear tarjeta',
@@ -342,7 +354,6 @@ export const es: Texts = {
     move: 'Mover a…',
     delete: 'Eliminar tarjeta',
     moveTitle: '¿A qué mazo quieres moverla?',
-    searchDeck: 'Buscar mazo',
     noOtherDeck: 'No hay otro mazo en este vault. Crea uno en “Mazos” para mover esta tarjeta.',
     noDeckFound: (search) => `Ningún mazo con “${search}”.`,
     moved: (deck) => `Movida a “${deck}”`,
@@ -363,6 +374,9 @@ export const es: Texts = {
     title: 'Historias',
     count: (stories) => count(stories, { one: 'historia', other: 'historias' }),
     parts,
+    search: 'Buscar historia',
+    statusFilter: 'Estado',
+    statusOptions: { all: 'Todas', new: 'Sin empezar', reading: 'En curso', finished: 'Terminadas' },
     new: 'Nueva historia',
     edit: 'Editar historia',
     delete: 'Eliminar historia',

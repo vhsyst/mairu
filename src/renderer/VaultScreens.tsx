@@ -6,9 +6,11 @@ import { Navigation } from './components/Navigation'
 import { leaveScreen } from './components/unsaved-changes'
 import { DashboardScreen } from './features/dashboard/DashboardScreen'
 import { DecksScreen } from './features/decks/DecksScreen'
+import { ALL_DECKS } from './features/decks/filter-decks'
 import { ListeningScreen } from './features/listening/ListeningScreen'
 import { ReviewScreen } from './features/review/ReviewScreen'
 import { SettingsScreen } from './features/settings/SettingsScreen'
+import { ALL_STORIES } from './features/stories/filter-stories'
 import { StoriesScreen, type StoriesView } from './features/stories/StoriesScreen'
 
 type Screen =
@@ -26,6 +28,9 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
     screen: { type: 'dashboard' },
     visit: 0,
   })
+  // Aqui, e não nas listas: os filtros valem até trocar de vault, mesmo passando por outra tela.
+  const [storiesFilter, setStoriesFilter] = useState(ALL_STORIES)
+  const [decksFilter, setDecksFilter] = useState(ALL_DECKS)
   const open = (next: Screen) =>
     leaveScreen(() => setOpened(({ visit }) => ({ screen: next, visit: visit + 1 })))
   const openDashboard = () => open({ type: 'dashboard' })
@@ -79,17 +84,37 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
             onOpenDecks={() => open({ type: 'decks' })}
             onOpenStory={openStory}
             onCreateStory={() => open({ type: 'stories', view: { type: 'editor', story: null } })}
-            onOpenStories={() => open({ type: 'stories' })}
+            onOpenStories={() => {
+              // O botão promete todas.
+              setStoriesFilter(ALL_STORIES)
+              open({ type: 'stories' })
+            }}
             onOpenProblems={() => open({ type: 'settings', showProblems: true })}
           />
         )}
         {screen.type === 'review' && (
           <ReviewScreen key={visit} deck={screen.deck} onClose={openDashboard} onStart={startReview} />
         )}
-        {screen.type === 'stories' && <StoriesScreen key={visit} initialView={screen.view} onOpenDeck={openDeck} />}
+        {screen.type === 'stories' && (
+          <StoriesScreen
+            key={visit}
+            initialView={screen.view}
+            filter={storiesFilter}
+            onFilter={setStoriesFilter}
+            onOpenDeck={openDeck}
+          />
+        )}
         {screen.type === 'settings' && <SettingsScreen showProblems={screen.showProblems} />}
         {screen.type === 'listening' && <ListeningScreen key={visit} />}
-        {screen.type === 'decks' && <DecksScreen key={visit} initialDeckId={screen.deckId} onOpenStory={openStory} />}
+        {screen.type === 'decks' && (
+          <DecksScreen
+            key={visit}
+            initialDeckId={screen.deckId}
+            filter={decksFilter}
+            onFilter={setDecksFilter}
+            onOpenStory={openStory}
+          />
+        )}
       </main>
     </div>
   )

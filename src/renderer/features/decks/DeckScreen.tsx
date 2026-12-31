@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { CardDetails, DeckDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
@@ -11,13 +11,16 @@ import { EmptyState } from '../../components/EmptyState'
 import { IconButton } from '../../components/IconButton'
 import { AddIcon, BackIcon, DeleteIcon, EditIcon, ShowMoreIcon, StoriesIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
+import { ListFilters } from '../../components/ListFilters'
 import { LinkPill } from '../../components/LinkPill'
 import { MarkdownText } from '../../components/MarkdownText'
 import { MoreMenu } from '../../components/MoreMenu'
 import { useShortcuts } from '../../components/shortcuts'
+import { useFilter } from '../../components/use-filter'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
 import { DeckForm } from './DeckForm'
+import { filterCards } from './filter-decks'
 import { MoveCardDialog } from './MoveCardDialog'
 import { MovedNotice } from './MovedNotice'
 import { useVaultData } from '../vaults/use-vault-data'
@@ -47,6 +50,7 @@ export function DeckScreen({
   const deck = result.status === 'ready' ? result.data : null
   const [action, setAction] = useState<Action | null>(null)
   const [moved, setMoved] = useState<{ card: CardDetails; deckName: string } | null>(null)
+  const [search, setSearch] = useState('')
   const newCardRef = useRef<HTMLButtonElement>(null)
   const stop = () => setAction(null)
   /** O card em que está o foco, também dentro dele, como em um botão. */
@@ -103,11 +107,10 @@ export function DeckScreen({
             ))}
           </ul>
         )}
-        {deck && deck.cards.length > 0 && <p className="text-ink-2">{t.cards.count(deck.cards.length)}</p>}
       </header>
       {result.status === 'failed' && <AlertMessage>{t.decks.loadError}</AlertMessage>}
       {result.status === 'ready' && !deck && <AlertMessage>{t.decks.missing}</AlertMessage>}
-      {deck && <CardList cards={deck.cards} onAction={setAction} />}
+      {deck && <CardList cards={deck.cards} search={search} onSearch={setSearch} onAction={setAction} />}
 
       {moved && (
         <MovedNotice
@@ -130,7 +133,13 @@ export function DeckScreen({
       )}
       {(action?.type === 'create-card' || action?.type === 'edit-card') && (
         <Dialog labelledBy="card-form-title" onClose={stop}>
-          <CardForm deckId={id} card={action.type === 'edit-card' ? action.card : null} onClose={stop} />
+          <CardForm
+            deckId={id}
+            card={action.type === 'edit-card' ? action.card : null}
+            // O filtro poderia esconder o card novo.
+            onCreated={() => setSearch('')}
+            onClose={stop}
+          />
         </Dialog>
       )}
       {action?.type === 'move-card' && (
@@ -172,8 +181,20 @@ export function DeckScreen({
   )
 }
 
-function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action: Action) => void }) {
+function CardList({
+  cards,
+  search,
+  onSearch,
+  onAction,
+}: {
+  cards: CardDetails[]
+  search: string
+  onSearch: (search: string) => void
+  onAction: (action: Action) => void
+}) {
   const t = useTexts()
+  const { applied, entering, change } = useFilter(search, onSearch)
+  const found = useMemo(() => filterCards(cards, applied), [cards, applied])
   const [limit, setLimit] = useState(PAGE)
   const editCard = useCallback((card: CardDetails) => onAction({ type: 'edit-card', card }), [onAction])
   const moveCard = useCallback((card: CardDetails) => onAction({ type: 'move-card', card }), [onAction])
@@ -184,24 +205,35 @@ function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action
     )
   return (
     <>
-      <Card className="animate-rise">
-        <ol aria-label={t.cards.list} className="-m-3 flex flex-col gap-2 sm:-mx-4">
-          {cards.slice(0, limit).map((card, index) => (
-            <CardItem
-              key={card.id}
-              card={card}
-              position={index + 1}
-              onEdit={editCard}
-              onMove={moveCard}
-              onDelete={deleteCard}
-            />
-          ))}
-        </ol>
-      </Card>
-      {cards.length > limit && (
+      <ListFilters
+        label={t.cards.search}
+        search={search}
+        onSearch={change}
+        active={search.trim() !== ''}
+        onClear={() => change('')}
+        found={found.length}
+        total={t.cards.count(cards.length)}
+      />
+      {found.length > 0 && (
+        <Card className={entering ? 'animate-rise' : ''}>
+          <ol aria-label={t.cards.list} className="-m-3 flex flex-col gap-2 sm:-mx-4">
+            {found.slice(0, limit).map(({ card, position }) => (
+              <CardItem
+                key={card.id}
+                card={card}
+                position={position}
+                onEdit={editCard}
+                onMove={moveCard}
+                onDelete={deleteCard}
+              />
+            ))}
+          </ol>
+        </Card>
+      )}
+      {found.length > limit && (
         <div className="text-center">
           <Button icon={ShowMoreIcon} onClick={() => setLimit(limit + PAGE)}>
-            {t.common.showMore(t.cards.count(cards.length - limit))}
+            {t.common.showMore(t.cards.count(found.length - limit))}
           </Button>
         </div>
       )}

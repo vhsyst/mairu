@@ -147,8 +147,8 @@ export interface DeckSummary {
   id: string
   name: string
   cards: number
-  /** Quantas histórias ligadas existem no vault. */
-  stories: number
+  /** As histórias ligadas que existem no vault. */
+  stories: { id: string; title: string }[]
 }
 
 export interface CardDetails {

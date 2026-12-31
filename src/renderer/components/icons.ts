@@ -24,6 +24,7 @@ export {
   DotsThreeIcon as MoreIcon,
   FileAudioIcon as AudioFileIcon,
   FlipHorizontalIcon as FlipIcon,
+  FunnelXIcon as ClearFiltersIcon,
   FloppyDiskIcon as SaveIcon,
   FolderIcon as VaultIcon,
   FolderOpenIcon as OpenFolderIcon,

@@ -206,6 +206,7 @@ Um só botão de destaque por card. Ação destrutiva usa o verbo ("Excluir deck
 ### Seleção
 
 - **Controle segmentado:** trilho `soft` de raio 12, 4 px de espaço interno, opções com 44 de altura e raio 8, a ativa em `accent`. Serve para semana e mês e para a compreensão de 1 a 5.
+- **Campo de escolha:** a lista do sistema com a aparência do campo de texto e uma seta de 20 px. Serve para muitas opções, ou onde o controle segmentado não cabe.
 - **Checkbox:** 26 px, raio 6. Ao marcar, preenche com `accent` e o sinal cresce.
 - **Etiqueta:** altura 30, lados 12, texto 13/600. Em andamento é `accent`, "Você está aqui" é `mark`, não iniciada só tem borda, concluída tem ícone de visto.
 
@@ -228,6 +229,7 @@ Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A 
 - **Diálogo:** até 480 px de largura, raio 20, espaço interno 28, fundo `rgb(30 8 70 / .55)`. `Esc` fecha e o foco volta para onde estava.
 - **Popup de nota:** 260 px, `inverse`, raio 12, ao lado do trecho grifado e sempre dentro da janela.
 - **Menu "Mais":** botão de ícone com três pontos, no canto do item. Abre um popup `surface` de raio 12, com itens de 44 px, ícone, nome e a tecla do atalho, se houver. As setas andam, `Esc` ou um clique fora fecham. A ação mais usada fica sempre à vista, e o menu junta as outras quando o item teria três ou mais. Nunca use um menu de uma ação só. Está no card do deck (mover, excluir), no topo do deck e no topo da história (editar, excluir).
+- **Filtro de lista:** no topo de Histórias, Decks e dos cards de um deck. Campo de busca e, à direita, uma escolha de 256 px (abaixo dele, na janela estreita). Na linha seguinte, a quantidade ("2 de 3 histórias") e "Limpar filtros", que só aparece com um filtro em uso. Sem resultado, a linha diz o texto procurado. Os itens não repetem a animação de entrada ao filtrar.
 - **Mover card:** diálogo com os outros decks, em linhas de 56 px com a quantidade de cards. Um clique já move. Com mais de 6 decks, aparece um campo de busca acima.
 - **Aviso com desfazer:** card `surface` com sombra elevada, preso ao fim da janela, com o texto, "Desfazer" e fechar. Não some sozinho.
 - **Lista:** linhas de pelo menos 56 px, com raio 10 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.

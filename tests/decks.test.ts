@@ -145,7 +145,7 @@ describe('decks', () => {
     writeFileSync(path, readFileSync(path, 'utf8').replace(/^stories:.*$/m, `stories: [${keeper}, zzzzzzzzzzzz]`))
     await vaults.refresh()
     expect(deckOf(verbs)).toMatchObject({ storyIds: [keeper, 'zzzzzzzzzzzz'], stories: [{ id: keeper }] })
-    expect(listDecks(index)).toMatchObject([{ name: 'Verbs', stories: 1 }])
+    expect(listDecks(index)).toMatchObject([{ name: 'Verbs', stories: [{ id: keeper, title: 'The Keeper' }] }])
 
     const { revision, name, description, storyIds } = deckOf(verbs)
     const stories = [...storyIds.filter((id) => id !== keeper), train]
