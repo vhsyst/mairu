@@ -5,6 +5,7 @@
   "version": "0.1.0",
   "description": "App desktop pessoal e offline para estudar idiomas",
   "author": "Victor H. Silva",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "main": "./out/main/index.js",

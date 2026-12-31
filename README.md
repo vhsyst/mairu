@@ -142,3 +142,7 @@ Encontrou um problema? Abra uma [issue](https://github.com/vhsyst/mairu/issues) 
 - [Tarefas](docs/tarefas.md)
 - [Desempenho](docs/performance.md)
 - [Progresso](PROGRESS.md)
+
+## Licença
+
+O código usa a licença [MIT](LICENSE). O nome, o logo, a mascote e os ícones do Mairú ficam fora dela: veja [LICENSE-ARTWORK.md](LICENSE-ARTWORK.md).

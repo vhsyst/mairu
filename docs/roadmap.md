@@ -254,7 +254,6 @@ Só o flashcard e o bloco de destaque continuam bem redondos: são os elementos 
 - Imagens novas, tiradas da 0.2.0 com um vault de exemplo. **Não use textos ou áudios pessoais ou de terceiros.**
 
 **Pronto quando**
-- Uma pasta recém-clonada roda só com os comandos do README.
 - O README só descreve o que já existe.
 - O README explica o aviso de "autor desconhecido" do instalador.
 

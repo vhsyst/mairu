@@ -5,8 +5,8 @@ Atualizado em: 2026-12-31
 ## Agora
 
 - **Etapa:** 4, uso diário (0.2.0)
-- **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-40, README em inglês e português, e licença MIT
+- **Tarefa em construção:** T-40. A licença já está pronta (`LICENSE` e `LICENSE-ARTWORK.md`)
+- **Próxima tarefa:** o resto da T-40, README em inglês e português com fotos novas
 - **Como continuar:** a T-39 está concluída. Comece a T-40 pelo plano, em `docs/tarefas.md` e `docs/roadmap.md`. A 0.1.0 está publicada no GitHub para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
@@ -31,7 +31,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-37 Mover card entre decks
 - [x] T-38 Filtro de histórias e decks
 - [x] T-39 Busca geral com `Ctrl+F`
-- [ ] T-40 README em inglês e português, e licença MIT
+- [~] T-40 README em inglês e português, e licença MIT
 
 **Etapa 5: história bilíngue (0.3.0)**
 

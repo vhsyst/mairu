@@ -11,6 +11,8 @@ directories:
 files:
   - out/**
   - package.json
+  - LICENSE
+  - LICENSE-ARTWORK.md
   # O ícone da janela, lido por src/main/window.ts.
   - build/icon.ico
   - build/icons/512x512.png
