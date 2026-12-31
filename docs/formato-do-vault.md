@@ -80,7 +80,7 @@ Tema, tamanho da fonte, vaults recentes e id da instalação são da máquina, n
 - `recent-vaults.json`: pasta e nome de cada vault recente, com o último usado primeiro.
 - `installation.json`: o id da instalação para cada nome de computador. Em um computador com outro nome, o app cria outro id, para duas máquinas não escreverem no mesmo arquivo do histórico.
 - `reading.json`: o tamanho do texto das histórias, em px, no campo `fontSize`, e se a coluna de notas aparece na janela larga, em `notesVisible`. Sem esse campo, ela aparece.
-- `preferences.json`: o tema, no campo `theme`: `light`, `dark` ou `system`. Sem o arquivo, ou com outro valor, vale `system`, o tema do computador. Os campos que o app não conhece são mantidos.
+- `preferences.json`: o tema, no campo `theme`: `light`, `dark` ou `system`. Sem o arquivo, ou com outro valor, vale `system`, o tema do computador. O idioma da interface fica no campo `language`: `pt-BR`, `en`, `es`, `ja` ou `system`, com a mesma regra. Os campos que o app não conhece são mantidos.
 
 - `backups/`: as cópias de segurança, descritas abaixo.
 

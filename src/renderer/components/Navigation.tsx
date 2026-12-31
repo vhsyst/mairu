@@ -4,6 +4,7 @@ import head from '../assets/mairu-cabeca-fundo-claro.svg'
 import darkHead from '../assets/mairu-cabeca-fundo-roxo-escuro.svg'
 import logo from '../assets/mairu-logo-fundo-claro.svg'
 import darkLogo from '../assets/mairu-logo-fundo-roxo-escuro.svg'
+import { useTexts } from './language-store'
 
 export interface NavigationItem {
   name: string
@@ -25,9 +26,10 @@ export function Navigation({
   footerItem: NavigationItem
   children: ReactNode
 }) {
+  const t = useTexts()
   return (
     <nav
-      aria-label="Principal"
+      aria-label={t.navigation.label}
       className="fixed inset-x-4 bottom-4 z-10 flex h-17 items-center justify-between gap-1 rounded-full bg-surface p-2.5 shadow-raised sm:sticky sm:top-5 sm:h-[calc(100vh-2.5rem)] sm:flex-col sm:justify-start sm:overflow-x-hidden sm:overflow-y-auto sm:[scrollbar-width:none] sm:rounded-card sm:px-3.5 sm:pt-6 sm:pb-3.5 sm:shadow-rest lg:items-stretch lg:px-4 lg:pt-7 lg:pb-4"
     >
       <picture className="hidden shrink-0 sm:mb-5 sm:block lg:mb-6 lg:px-2">

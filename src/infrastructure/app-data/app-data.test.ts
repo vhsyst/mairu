@@ -101,6 +101,22 @@ describe('preferences', () => {
     expect(JSON.parse(readFileSync(path(), 'utf8'))).toEqual({ language: 'pt-BR', theme: 'light' })
   })
 
+  it('RN-57: remembers the language, and a theme chosen at the same time does not erase it', async () => {
+    const preferences = new PreferencesFile(folder)
+    expect(await preferences.readLanguage()).toBe('system')
+    await Promise.all([preferences.saveLanguage('en'), preferences.saveTheme('dark')])
+    const reopened = new PreferencesFile(folder)
+    expect(await reopened.readLanguage()).toBe('en')
+    expect(await reopened.readTheme()).toBe('dark')
+  })
+
+  it('RN-57: follows the system with an unknown language, without touching the file', async () => {
+    const text = '{"language":"klingon"}'
+    writeFileSync(path(), text)
+    expect(await new PreferencesFile(folder).readLanguage()).toBe('system')
+    expect(readFileSync(path(), 'utf8')).toBe(text)
+  })
+
   it('RF-42: follows the system with an unknown theme, without touching the file', async () => {
     const text = '{"theme":"sepia"}'
     writeFileSync(path(), text)

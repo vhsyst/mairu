@@ -59,14 +59,18 @@ test('RF-42: keeps the chosen theme after a restart, with or without a vault', a
   try {
     let window = await app.firstWindow()
     const option = (name: string) => window.getByRole('radio', { name, exact: true })
+    /** O idioma tem uma opção com o mesmo nome. */
+    const theme = (name: string) => window.getByRole('group', { name: 'Tema' }).getByRole('radio', { name, exact: true })
     const reopen = async () => {
       await close()
       ;({ app, close } = await launchApp(packaged, data))
       window = await app.firstWindow()
     }
 
+    // O idioma também voltou ao do computador, que aqui não importa.
+    await window.evaluate(`window.mairu.language.change('pt-BR')`)
     await press(window, 'Ajustes')
-    await expect(option('Igual ao sistema')).toBeChecked()
+    await expect(theme('Igual ao sistema')).toBeChecked()
     await option('Claro').check()
     await expect.poll(() => pageColor(window)).toBe(LIGHT)
 
@@ -116,7 +120,7 @@ test('RF-42: a theme change keeps the audio playing and the text being written',
   mkdirSync(data)
   createVault(vault)
   writeFileSync(join(data, 'recent-vaults.json'), JSON.stringify([{ path: vault, name: 'Inglês' }]))
-  writeFileSync(join(data, 'preferences.json'), '{"theme":"light"}')
+  writeFileSync(join(data, 'preferences.json'), '{"theme":"light","language":"pt-BR"}')
 
   const { app, close } = await launchApp(testInfo.project.name === 'packaged', data)
   try {

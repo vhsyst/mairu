@@ -339,7 +339,7 @@ Prioridade: **P1** forma a primeira versão utilizável, **P2** completa o seu p
 | RNF-10 | Portabilidade dos dados | Textos em Markdown, histórico em JSON Lines e áudios no formato original, todos legíveis sem o app |
 | RNF-11 | Manutenção | Regras de negócio separadas da interface e cobertas por testes automatizados |
 | RNF-12 | Evolução | O formato do vault tem versão e é atualizado sem perda de dados |
-| RNF-13 | Idioma | Interface em português do Brasil. A partir da 0.2.0 (T-33), também em inglês, espanhol e japonês |
+| RNF-13 | Idioma | Interface em português do Brasil, inglês, espanhol e japonês (T-33) |
 | RNF-14 | Agilidade | Registrar uma sessão de MAR em até 15 s, sem sair do painel |
 | RNF-15 | Sincronismo | Mudanças em itens diferentes, feitas em duas máquinas, se juntam no git sem conflito |
 | RNF-16 | Compatibilidade | Nomes de arquivo válidos em Windows, Linux e macOS, e quebras de linha sempre LF |

@@ -2,8 +2,9 @@ import { Trash2 } from 'lucide-react'
 import { type Ref, useState } from 'react'
 import type { HighlightDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
-import { DELETE_ERROR, describeBlockedDeletion } from '../../components/failure-messages'
+import { describeBlockedDeletion } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { describePlace } from './messages'
 
 /** O caminho até os grifos para quem usa o teclado ou o leitor de tela: a pintura não é um elemento. */
@@ -23,6 +24,7 @@ export function HighlightList({
   /** Um grifo sem lugar foi removido daqui. */
   onRemoved: () => void
 }) {
+  const t = useTexts()
   const [removing, setRemoving] = useState(false)
   const [message, setMessage] = useState('')
 
@@ -33,9 +35,9 @@ export function HighlightList({
     try {
       const outcome = await window.mairu.notes.delete(id, revision)
       if (outcome.status === 'deleted') onRemoved()
-      else setMessage(describeBlockedDeletion(outcome))
+      else setMessage(describeBlockedDeletion(t, outcome))
     } catch {
-      setMessage(DELETE_ERROR)
+      setMessage(t.files.deleteError)
     } finally {
       setRemoving(false)
     }
@@ -49,11 +51,11 @@ export function HighlightList({
       className="flex min-w-0 flex-col gap-3 outline-none"
     >
       <h3 id="highlights-title" className="px-3 pt-2 font-semibold">
-        Grifos
+        {t.notes.highlights}
       </h3>
       <AlertMessage>{message}</AlertMessage>
       {highlights.length === 0 ? (
-        <p className="px-3 pb-2 text-sm text-ink-2">Selecione um trecho do texto para grifar.</p>
+        <p className="px-3 pb-2 text-sm text-ink-2">{t.notes.noHighlights}</p>
       ) : (
         <ul aria-labelledby="highlights-title" className="flex flex-col gap-1">
           {highlights.map((highlight) => {
@@ -63,7 +65,7 @@ export function HighlightList({
                 <span className="line-clamp-2 max-w-full font-semibold break-words">
                   <span className={range ? 'bg-mark text-on-mark' : ''}>{quote}</span>
                 </span>
-                <span className="text-caption text-ink-2">{describePlace(highlight, partIds.indexOf(partId))}</span>
+                <span className="text-caption text-ink-2">{describePlace(t, highlight, partIds.indexOf(partId))}</span>
               </>
             )
             return (
@@ -84,8 +86,8 @@ export function HighlightList({
                     <IconButton
                       icon={Trash2}
                       tone="quiet"
-                      title="Remover grifo"
-                      label={`Remover o grifo “${quote}”`}
+                      title={t.notes.removeHighlight}
+                      label={t.notes.removeHighlightOf(quote)}
                       onClick={() => void remove(highlight)}
                     />
                   </div>

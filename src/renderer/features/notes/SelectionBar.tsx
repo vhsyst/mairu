@@ -1,5 +1,6 @@
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { useTexts } from '../../components/language-store'
 import { FloatingBox } from './FloatingBox'
 
 /** O que fazer com o texto selecionado (RF-16, RF-17). */
@@ -16,10 +17,11 @@ export function SelectionBar({
   onHighlight: () => void
   onAnnotate: () => void
 }) {
+  const t = useTexts()
   return (
     <FloatingBox
       role="group"
-      aria-label="Texto selecionado"
+      aria-label={t.notes.selection}
       anchor={anchor}
       prefer="above"
       // O clique não pode desfazer a seleção.
@@ -28,10 +30,10 @@ export function SelectionBar({
     >
       <div className="flex gap-1">
         <Button variant="primary" loading={saving} onClick={onHighlight}>
-          Grifar
+          {t.notes.highlight}
         </Button>
         <Button variant="quiet" disabled={saving} onClick={onAnnotate}>
-          Grifar e anotar
+          {t.notes.annotate}
         </Button>
       </div>
       {message && (

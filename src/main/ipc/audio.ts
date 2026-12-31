@@ -4,6 +4,7 @@ import type { AudioChange as FileAudioChange } from '../../application/audio/ite
 import { AUDIO_EXTENSIONS } from '../../infrastructure/audio/resolve-audio-path'
 import { createId } from '../../infrastructure/vault/create-id'
 import { type AudioChange, type ChosenAudio, IPC_CHANNELS } from '../../shared/ipc'
+import { texts } from '../language'
 import { text } from './input'
 
 /** Os áudios que saíram da janela do sistema. A tela só conhece o id deles, e nunca o caminho. */
@@ -47,10 +48,11 @@ export function registerAudioIpc(): ChosenAudios {
 
 async function askForAudio(event: IpcMainInvokeEvent): Promise<string | null> {
   const window = BrowserWindow.fromWebContents(event.sender)
+  const { audio } = texts()
   const options: OpenDialogOptions = {
-    title: 'Escolha o áudio',
-    buttonLabel: 'Usar este áudio',
-    filters: [{ name: 'Áudio', extensions: AUDIO_EXTENSIONS.map((extension) => extension.slice(1)) }],
+    title: audio.dialogTitle,
+    buttonLabel: audio.dialogButton,
+    filters: [{ name: audio.fileType, extensions: AUDIO_EXTENSIONS.map((extension) => extension.slice(1)) }],
     properties: ['openFile'],
   }
   const result = await (window ? dialog.showOpenDialog(window, options) : dialog.showOpenDialog(options))

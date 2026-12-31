@@ -85,7 +85,7 @@ Duas fontes, incluídas no app, porque ele não acessa a rede:
 - **Lemonada 700**, a letra da logo: só no título da tela e nas frases de boas-vindas, estado vazio e conclusão. Sempre em `accent`, nunca abaixo de 20 px.
 - **Figtree Variable**: todo o resto, inclusive números, botões, flashcards e leitura.
 
-Alternativa nas duas: `system-ui`, que cobre idiomas que elas não têm, como japonês.
+Alternativa nas duas: `system-ui`, que cobre idiomas que elas não têm, como japonês. Com a interface em japonês, os títulos saem na fonte do sistema, a linha quebra entre expressões (`word-break: auto-phrase`) e o `h2` não aperta as letras.
 
 | Papel | Tamanho / linha | Peso | Entre letras |
 |---|---|---|---|
@@ -253,7 +253,7 @@ Lucide, traço 1,75, tamanho 20. Não misture famílias nem use emoji como ícon
 | 680 a 1080 | Barra lateral de 80, só ícones | Blocos principais em largura total |
 | 480 a 680 | Barra em pílula, fixa embaixo | Uma coluna |
 
-A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e, acima dele, Ajustes, com a escolha do tema, as cópias de segurança e os arquivos com problema. Em janela baixa, a barra lateral rola. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
+A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e, acima dele, Ajustes, com a escolha do tema e do idioma, as cópias de segurança e os arquivos com problema. Em janela baixa, a barra lateral rola. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
 
 - **Painel:** no topo, ao lado de "Registrar sessão de MAR", o botão de sol ou lua troca o tema. O deck do dia é o bloco `inverse`, com número de 88 px, manchas, uma pilha de três cards à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Acima deles, "Rever hoje" (só se houver cards). Abaixo, o resumo da semana e até 6 das demais histórias, com as concluídas no fim em `soft` e "Ver todas" quando há mais.
 - **Arquivos com problema:** no painel, abaixo do título e só quando houver algum, um aviso `surface` com borda `ink` de 2 px, a quantidade e "Ver problemas", que abre Ajustes já no card. Em Ajustes, o último card lista os 20 primeiros em quadros `soft` de raio 24, com caminho, motivo, o que fazer e "Abrir local", e "Mostrar todos" se houver mais. No fim do card, "Refazer o índice" mostra o andamento e o resultado.

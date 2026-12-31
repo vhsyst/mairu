@@ -4,9 +4,10 @@ import type { Rating, ReviewDeck, ReviewState } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { useVaultData } from '../vaults/use-vault-data'
 import { playCardExit } from './card-exit'
-import { DECK_NAMES, describeFailure, LOAD_ERROR, RECORD_ERROR, SKIP } from './messages'
+import { describeFailure, SKIP } from './messages'
 import { RatingButtons } from './RatingButtons'
 import { ReviewCard } from './ReviewCard'
 import { ReviewProgress } from './ReviewProgress'
@@ -41,6 +42,7 @@ export function ReviewScreen({
   onClose: () => void
   onStart: (deck: ReviewDeck) => void
 }) {
+  const t = useTexts()
   const load = useCallback(() => window.mairu.review.show(deck), [deck])
   const result = useVaultData(load)
   const review = result.status === 'ready' ? result.data : null
@@ -75,7 +77,7 @@ export function ReviewScreen({
     try {
       setFailure(await action())
     } catch {
-      setFailure(RECORD_ERROR)
+      setFailure(t.files.saveError)
     }
     setRecording((started) => started && { ...started, finished: true })
   }
@@ -85,7 +87,7 @@ export function ReviewScreen({
     if (!card || (!flipped && rating !== SKIP)) return
     void record(async () => {
       const outcome = await window.mairu.review.answerCard(card.id, card.lastReviewAt, rating)
-      if (outcome.status !== 'saved') return describeFailure(outcome)
+      if (outcome.status !== 'saved') return describeFailure(t, outcome)
       exitSideRef.current = rating === SKIP ? 'left' : 'right'
       // RN-25: pular de novo mantém o card em "Rever hoje".
       const advanced = deck === 'today' || rating !== SKIP
@@ -99,7 +101,7 @@ export function ReviewScreen({
     if (!lastAnswer) return
     void record(async () => {
       const outcome = await window.mairu.review.undoAnswer(lastAnswer.id)
-      if (outcome.status !== 'undone') return describeFailure(outcome)
+      if (outcome.status !== 'undone') return describeFailure(t, outcome)
       exitSideRef.current = null
       if (lastAnswer.advanced) setDone(done - 1)
       setLastAnswer(null)
@@ -149,9 +151,9 @@ export function ReviewScreen({
     // Até as bordas da janela, para o card que sai não criar uma barra de rolagem.
     <div className="-mx-4 overflow-x-clip px-4 pb-10 sm:-mx-6 sm:px-6">
       <div className="mx-auto flex max-w-190 flex-col gap-7">
-        <h1 className="sr-only">{DECK_NAMES[deck]}</h1>
+        <h1 className="sr-only">{t.review.decks[deck]}</h1>
         <header className="flex items-center gap-3">
-          <IconButton icon={X} label="Fechar revisão" onClick={onClose} />
+          <IconButton icon={X} label={t.review.close} onClick={onClose} />
           {review && progress.total > 0 ? (
             <ReviewProgress done={progress.done} total={progress.total} />
           ) : (
@@ -159,13 +161,13 @@ export function ReviewScreen({
           )}
           <IconButton
             icon={Undo2}
-            label="Desfazer última resposta"
+            label={t.review.undo}
             onClick={undo}
             disabled={!lastAnswer}
             aria-keyshortcuts="Control+Z Meta+Z"
           />
         </header>
-        <AlertMessage>{result.status === 'failed' ? LOAD_ERROR : failure}</AlertMessage>
+        <AlertMessage>{result.status === 'failed' ? t.review.loadError : failure}</AlertMessage>
         {card && (
           <>
             <div className="relative isolate mb-7">
@@ -179,7 +181,7 @@ export function ReviewScreen({
               <ReviewCard
                 key={turn}
                 card={card}
-                tag={DECK_NAMES[deck]}
+                tag={t.review.decks[deck]}
                 flipped={flipped}
                 onFlip={() => setFlipped(true)}
                 onLeave={leave}
@@ -187,7 +189,7 @@ export function ReviewScreen({
               <div ref={exitRef} className="pointer-events-none absolute inset-x-0 top-0" />
             </div>
             {/* Fora do card, para o som continuar enquanto ele gira. */}
-            {card.audio && <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} label="áudio do card" />}
+            {card.audio && <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />}
             <RatingButtons flipped={flipped} onAnswer={answer} />
           </>
         )}

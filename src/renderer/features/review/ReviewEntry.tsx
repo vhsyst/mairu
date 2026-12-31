@@ -3,15 +3,16 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CountUp } from '../../components/CountUp'
+import { useTexts } from '../../components/language-store'
 import { useFocusCount } from '../vaults/use-focus-count'
 import { useVaultData } from '../vaults/use-vault-data'
 import { BESIDE_PILE, CardPile } from './CardPile'
-import { DECK_NAMES, LOAD_ERROR } from './messages'
 
 const loadToday = () => window.mairu.review.show('today')
 
 /** O que há para revisar hoje. "Rever hoje" vem primeiro e só existe com cards (RN-28, RN-29). */
 export function ReviewEntry({ onStart }: { onStart: (deck: ReviewDeck) => void }) {
+  const t = useTexts()
   // Com o app aberto de um dia para o outro, novos cards vencem.
   const review = useVaultData(loadToday, useFocusCount())
   const remaining = review.status === 'ready' ? review.data.remaining : null
@@ -19,12 +20,12 @@ export function ReviewEntry({ onStart }: { onStart: (deck: ReviewDeck) => void }
   if (review.status === 'failed')
     return (
       <div className="lg:col-span-7">
-        <AlertMessage>{LOAD_ERROR}</AlertMessage>
+        <AlertMessage>{t.review.loadError}</AlertMessage>
       </div>
     )
   return (
     // Os dois blocos entram direto na grade do painel.
-    <section aria-label="Revisão" className="contents">
+    <section aria-label={t.review.label} className="contents">
       {remaining && remaining.again > 0 && <AgainEntry cards={remaining.again} onStart={() => onStart('again')} />}
       <TodayEntry cards={remaining?.today ?? null} onStart={() => onStart('today')} />
     </section>
@@ -32,15 +33,16 @@ export function ReviewEntry({ onStart }: { onStart: (deck: ReviewDeck) => void }
 }
 
 function AgainEntry({ cards, onStart }: { cards: number; onStart: () => void }) {
+  const t = useTexts()
   return (
     <Card className="animate-rise flex flex-wrap items-center justify-between gap-x-5 gap-y-3 lg:col-span-full">
-      <h2>{DECK_NAMES.again}</h2>
+      <h2>{t.review.decks.again}</h2>
       <div className="flex items-center gap-5">
         <p className="flex items-center gap-3 text-ink-2">
-          <span className="text-stat text-ink tabular-nums">{cards.toLocaleString('pt-BR')}</span>{' '}
-          {cards === 1 ? 'card pulado' : 'cards pulados'}
+          <span className="text-stat text-ink tabular-nums">{t.format.number(cards)}</span>{' '}
+          {t.review.skipped(cards)}
         </p>
-        <Button onClick={onStart}>Rever</Button>
+        <Button onClick={onStart}>{t.review.startSkipped}</Button>
       </div>
     </Card>
   )
@@ -48,27 +50,28 @@ function AgainEntry({ cards, onStart }: { cards: number; onStart: () => void }) 
 
 /** O deck do dia é o destaque do painel (RF-01). `null` guarda o lugar enquanto os dados não chegam. */
 function TodayEntry({ cards, onStart }: { cards: number | null; onStart: () => void }) {
+  const t = useTexts()
   return (
     <Card tone="inverse" className="group/deck animate-rise @container min-h-85 lg:col-span-7">
       {cards !== null && (
         <>
           {cards > 0 && <CardPile />}
           <div className={`flex flex-col items-start gap-6 ${cards > 0 ? BESIDE_PILE : ''}`}>
-            <h2>{DECK_NAMES.today}</h2>
+            <h2>{t.review.decks.today}</h2>
             {cards > 0 ? (
               <>
                 <p className="flex flex-wrap items-end gap-x-4 gap-y-2 leading-snug text-on-inverse-2">
                   <span className="text-number text-on-inverse tabular-nums @lg:text-[5.5rem]">
                     <CountUp value={cards} />
                   </span>{' '}
-                  <span className="max-w-28">{cards === 1 ? 'card' : 'cards'} para revisar hoje</span>
+                  <span className="max-w-28">{t.review.dueToday(cards)}</span>
                 </p>
                 <Button variant="inverse" onClick={onStart}>
-                  Revisar agora
+                  {t.review.start}
                 </Button>
               </>
             ) : (
-              <p className="text-phrase font-semibold">Nada para revisar agora.</p>
+              <p className="text-phrase font-semibold">{t.review.nothing}</p>
             )}
           </div>
         </>

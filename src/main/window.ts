@@ -1,5 +1,6 @@
 import { join } from 'node:path'
 import { BrowserWindow, dialog } from 'electron'
+import { texts } from './language'
 import { windowBackground } from './theme'
 
 // O Windows usa o .ico, que tem um desenho próprio para tamanhos pequenos.
@@ -33,11 +34,12 @@ export function createMainWindow(): void {
   window.webContents.on('will-navigate', (event) => event.preventDefault())
   // A tela segura a janela quando há mudanças não salvas, e só aqui dá para perguntar.
   window.webContents.on('will-prevent-unload', (event) => {
+    const { unsaved } = texts()
     const choice = dialog.showMessageBoxSync(window, {
       type: 'warning',
-      message: 'Fechar sem salvar?',
-      detail: 'As mudanças da tela aberta serão perdidas.',
-      buttons: ['Continuar editando', 'Fechar sem salvar'],
+      message: unsaved.closeTitle,
+      detail: unsaved.closeDescription,
+      buttons: [unsaved.stay, unsaved.close],
       defaultId: 0,
       cancelId: 0,
       noLink: true,

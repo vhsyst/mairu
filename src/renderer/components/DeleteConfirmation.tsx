@@ -3,7 +3,8 @@ import type { DeleteOutcome } from '../../shared/ipc'
 import { AlertMessage } from './AlertMessage'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
-import { DELETE_ERROR, describeBlockedDeletion } from './failure-messages'
+import { describeBlockedDeletion } from './failure-messages'
+import { useTexts } from './language-store'
 
 export function DeleteConfirmation({
   title,
@@ -18,6 +19,7 @@ export function DeleteConfirmation({
   onDeleted: () => void
   onCancel: () => void
 }) {
+  const t = useTexts()
   const [message, setMessage] = useState('')
   const [deleting, setDeleting] = useState(false)
 
@@ -27,9 +29,9 @@ export function DeleteConfirmation({
     try {
       const result = await onConfirm()
       if (result.status === 'deleted') onDeleted()
-      else setMessage(describeBlockedDeletion(result))
+      else setMessage(describeBlockedDeletion(t, result))
     } catch {
-      setMessage(DELETE_ERROR)
+      setMessage(t.files.deleteError)
     } finally {
       setDeleting(false)
     }
@@ -46,10 +48,10 @@ export function DeleteConfirmation({
         <div className="flex flex-wrap gap-3">
           {/* O foco começa em Cancelar, para um Enter distraído não excluir nada. */}
           <Button autoFocus onClick={onCancel}>
-            Cancelar
+            {t.common.cancel}
           </Button>
           <Button variant="primary" loading={deleting} onClick={confirm}>
-            Excluir
+            {t.common.delete}
           </Button>
         </div>
       </div>

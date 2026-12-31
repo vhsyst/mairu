@@ -1,6 +1,7 @@
 import { WalletCards } from 'lucide-react'
 import type { StoryDetails } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { useTexts } from '../../components/language-store'
 import { LinkPill } from '../../components/LinkPill'
 
 /** Os decks ligados à história (RN-11). */
@@ -13,14 +14,15 @@ export function LinkedDecks({
   onOpen: (id: string) => void
   onBrowse: (id: string) => void
 }) {
+  const t = useTexts()
   return (
-    <ul aria-label="Decks da história" className="flex flex-wrap gap-x-5 gap-y-3">
+    <ul aria-label={t.reading.decks} className="flex flex-wrap gap-x-5 gap-y-3">
       {decks.map(({ id, name, cards }) => (
         <li key={id} className="flex max-w-full min-w-0 items-center gap-1">
           <LinkPill icon={WalletCards} name={name} onOpen={() => onOpen(id)} />
           {cards > 0 && (
-            <Button variant="quiet" aria-label={`Folhear ${name}`} onClick={() => onBrowse(id)}>
-              Folhear
+            <Button variant="quiet" aria-label={t.reading.browseDeck(name)} onClick={() => onBrowse(id)}>
+              {t.reading.browse}
             </Button>
           )}
         </li>

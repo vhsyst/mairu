@@ -6,15 +6,15 @@ import { pausePlayback } from '../../components/audio-playback'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
-import { SAVE_ERROR } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { Tag } from '../../components/Tag'
 import { leaveScreen } from '../../components/unsaved-changes'
 import { HighlightedStory } from '../notes/HighlightedStory'
 import { useNotesVisibility } from '../notes/use-notes-visibility'
 import { useVaultData } from '../vaults/use-vault-data'
 import { FinishConfirmation } from './FinishConfirmation'
-import { describeDeletion, describeStudyFailure, LOAD_ERROR, STATUS_NAMES } from './messages'
+import { describeStudyFailure } from './messages'
 import { LinkedDecks } from './LinkedDecks'
 import { StoryPartCard } from './StoryPartCard'
 import { StoryProgress } from './StoryProgress'
@@ -42,6 +42,7 @@ export function StoryScreen({
   /** Folhear os cards de um deck ligado. */
   onBrowse: (deckId: string) => void
 }) {
+  const t = useTexts()
   const load = useCallback(() => window.mairu.stories.show(id), [id])
   const result = useVaultData(load)
   const story = result.status === 'ready' ? result.data : null
@@ -84,7 +85,7 @@ export function StoryScreen({
     notes.toggle()
   }
 
-  const notesLabel = notes.visible ? 'Esconder as notas' : 'Mostrar as notas'
+  const showNotesLabel = stickyDraft ? t.reading.showNotesWithDraft : t.reading.showNotes
 
   /**
    * `action` recebe a história como ela está na sua vez, porque a da tela pode ser de antes da ação
@@ -105,9 +106,9 @@ export function StoryScreen({
         goToRef.current = goTo
         const outcome = await pending
         if (outcome.status === 'saved') return
-        setFailure({ place, message: describeStudyFailure(outcome) })
+        setFailure({ place, message: describeStudyFailure(t, outcome) })
       } catch {
-        setFailure({ place, message: SAVE_ERROR })
+        setFailure({ place, message: t.files.saveError })
       }
       goToRef.current = null
     })
@@ -145,29 +146,29 @@ export function StoryScreen({
   return (
     <>
       <header className="flex flex-wrap items-center gap-3">
-        <IconButton icon={ArrowLeft} label="Voltar para as histórias" onClick={() => leaveScreen(onClose)} />
+        <IconButton icon={ArrowLeft} label={t.stories.back} onClick={() => leaveScreen(onClose)} />
         {story && (
           <>
             <h1 className="min-w-0 flex-1 basis-48 break-words">{story.title}</h1>
             <div className="flex flex-wrap items-center gap-3">
               <IconButton
                 icon={AArrowDown}
-                label="Diminuir a fonte"
-                title="Diminuir a fonte (Ctrl -)"
+                label={t.reading.smallerFont}
+                title={`${t.reading.smallerFont} (Ctrl -)`}
                 disabled={fontSize?.canDecrease === false}
                 onClick={() => changeFont('decrease')}
               />
               <IconButton
                 icon={AArrowUp}
-                label="Aumentar a fonte"
-                title="Aumentar a fonte (Ctrl +)"
+                label={t.reading.largerFont}
+                title={`${t.reading.largerFont} (Ctrl +)`}
                 disabled={fontSize?.canIncrease === false}
                 onClick={() => changeFont('increase')}
               />
               <span className="relative inline-flex">
                 <IconButton
                   icon={StickyNote}
-                  label={stickyDraft && !notes.visible ? `${notesLabel}: há um texto não salvo` : notesLabel}
+                  label={notes.visible ? t.reading.hideNotes : showNotesLabel}
                   onClick={toggleNotes}
                 />
                 {stickyDraft && !notes.visible && (
@@ -177,38 +178,38 @@ export function StoryScreen({
                   />
                 )}
               </span>
-              <IconButton icon={Pencil} label="Editar história" onClick={() => leaveScreen(() => onEdit(story))} />
-              <IconButton icon={Trash2} label="Excluir história" onClick={() => openDialog('delete', story)} />
+              <IconButton icon={Pencil} label={t.stories.edit} onClick={() => leaveScreen(() => onEdit(story))} />
+              <IconButton icon={Trash2} label={t.stories.delete} onClick={() => openDialog('delete', story)} />
             </div>
           </>
         )}
       </header>
-      <AlertMessage>{fontFailed && 'Não foi possível guardar o tamanho da fonte.'}</AlertMessage>
-      <AlertMessage>{notes.failed && 'Não foi possível guardar a escolha de mostrar as notas.'}</AlertMessage>
-      {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
-      {result.status === 'ready' && !story && <AlertMessage>Esta história não existe mais neste vault.</AlertMessage>}
+      <AlertMessage>{fontFailed && t.reading.fontNotSaved}</AlertMessage>
+      <AlertMessage>{notes.failed && t.reading.notesNotSaved}</AlertMessage>
+      {result.status === 'failed' && <AlertMessage>{t.stories.loadError}</AlertMessage>}
+      {result.status === 'ready' && !story && <AlertMessage>{t.stories.missing}</AlertMessage>}
       {story && fontSize && notes.ready && (
         <>
           {story.audio && (
-            <AudioPlayer key={story.audio} path={story.audio} label="áudio da história" tone="inverse" />
+            <AudioPlayer key={story.audio} path={story.audio} label={t.audio.ofStory} tone="inverse" />
           )}
-          <section aria-label="Progresso" className="flex flex-col gap-4">
+          <section aria-label={t.reading.progress} className="flex flex-col gap-4">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
-              <Tag tone={story.status === 'finished' ? 'soft' : 'surface'}>{STATUS_NAMES[story.status]}</Tag>
+              <Tag tone={story.status === 'finished' ? 'soft' : 'surface'}>{t.stories.statuses[story.status]}</Tag>
               <div className="min-w-0 flex-1 basis-60">
                 <StoryProgress {...story} onCanvas />
               </div>
               {story.status === 'new' && (
                 <Button variant="highlight" onClick={() => changeStatus(story, 'start')}>
-                  Começar
+                  {t.reading.start}
                 </Button>
               )}
               {story.status === 'finished' && (
                 <div className="flex flex-wrap gap-3">
                   <Button variant="quiet" onClick={() => changeStatus(story, 'reopen')}>
-                    Reabrir
+                    {t.reading.reopen}
                   </Button>
-                  <Button onClick={() => changeStatus(story, 'reread')}>Reler</Button>
+                  <Button onClick={() => changeStatus(story, 'reread')}>{t.reading.reread}</Button>
                 </div>
               )}
             </div>
@@ -221,7 +222,7 @@ export function StoryScreen({
             notesRef={notesRef}
             onDraftChange={setStickyDraft}
           >
-            <ol aria-label="Partes" className="flex flex-col gap-4">
+            <ol aria-label={t.reading.parts} className="flex flex-col gap-4">
               {story.parts.map((part, index) => {
                 const current = story.status === 'reading' && index === story.currentPart
                 return (
@@ -244,20 +245,20 @@ export function StoryScreen({
               <section
                 ref={endRef}
                 tabIndex={-1}
-                aria-label="Fim da história"
+                aria-label={t.reading.end}
                 className="flex flex-col items-center gap-4 p-3 text-center outline-none"
               >
-                {story.status === 'finished' && <p className="text-phrase font-semibold">História concluída!</p>}
+                {story.status === 'finished' && <p className="text-phrase font-semibold">{t.reading.finished}</p>}
                 {story.status === 'reading' && story.currentPart === null && (
                   <>
-                    <p role="status">Você leu todas as partes. Que tal concluir a história?</p>
+                    <p role="status">{t.reading.finishInvite}</p>
                     <Button variant="highlight" onClick={() => changeStatus(story, 'finish')}>
-                      Concluir
+                      {t.reading.finish}
                     </Button>
                   </>
                 )}
                 {story.status === 'reading' && story.currentPart !== null && (
-                  <Button onClick={() => openDialog('finish', story)}>Concluir</Button>
+                  <Button onClick={() => openDialog('finish', story)}>{t.reading.finish}</Button>
                 )}
                 <AlertMessage>{failureAt('end')}</AlertMessage>
               </section>
@@ -277,8 +278,8 @@ export function StoryScreen({
       )}
       {dialog?.type === 'delete' && (
         <DeleteConfirmation
-          title={`Excluir “${dialog.story.title}”?`}
-          description={describeDeletion(dialog.story.notes)}
+          title={t.stories.deleteTitle(dialog.story.title)}
+          description={t.stories.deleteDescription(dialog.story.notes)}
           onConfirm={() => window.mairu.stories.delete(id, dialog.story.revision, dialog.story.notes)}
           onDeleted={onClose}
           onCancel={() => setDialog(null)}

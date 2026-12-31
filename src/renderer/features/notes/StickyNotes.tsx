@@ -5,9 +5,9 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { useVaultData } from '../vaults/use-vault-data'
-import { STICKIES_LOAD_ERROR } from './messages'
 import { StickyForm } from './StickyForm'
 
 /** O post-it em edição. Sem `sticky`, é um novo. A `key` muda a cada abertura. */
@@ -34,6 +34,7 @@ export function StickyNotes({
   onAnnounce: (message: string) => void
   onDraftChange: (dirty: boolean) => void
 }) {
+  const t = useTexts()
   const load = useCallback(() => window.mairu.notes.listStickies(storyId), [storyId])
   const result = useVaultData(load)
   const [deleting, setDeleting] = useState<StickyDetails | null>(null)
@@ -72,11 +73,11 @@ export function StickyNotes({
       className="flex min-w-0 flex-col gap-3 outline-none"
     >
       <h3 id="stickies-title" className="px-3 pt-2 font-semibold">
-        Post-its
+        {t.notes.stickies}
       </h3>
-      <AlertMessage>{result.status === 'failed' && STICKIES_LOAD_ERROR}</AlertMessage>
+      <AlertMessage>{result.status === 'failed' && t.notes.stickiesLoadError}</AlertMessage>
       {result.status === 'ready' && stickies.length === 0 && !editor && (
-        <p className="px-3 text-sm text-ink-2">Anote algo sobre a história inteira.</p>
+        <p className="px-3 text-sm text-ink-2">{t.notes.noStickies}</p>
       )}
       {stickies.length > 0 && (
         <ul aria-labelledby="stickies-title" className="flex flex-col gap-3">
@@ -87,7 +88,7 @@ export function StickyNotes({
                   key={editor.key}
                   original={edited.text}
                   onSave={(text) => window.mairu.notes.edit(edited.id, edited.revision, text)}
-                  onSaved={() => finish(edited, 'Post-it salvo.')}
+                  onSaved={() => finish(edited, t.notes.stickySaved)}
                   onCancel={() => finish(edited)}
                   onDraftChange={onDraftChange}
                 />
@@ -102,13 +103,13 @@ export function StickyNotes({
                       }}
                       icon={Pencil}
                       tone="quiet"
-                      label="Editar post-it"
+                      label={t.notes.editSticky}
                       onClick={() => onEdit(sticky)}
                     />
                     <IconButton
                       icon={Trash2}
                       tone="quiet"
-                      label="Excluir post-it"
+                      label={t.notes.deleteSticky}
                       onClick={() => setDeleting(sticky)}
                     />
                   </div>
@@ -124,7 +125,7 @@ export function StickyNotes({
             key={editor.key}
             original=""
             onSave={(text) => window.mairu.notes.createSticky(storyId, text)}
-            onSaved={() => finish('new', 'Post-it criado.')}
+            onSaved={() => finish('new', t.notes.stickyCreated)}
             onCancel={() => finish('new')}
             onDraftChange={onDraftChange}
           />
@@ -132,18 +133,18 @@ export function StickyNotes({
       ) : (
         <div>
           <Button ref={newButtonRef} variant="quiet" icon={Plus} onClick={() => onEdit(null)}>
-            Novo post-it
+            {t.notes.newSticky}
           </Button>
         </div>
       )}
       {deleting && (
         <DeleteConfirmation
-          title="Excluir este post-it?"
-          description="Ele vai para a lixeira do sistema."
+          title={t.notes.deleteStickyTitle}
+          description={t.common.movedToTrash}
           onConfirm={() => window.mairu.notes.delete(deleting.id, deleting.revision)}
           onDeleted={() => {
             focusRef.current = 'section'
-            onAnnounce('Post-it excluído.')
+            onAnnounce(t.notes.stickyDeleted)
             setDeleting(null)
           }}
           onCancel={() => setDeleting(null)}

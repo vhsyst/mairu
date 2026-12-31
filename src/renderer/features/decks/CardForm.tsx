@@ -4,7 +4,7 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { type AudioDraft, audioChangeOf, audioNameOf } from '../../components/audio-change'
 import { AudioField } from '../../components/AudioField'
 import { Button } from '../../components/Button'
-import { SAVE_ERROR } from '../../components/failure-messages'
+import { useTexts } from '../../components/language-store'
 import { TextArea } from '../../components/TextField'
 import { describeSaveFailure } from './messages'
 
@@ -18,6 +18,7 @@ export function CardForm({
   card: CardDetails | null
   onClose: () => void
 }) {
+  const t = useTexts()
   const formRef = useRef<HTMLFormElement>(null)
   const frontRef = useRef<HTMLTextAreaElement>(null)
   // Se o card mudar por fora com o formulário aberto, salvar precisa falhar: vale a versão inicial.
@@ -42,7 +43,7 @@ export function CardForm({
       const result = original
         ? await window.mairu.cards.edit(original.id, original.revision, text, audioChangeOf(chosen))
         : await window.mairu.cards.create(deckId, text, chosen?.id ?? null)
-      if (result.status !== 'saved') return setMessage(describeSaveFailure(result))
+      if (result.status !== 'saved') return setMessage(describeSaveFailure(t, result))
       if (original) return onClose()
       setFront('')
       setBack('')
@@ -50,7 +51,7 @@ export function CardForm({
       setCreated((count) => count + 1)
       frontRef.current?.focus()
     } catch {
-      setMessage(SAVE_ERROR)
+      setMessage(t.files.saveError)
     } finally {
       setSaving(false)
     }
@@ -71,29 +72,29 @@ export function CardForm({
       aria-labelledby="card-form-title"
     >
       <h2 id="card-form-title">
-        {original ? 'Editar card' : 'Novo card'}
+        {original ? t.cards.edit : t.cards.new}
       </h2>
       <TextArea
         ref={frontRef}
-        label="Frente"
+        label={t.review.front}
         autoFocus
         value={front}
         onChange={(event) => setFront(event.target.value)}
         aria-invalid={message !== '' && front.trim() === '' && !audio}
       />
-      <TextArea label="Verso" value={back} onChange={(event) => setBack(event.target.value)} />
+      <TextArea label={t.review.back} value={back} onChange={(event) => setBack(event.target.value)} />
       <AudioField current={currentAudio} draft={chosen} onChange={setChosen} onError={setMessage} />
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap items-center gap-3">
         <Button type="submit" variant="primary" loading={saving}>
-          {original ? 'Salvar' : 'Criar card'}
+          {original ? t.common.save : t.cards.create}
         </Button>
-        <Button onClick={onClose}>{created > 0 ? 'Fechar' : 'Cancelar'}</Button>
+        <Button onClick={onClose}>{created > 0 ? t.common.close : t.common.cancel}</Button>
         <p role="status" className="text-caption text-ink-2">
-          {created > 0 && (created === 1 ? '1 card criado' : `${created} cards criados`)}
+          {created > 0 && t.cards.created(created)}
         </p>
       </div>
-      <p className="text-caption text-ink-2">Aceita Markdown. Ctrl + Enter salva.</p>
+      <p className="text-caption text-ink-2">{t.common.markdownHint}</p>
     </form>
   )
 }

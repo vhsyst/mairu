@@ -1,13 +1,14 @@
 import { AlertMessage } from '../../components/AlertMessage'
+import { useTexts } from '../../components/language-store'
 import { useVaults } from '../vaults/vaults-store'
 
 /** A cópia falhou, mas o vault funciona normalmente (RN-87). */
 export function BackupAlert() {
+  const t = useTexts()
   const failure = useVaults(({ state }) => state?.backup?.failure ?? null)
   return (
     <AlertMessage>
-      {failure !== null &&
-        `A cópia de segurança não foi feita. O vault e as cópias anteriores continuam como estavam, e o app tenta de novo na próxima vez que abrir este vault. Motivo: ${failure}`}
+      {failure !== null && t.backups.failed(failure)}
     </AlertMessage>
   )
 }

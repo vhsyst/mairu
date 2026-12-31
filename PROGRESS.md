@@ -6,8 +6,8 @@ Atualizado em: 2026-12-31
 
 - **Etapa:** 4, uso diário (0.2.0)
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-33, idiomas da interface
-- **Como continuar:** leia a T-33 e as regras do início da etapa 4 em `docs/tarefas.md`, mostre o plano e espere o ok antes de escrever código. A 0.1.0 está publicada no GitHub para Windows e Linux.
+- **Próxima tarefa:** T-34, ícones e cantos mais retos
+- **Como continuar:** apresente o plano da T-34 e espere a aprovação antes de escrever código. A 0.1.0 está publicada no GitHub para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas
@@ -24,7 +24,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 - [x] T-30 Base segura: teste com vault da 0.1.0, eventos desconhecidos e permissões
 - [x] T-31 Cópia diária dos textos e do histórico
 - [x] T-32 Lista de problemas
-- [ ] T-33 Idiomas da interface: português, inglês, espanhol e japonês
+- [x] T-33 Idiomas da interface: português, inglês, espanhol e japonês
 - [ ] T-34 Ícones e cantos mais retos
 - [ ] T-35 Arrastar e soltar áudio
 - [ ] T-36 Atalhos `R` e `E`
@@ -82,6 +82,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-31: T-30, no plano aprovado pelo usuário: `tests/vaults/<versão>/` guarda o vault gravado por cada versão publicada e o `expected.json` com o que ela entendia dele. `tests/compatibility.test.ts` percorre todas as pastas, que nunca são refeitas. `npm run compat:vault` gera a da versão atual, na skill `release`. Um campo, arquivo ou evento novo entra em `scripts/compat/create-vault.ts`. Um tipo novo de evento também exige aumentar `INDEX_VERSION`, porque a versão anterior o ignorou. `main/permissions.ts` nega toda permissão, e a T-44 abrirá só o microfone.
 - 2026-12-31: T-31, no plano aprovado pelo usuário: `backUpVault` (`application/backups`) copia, avisa que o vault já pode ser lido e só cerca de 40 s depois completa a cópia, porque forçar o `fsync` de 23 mil arquivos levava até 54 s e, depois que o sistema grava sozinho, leva 0,1 s. O nome da pasta é o único registro de data e versão. `OpenVault` guarda as cópias em andamento por vault. Depois de uma falha, só tenta de novo ao reabrir o vault. O app recusa abrir um vault de dentro de `backups/`. Nos testes, `runBackup: runBackupTask` copia sem worker, e `backupSettleMs: 0` tira a espera.
 - 2026-12-31: T-32, no plano aprovado pelo usuário: refazer o índice começa sem confirmação, porque não apaga dados, e o app não corrige nem exclui um arquivo com problema. `listProblems` (`application/vaults`) junta os arquivos com o mesmo id. `OpenVault.rebuildIndex` usa a fila das outras ações. Se falhar, ele chama a atualização comum, que mantém o vault aberto com o índice anterior ou o fecha com um aviso.
+- 2026-12-31: T-33, no plano aprovado pelo usuário: dicionários próprios, sem `i18next`, como objeto tipado. `pt-BR.ts` define as chaves (`Texts`), e a tela lê com `useTexts()` (`renderer/components/language-store.ts`). O `main` usa `texts()` nas janelas do sistema. O campo de data é do Chromium e só muda de idioma ao abrir o app: `readLanguage` passa `--lang` antes do `ready`, e Ajustes avisa. A ordem dos decks não muda com o idioma. `tests/screen-texts.test.ts` recusa texto fixo nas telas. O espanhol e o japonês ainda não foram lidos por alguém que fale esses idiomas.
 - 2026-12-29: a versão continua 0.1.0, decidido pelo usuário, porque ela nunca foi publicada. A próxima função nova sobe a versão, com a skill `release`, que publica sem subir o número quando a versão atual não tem tag.
 
 ## Problemas conhecidos
@@ -97,11 +98,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-31: T-33 concluída no CachyOS, com as telas aprovadas: português, inglês, espanhol e japonês, com a escolha em Ajustes. `validate` (559 testes) e os 29 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. Pendente: leitura do espanhol e do japonês por quem fale os idiomas, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-32 concluída no CachyOS, com as telas aprovadas: lista de problemas e "Refazer o índice" em Ajustes, aviso no painel e testes. `validate` (532 testes) e os 23 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. Pendente: conferir "Abrir local" em um gerenciador de arquivos real, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-31 concluída no CachyOS, com as telas aprovadas: cópia diária, card em Ajustes, avisos e testes. `validate` (527 testes) e os 22 de `test:e2e` passam, em tela virtual. Do `perf`, só a operação nova, `backup`, foi medida. Pendente: `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-30 concluída no CachyOS: vault de teste da 0.1.0, eventos desconhecidos ignorados e permissões negadas. `validate` e os 21 testes de `test:e2e` passam, em tela virtual, e o `perf` está na meta. Um campo obrigatório novo, criado só para conferir, fez o teste do vault antigo falhar. Pendente: `test:package`, na próxima vez que o app for empacotado.
 - 2026-12-31: AppImage da 0.1.0 gerado da tag `v0.1.0` no CachyOS e anexado à versão no GitHub, com as notas atualizadas. `validate` e os 20 testes de `test:e2e` e de `test:package` passam, em tela virtual. O hook `commit-msg` agora é executável, porque o git o ignorava no Linux. `perf` medido no CachyOS: tudo na meta, mas o índice e a lista de histórias passaram dela em uma primeira medição, com os números em `docs/performance.md`. T-26 concluída. Escritos o roadmap e as tarefas T-30 a T-46. Pendente: nada.
-- 2026-12-30: AppImage da 0.1.0 gerado de um clone limpo do commit `d61356f` e instalado no CachyOS, com atalho e ícones. `validate` e os 20 testes de `test:e2e` e de `test:package` passam, em tela virtual. O app instalado abre pelo atalho no Hyprland. Pendente: `perf` e anexar o AppImage à versão no GitHub.
 
 ---
 

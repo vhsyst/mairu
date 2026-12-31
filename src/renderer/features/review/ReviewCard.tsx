@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReviewCard as Card } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Spots } from '../../components/Spots'
 import { Tag } from '../../components/Tag'
@@ -29,6 +30,7 @@ export function ReviewCard({
   onFlip: () => void
   onLeave: (element: HTMLElement) => void
 }) {
+  const t = useTexts()
   const cardRef = useRef<HTMLElement>(null)
   const frontRef = useRef<HTMLDivElement>(null)
   const backRef = useRef<HTMLDivElement>(null)
@@ -57,16 +59,16 @@ export function ReviewCard({
       >
         <div inert={flipped} className={`bg-surface inset-ring inset-ring-raise ${FACE}`}>
           <Tag>{tag}</Tag>
-          <Side sideRef={frontRef} name="Frente" text={card.front} empty="Só áudio" />
+          <Side sideRef={frontRef} name={t.review.front} text={card.front} empty={t.review.audioOnly} />
           <div className="flex h-12 items-center">
             {!flipped && (
               <Button variant="primary" onClick={onFlip} aria-keyshortcuts="Space">
-                Mostrar verso
+                {t.review.showBack}
                 <kbd
                   aria-hidden="true"
                   className="rounded-md border-[1.5px] px-1.5 py-1 font-sans text-xs leading-none"
                 >
-                  espaço
+                  {t.review.spaceKey}
                 </kbd>
               </Button>
             )}
@@ -78,13 +80,13 @@ export function ReviewCard({
             className={`relative isolate rotate-y-180 overflow-hidden bg-inverse text-on-inverse [--focus:var(--on-inverse)] ${FACE}`}
           >
             <Spots place="corners" />
-            <Tag tone="inverse">Verso</Tag>
+            <Tag tone="inverse">{t.review.back}</Tag>
             {card.front && (
               <div className="max-w-full text-on-inverse-2 [&>div]:line-clamp-2">
                 <MarkdownText>{card.front}</MarkdownText>
               </div>
             )}
-            <Side sideRef={backRef} name="Verso" text={card.back} empty="Sem verso" />
+            <Side sideRef={backRef} name={t.review.back} text={card.back} empty={t.review.noBack} />
           </div>
         )}
       </div>

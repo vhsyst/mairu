@@ -4,9 +4,9 @@ import type { StoryDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
+import { useTexts } from '../../components/language-store'
 import { BrowseScreen } from '../decks/BrowseScreen'
 import { useVaultData } from '../vaults/use-vault-data'
-import { LOAD_ERROR } from './messages'
 import { StoryCard } from './StoryCard'
 import { StoryEditor } from './StoryEditor'
 import { StoryScreen } from './StoryScreen'
@@ -54,23 +54,24 @@ export function StoriesScreen({
 }
 
 function StoryList({ onOpen, onCreate }: { onOpen: (id: string) => void; onCreate: () => void }) {
+  const t = useTexts()
   const stories = useVaultData(loadStories)
   const newStory = (
     <Button variant="primary" icon={Plus} onClick={onCreate}>
-      Nova história
+      {t.stories.new}
     </Button>
   )
 
   return (
     <section aria-labelledby="stories-title" className="flex flex-col gap-7">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
-        <h1 id="stories-title">Histórias</h1>
+        <h1 id="stories-title">{t.stories.title}</h1>
         {stories.status === 'ready' && stories.data.length > 0 && newStory}
       </div>
-      {stories.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
+      {stories.status === 'failed' && <AlertMessage>{t.stories.loadError}</AlertMessage>}
       {stories.status === 'ready' && stories.data.length === 0 && (
-        <EmptyState title="Nenhuma história ainda" action={newStory}>
-          Escreva ou cole a primeira. Ela não precisa de um deck.
+        <EmptyState title={t.stories.empty} action={newStory}>
+          {t.stories.emptyDescription}
         </EmptyState>
       )}
       {stories.status === 'ready' && stories.data.length > 0 && (

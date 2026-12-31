@@ -3,31 +3,34 @@ import darkPreview from '../../assets/theme-dark.svg'
 import lightPreview from '../../assets/theme-light.svg'
 import systemPreview from '../../assets/theme-system.svg'
 import { Card } from '../../components/Card'
+import { useTexts } from '../../components/language-store'
 import { ProblemsCard } from '../problems/ProblemsCard'
 import { BackupCard } from './BackupCard'
+import { LanguageCard } from './LanguageCard'
 import { ThemeAlert } from './ThemeAlert'
 import { chooseTheme, useTheme } from './theme-store'
 
-const OPTIONS: { theme: Theme; name: string; preview: string }[] = [
-  { theme: 'light', name: 'Claro', preview: lightPreview },
-  { theme: 'dark', name: 'Escuro', preview: darkPreview },
-  { theme: 'system', name: 'Igual ao sistema', preview: systemPreview },
+const OPTIONS: { theme: Theme; preview: string }[] = [
+  { theme: 'light', preview: lightPreview },
+  { theme: 'dark', preview: darkPreview },
+  { theme: 'system', preview: systemPreview },
 ]
 
 /** Com `showProblems`, abre já nos arquivos com problema. */
 export function SettingsScreen({ showProblems = false }: { showProblems?: boolean }) {
+  const t = useTexts()
   const current = useTheme((state) => state.theme)
   return (
     <>
-      <h1>Ajustes</h1>
+      <h1>{t.settings.title}</h1>
       <Card aria-labelledby="appearance-title" className="animate-rise flex max-w-215 flex-col gap-6">
         <div className="flex flex-col gap-1.5">
-          <h2 id="appearance-title">Aparência</h2>
-          <p className="text-ink-2">A escolha vale para todos os vaults e continua ao reabrir o app.</p>
+          <h2 id="appearance-title">{t.settings.appearance}</h2>
+          <p className="text-ink-2">{t.settings.appearanceDescription}</p>
         </div>
         <fieldset className="grid min-w-0 gap-4 sm:grid-cols-3">
-          <legend className="sr-only">Tema</legend>
-          {OPTIONS.map(({ theme, name, preview }) => (
+          <legend className="sr-only">{t.settings.theme}</legend>
+          {OPTIONS.map(({ theme, preview }) => (
             <label
               key={theme}
               className="group relative grid cursor-pointer grid-cols-[7.5rem_1fr] items-center gap-3 font-semibold sm:grid-cols-1"
@@ -52,13 +55,14 @@ export function SettingsScreen({ showProblems = false }: { showProblems?: boolea
                 >
                   <span className="hidden size-2.5 rounded-full bg-accent group-has-checked:block" />
                 </span>
-                {name}
+                {t.settings.themes[theme]}
               </span>
             </label>
           ))}
         </fieldset>
         <ThemeAlert />
       </Card>
+      <LanguageCard />
       <BackupCard />
       <ProblemsCard focused={showProblems} />
     </>

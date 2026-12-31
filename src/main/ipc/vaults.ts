@@ -1,6 +1,7 @@
 import { mkdir } from 'node:fs/promises'
 import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, type OpenDialogOptions, shell } from 'electron'
 import { IPC_CHANNELS } from '../../shared/ipc'
+import { texts } from '../language'
 import type { OpenVault } from '../open-vault'
 
 /** `started` termina quando os recentes já foram lidos. */
@@ -14,8 +15,8 @@ export function registerVaultsIpc(vaults: OpenVault, started: Promise<void>): vo
   })
   ipcMain.handle(IPC_CHANNELS.chooseNewVaultFolder, async (event) => {
     const folder = await chooseFolder(event, {
-      title: 'Escolha a pasta do novo vault',
-      buttonLabel: 'Usar esta pasta',
+      title: texts().vaults.newFolderDialogTitle,
+      buttonLabel: texts().vaults.newFolderDialogButton,
       properties: ['openDirectory', 'createDirectory', 'promptToCreate'],
     })
     if (folder !== null) newVaultFolder = folder
@@ -27,7 +28,7 @@ export function registerVaultsIpc(vaults: OpenVault, started: Promise<void>): vo
     return vaults.create(newVaultFolder, name)
   })
   ipcMain.handle(IPC_CHANNELS.openVaultFolder, async (event) => {
-    const folder = await chooseFolder(event, { title: 'Abrir vault', properties: ['openDirectory'] })
+    const folder = await chooseFolder(event, { title: texts().vaults.openDialogTitle, properties: ['openDirectory'] })
     if (folder !== null) await vaults.open(folder)
   })
   ipcMain.handle(IPC_CHANNELS.openVault, (_event, path: unknown) => vaults.open(knownPath(vaults, path)))

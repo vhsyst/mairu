@@ -1,9 +1,11 @@
 import { X } from 'lucide-react'
 import type { VaultSummary } from '../../../shared/ipc'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { leaveScreen } from '../../components/unsaved-changes'
 
 export function RecentVaultList({ vaults }: { vaults: VaultSummary[] }) {
+  const t = useTexts()
   return (
     <ul className="flex flex-col gap-1">
       {vaults.map(({ path, name }) => (
@@ -18,8 +20,8 @@ export function RecentVaultList({ vaults }: { vaults: VaultSummary[] }) {
           </button>
           <IconButton
             icon={X}
-            label={`Remover ${name} da lista`}
-            title="Remover da lista. A pasta não é apagada."
+            label={t.vaults.removeRecent(name)}
+            title={t.vaults.removeRecentHint}
             tone="quiet"
             onClick={() => window.mairu.vaults.removeRecent(path)}
           />

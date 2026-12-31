@@ -14,6 +14,9 @@ export const IPC_CHANNELS = {
   getTheme: 'theme:get',
   changeTheme: 'theme:change',
   themeChanged: 'theme:changed',
+  getLanguage: 'language:get',
+  changeLanguage: 'language:change',
+  languageChanged: 'language:changed',
   chooseAudio: 'audio:choose',
   listStories: 'stories:list',
   showTodayStories: 'stories:today',
@@ -335,6 +338,18 @@ export interface ThemeState {
   dark: boolean
 }
 
+/** Os idiomas da interface (RN-57). */
+export type Language = 'pt-BR' | 'en' | 'es' | 'ja'
+
+export type LanguageChoice = Language | 'system'
+
+export interface LanguageState {
+  /** A escolha. */
+  choice: LanguageChoice
+  /** O que está na tela. */
+  language: Language
+}
+
 export type FontSizeChange = 'increase' | 'decrease' | 'reset'
 
 export interface FontSizeState {
@@ -500,6 +515,13 @@ export interface MairuApi {
     /** Vale na hora. `false` se a escolha não pôde ser guardada. */
     change(theme: Theme): Promise<boolean>
     onChanged(listener: (state: ThemeState) => void): () => void
+  }
+  /** O idioma da interface, que não tem relação com o idioma estudado (RN-57). */
+  language: {
+    get(): Promise<LanguageState>
+    /** Vale na hora. `false` se a escolha não pôde ser guardada. */
+    change(choice: LanguageChoice): Promise<boolean>
+    onChanged(listener: (state: LanguageState) => void): () => void
   }
   /** Escolhas de leitura desta máquina. */
   reading: {

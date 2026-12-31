@@ -83,7 +83,8 @@ Caminho de uma ação: `renderer` → `preload` → `main` → `application` →
 ## Idioma e convenções
 
 - **Em inglês:** pastas, arquivos de código, nomes no código, scripts do `package.json`, campos do vault e commits.
-- **Em português do Brasil:** textos da interface, documentação e respostas ao usuário.
+- **Em português do Brasil:** documentação e respostas ao usuário.
+- **Textos da interface:** ficam em `src/shared/locales/`, em português, inglês, espanhol e japonês. Nunca escreva um texto fixo na tela: crie a chave em `pt-BR.ts` e traduza nos outros três.
 - **Commits:** título em inglês com até 100 caracteres, no formato `type(scope): summary`.
 - Cite o código da regra no teste: `it('RN-27: is never due before the next study day')`.
 

@@ -33,14 +33,14 @@ export interface LaunchedApp {
 
 /**
  * Abre o app com uma pasta de dados temporária, sem tocar nos dados reais do usuário. Com `dataFolder`,
- * usa essa pasta e não a apaga, para poder reabrir o app. Sem uma escolha de tema, começa no claro: o
- * resultado não pode depender do tema do computador.
+ * usa essa pasta e não a apaga, para poder reabrir o app. Sem preferências, começa no claro e em
+ * português: o resultado não pode depender do tema nem do idioma do computador.
  */
 export async function launchApp(packaged: boolean, dataFolder?: string): Promise<LaunchedApp> {
   const target = packaged ? { executablePath: findPackagedApp() } : { args: [findCompiledEntry()] }
   const userData = dataFolder ?? mkdtempSync(join(tmpdir(), 'mairu-e2e-'))
   const preferences = join(userData, 'preferences.json')
-  if (!existsSync(preferences)) writeFileSync(preferences, '{"theme":"light"}')
+  if (!existsSync(preferences)) writeFileSync(preferences, '{"theme":"light","language":"pt-BR"}')
   const env = Object.fromEntries(
     Object.entries(process.env).filter(
       (entry): entry is [string, string] =>

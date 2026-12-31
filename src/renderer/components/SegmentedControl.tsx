@@ -3,12 +3,15 @@ export function SegmentedControl<T extends string | number>({
   legend,
   name,
   options,
+  labelOf = String,
   value,
   onChange,
 }: {
   legend: string
   name: string
   options: readonly T[]
+  /** O texto de cada opção, se não for o próprio valor. */
+  labelOf?: (option: T) => string
   /** `null` se nada foi escolhido. */
   value: T | null
   onChange: (value: T) => void
@@ -30,7 +33,7 @@ export function SegmentedControl<T extends string | number>({
               onChange={() => onChange(option)}
               className="absolute inset-0 cursor-pointer opacity-0"
             />
-            {option}
+            {labelOf(option)}
           </label>
         ))}
       </div>

@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
+import { useTexts } from './language-store'
 
 const DURATION = 700
 
 /** Conta de zero até o valor ao aparecer. Depois, uma mudança é mostrada na hora. */
 export function CountUp({ value }: { value: number }) {
+  const t = useTexts()
   const [share, setShare] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0))
 
   useEffect(() => {
@@ -16,5 +18,5 @@ export function CountUp({ value }: { value: number }) {
     return () => cancelAnimationFrame(frame)
   }, [])
 
-  return Math.round(value * share).toLocaleString('pt-BR')
+  return t.format.number(Math.round(value * share))
 }

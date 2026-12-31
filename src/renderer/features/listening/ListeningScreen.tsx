@@ -9,12 +9,12 @@ import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { ExternalLink } from '../../components/ExternalLink'
 import { EmptyState } from '../../components/EmptyState'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Tag } from '../../components/Tag'
 import { useFocusCount } from '../vaults/use-focus-count'
 import { useVaultData } from '../vaults/use-vault-data'
 import { loadListening } from './load-listening'
-import { countSessions, formatDay, formatMinutes, LOAD_ERROR } from './messages'
 import { PeriodStats } from './PeriodStats'
 import { SessionForm } from './SessionForm'
 
@@ -25,6 +25,7 @@ type Action = { type: 'create' } | { type: 'edit' | 'delete'; session: SessionDe
 
 /** O resumo da semana e do mês, e todas as sessões (RF-44, RF-45). */
 export function ListeningScreen() {
+  const t = useTexts()
   const result = useVaultData(loadListening, useFocusCount())
   const data = result.status === 'ready' ? result.data : null
   const [action, setAction] = useState<Action | null>(null)
@@ -34,12 +35,12 @@ export function ListeningScreen() {
   return (
     <>
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <h1>MAR</h1>
+        <h1>{t.listening.title}</h1>
         <Button ref={registerRef} variant="primary" icon={Plus} disabled={!data} onClick={() => setAction({ type: 'create' })}>
-          Registrar sessão de MAR
+          {t.listening.register}
         </Button>
       </header>
-      {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
+      {result.status === 'failed' && <AlertMessage>{t.listening.loadError}</AlertMessage>}
       {data && (
         <>
           <Summary summary={data.summary} />
@@ -56,8 +57,8 @@ export function ListeningScreen() {
       )}
       {action?.type === 'delete' && (
         <DeleteConfirmation
-          title="Excluir esta sessão?"
-          description="Ela sai do resumo e vai para a lixeira do sistema."
+          title={t.listening.deleteTitle}
+          description={t.listening.deleteDescription}
           onConfirm={() => window.mairu.listening.delete(action.session.id, action.session.revision)}
           onDeleted={() => {
             // Com o diálogo ainda aberto, o botão não aceitaria o foco.
@@ -74,10 +75,11 @@ export function ListeningScreen() {
 
 /** A semana é o destaque da tela (RF-45). */
 function Summary({ summary: { week, month } }: { summary: ListeningSummary }) {
+  const t = useTexts()
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <PeriodBox id="week-title" title="Esta semana" period={week} highlighted />
-      <PeriodBox id="month-title" title="Este mês" period={month} />
+      <PeriodBox id="week-title" title={t.listening.week} period={week} highlighted />
+      <PeriodBox id="month-title" title={t.listening.month} period={month} />
     </div>
   )
 }
@@ -93,6 +95,7 @@ function PeriodBox({
   period: PeriodSummary
   highlighted?: boolean
 }) {
+  const t = useTexts()
   return (
     <Card
       aria-labelledby={id}
@@ -102,7 +105,7 @@ function PeriodBox({
       <div>
         <h2 id={id}>{title}</h2>
         <p className={`text-caption ${highlighted ? 'text-on-inverse-2' : 'text-ink-2'}`}>
-          {formatDay(period.start)} a {formatDay(period.end)}
+          {t.listening.period(period.start, period.end)}
         </p>
       </div>
       <PeriodStats period={period} />
@@ -111,15 +114,16 @@ function PeriodBox({
 }
 
 function SessionList({ sessions, onAction }: { sessions: SessionDetails[]; onAction: (action: Action) => void }) {
+  const t = useTexts()
   const [limit, setLimit] = useState(PAGE)
   if (sessions.length === 0) return (
-      <EmptyState title="Nenhuma sessão registrada ainda.">Ouviu algo no idioma? Registre a primeira.</EmptyState>
+      <EmptyState title={t.listening.empty}>{t.listening.emptyDescription}</EmptyState>
     )
   return (
     <>
       <Card aria-labelledby="sessions-title" className="animate-rise flex flex-col gap-5 [--order:2]">
-        <h2 id="sessions-title">Sessões</h2>
-        <ol aria-label="Sessões de MAR" className="-mx-3 -mb-3 flex flex-col gap-2">
+        <h2 id="sessions-title">{t.listening.sessions}</h2>
+        <ol aria-label={t.listening.sessionList} className="-mx-3 -mb-3 flex flex-col gap-2">
           {sessions.slice(0, limit).map((session, index) => (
             <SessionItem key={session.id} session={session} position={index + 1} onAction={onAction} />
           ))}
@@ -128,7 +132,7 @@ function SessionList({ sessions, onAction }: { sessions: SessionDetails[]; onAct
       {sessions.length > limit && (
         <div className="text-center">
           <Button onClick={() => setLimit(limit + PAGE)}>
-            Mostrar mais ({countSessions(sessions.length - limit)})
+            {t.common.showMore(t.listening.count(sessions.length - limit))}
           </Button>
         </div>
       )}
@@ -145,6 +149,7 @@ function SessionItem({
   position: number
   onAction: (action: Action) => void
 }) {
+  const t = useTexts()
   const { title, link, date, minutes, comprehension, notes } = session
   return (
     <li className="flex items-start gap-3 rounded-tile px-3 py-3 transition-colors duration-200 hover:bg-canvas sm:gap-5 sm:px-4">
@@ -156,20 +161,20 @@ function SessionItem({
           </p>
         )}
         <p className="text-caption text-ink-2">
-          {formatDay(date)} · {formatMinutes(minutes)} · <Tag>Compreensão {comprehension} de 5</Tag>
+          {t.format.day(date)} · {t.listening.duration(minutes)} · <Tag>{t.listening.comprehensionOf(comprehension)}</Tag>
         </p>
         {notes && <MarkdownText>{notes}</MarkdownText>}
       </div>
       <div className="flex shrink-0 gap-1">
         <IconButton
           icon={Pencil}
-          label={`Editar sessão ${position}`}
+          label={t.listening.editAt(position)}
           tone="quiet"
           onClick={() => onAction({ type: 'edit', session })}
         />
         <IconButton
           icon={Trash2}
-          label={`Excluir sessão ${position}`}
+          label={t.listening.deleteAt(position)}
           tone="quiet"
           onClick={() => onAction({ type: 'delete', session })}
         />

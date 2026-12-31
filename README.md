@@ -129,7 +129,7 @@ Electron, React, TypeScript, Tailwind, SQLite e `ts-fsrs`, em arquitetura hexago
 4. Escreva o teste junto com o código e cite nele a regra, como em `RN-27: is never due before the next study day`.
 5. Antes de enviar, rode `npm run validate`. Se mudou a interface, rode também `npm run build` e `npm run test:e2e`.
 
-Código e commits são em inglês, com o título no formato `type(scope): summary` e até 100 caracteres. Interface e documentação são em português do Brasil. Dependências novas precisam de um motivo.
+Código e commits são em inglês, com o título no formato `type(scope): summary` e até 100 caracteres. A documentação é em português do Brasil, e a interface tem quatro idiomas, em `src/shared/locales/`. Dependências novas precisam de um motivo.
 
 Encontrou um problema? Abra uma [issue](https://github.com/vhsyst/mairu/issues) com o sistema, a versão e os passos para repetir. Não anexe seu vault: ele tem seus dados de estudo.
 

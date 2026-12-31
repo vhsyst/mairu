@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
-import { IPC_CHANNELS, type MairuApi, type SeenStory, type ThemeState, type VaultsState } from '../shared/ipc'
+import { IPC_CHANNELS, type LanguageState, type MairuApi, type SeenStory, type ThemeState, type VaultsState } from '../shared/ipc'
 
 /** A tela passa a história inteira, e o texto dela não precisa ir junto. */
 const seen = ({ id, revision, progressVersion }: SeenStory): SeenStory => ({ id, revision, progressVersion })
@@ -55,6 +55,15 @@ const api: MairuApi = {
       const handle = (_event: IpcRendererEvent, state: ThemeState) => listener(state)
       ipcRenderer.on(IPC_CHANNELS.themeChanged, handle)
       return () => ipcRenderer.off(IPC_CHANNELS.themeChanged, handle)
+    },
+  },
+  language: {
+    get: () => ipcRenderer.invoke(IPC_CHANNELS.getLanguage),
+    change: (choice) => ipcRenderer.invoke(IPC_CHANNELS.changeLanguage, choice),
+    onChanged: (listener) => {
+      const handle = (_event: IpcRendererEvent, state: LanguageState) => listener(state)
+      ipcRenderer.on(IPC_CHANNELS.languageChanged, handle)
+      return () => ipcRenderer.off(IPC_CHANNELS.languageChanged, handle)
     },
   },
   reading: {

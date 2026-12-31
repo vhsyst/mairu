@@ -4,6 +4,7 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { Card } from '../../components/Card'
 import { Checkbox } from '../../components/Checkbox'
+import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Tag } from '../../components/Tag'
 import { PART_TEXT } from '../notes/text-highlight'
@@ -30,6 +31,7 @@ export function StoryPartCard({
   onMark: (read: boolean) => void
   ref?: Ref<HTMLElement>
 }) {
+  const t = useTexts()
   const titleId = `part-${position}-title`
   return (
     <Card
@@ -43,13 +45,13 @@ export function StoryPartCard({
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex flex-wrap items-center gap-3">
           <h2 id={titleId} className="text-base">
-            Parte {position}
+            {t.reading.part(position)}
           </h2>
-          {current && <Tag tone="mark">Você está aqui</Tag>}
+          {current && <Tag tone="mark">{t.reading.current}</Tag>}
         </div>
         <Checkbox
-          label={read ? 'Lida' : 'Marcar como lida'}
-          name={read ? `Parte ${position}: Lida` : `Parte ${position}: Marcar como lida`}
+          label={read ? t.reading.read : t.reading.markAsRead}
+          name={read ? t.reading.partRead(position) : t.reading.markPartAsRead(position)}
           checked={read}
           onChange={onMark}
         />
@@ -64,7 +66,7 @@ export function StoryPartCard({
         <AudioPlayer
           key={part.audio}
           path={part.audio}
-          label={`áudio da parte ${position}`}
+          label={t.audio.ofPart(position)}
           tone={read ? 'surface' : 'soft'}
         />
       )}

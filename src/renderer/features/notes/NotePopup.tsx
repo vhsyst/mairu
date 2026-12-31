@@ -4,8 +4,9 @@ import type { HighlightDetails, SaveNoteOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
-import { DELETE_ERROR, describeBlockedDeletion, SAVE_ERROR } from '../../components/failure-messages'
+import { describeBlockedDeletion } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { TextArea } from '../../components/TextField'
 import { leaveScreen, useProtectChanges } from '../../components/unsaved-changes'
@@ -34,6 +35,7 @@ export function NotePopup({
   onClose: (reason: 'done' | 'outside') => void
   onDeleted: () => void
 }) {
+  const t = useTexts()
   // Se a nota mudar por fora durante a edição, salvar precisa falhar: vale a versão inicial.
   const [editing, setEditing] = useState<{ original: string; revision: string | null } | null>(
     highlight ? null : { original: '', revision: null },
@@ -104,9 +106,9 @@ export function NotePopup({
     try {
       const outcome = await onSave(text, editing.revision)
       if (outcome.status === 'saved') return onClose('done')
-      setMessage(describeNoteFailure(outcome))
+      setMessage(describeNoteFailure(t, outcome))
     } catch {
-      setMessage(SAVE_ERROR)
+      setMessage(t.files.saveError)
     }
     setBusy(false)
   }
@@ -119,9 +121,9 @@ export function NotePopup({
     try {
       const outcome = await window.mairu.notes.delete(id, revision)
       if (outcome.status === 'deleted') return onDeleted()
-      setMessage(describeBlockedDeletion(outcome))
+      setMessage(describeBlockedDeletion(t, outcome))
     } catch {
-      setMessage(DELETE_ERROR)
+      setMessage(t.files.deleteError)
     }
     setBusy(false)
   }
@@ -131,7 +133,7 @@ export function NotePopup({
       <FloatingBox
         ref={boxRef}
         role="dialog"
-        aria-label={highlight ? `Grifo: ${highlight.quote}` : 'Novo grifo'}
+        aria-label={highlight ? t.notes.highlightOf(highlight.quote) : t.notes.newHighlight}
         tabIndex={-1}
         anchor={anchor}
         prefer="below"
@@ -139,8 +141,8 @@ export function NotePopup({
       >
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
-            <p className="font-semibold">{highlight ? 'Nota' : 'Novo grifo'}</p>
-            <IconButton icon={X} tone="inverse" label={isEditing ? 'Cancelar' : 'Fechar'} onClick={cancel} />
+            <p className="font-semibold">{highlight ? t.notes.note : t.notes.newHighlight}</p>
+            <IconButton icon={X} tone="inverse" label={isEditing ? t.common.cancel : t.common.close} onClick={cancel} />
           </div>
           {highlight && !highlight.range && (
             <blockquote className="line-clamp-4 border-l-4 border-line-inverse pl-3 text-sm break-words">
@@ -151,7 +153,7 @@ export function NotePopup({
             <form onSubmit={(event) => void save(event)} className="flex flex-col gap-3">
               <TextArea
                 ref={textRef}
-                label="Sua nota, em Markdown"
+                label={t.notes.yourNote}
                 grow
                 value={text}
                 onChange={(event) => setText(event.target.value)}
@@ -159,7 +161,7 @@ export function NotePopup({
               <AlertMessage>{message}</AlertMessage>
               <div>
                 <Button type="submit" variant="inverse" loading={busy}>
-                  Salvar
+                  {t.common.save}
                 </Button>
               </div>
             </form>
@@ -169,21 +171,21 @@ export function NotePopup({
               {highlight.note ? (
                 <MarkdownText>{highlight.note}</MarkdownText>
               ) : (
-                <p className="text-on-inverse-2">Este grifo não tem nota.</p>
+                <p className="text-on-inverse-2">{t.notes.noNote}</p>
               )}
               <AlertMessage>{message}</AlertMessage>
               <div className="flex gap-3">
                 <IconButton
                   icon={highlight.note ? Pencil : Plus}
                   tone="inverse"
-                  label={highlight.note ? 'Editar nota' : 'Adicionar nota'}
+                  label={highlight.note ? t.notes.editNote : t.notes.addNote}
                   disabled={busy}
                   onClick={() => startEditing(highlight)}
                 />
                 <IconButton
                   icon={Trash2}
                   tone="inverse"
-                  label="Remover grifo"
+                  label={t.notes.removeHighlight}
                   disabled={busy}
                   onClick={() => void remove(highlight)}
                 />
@@ -194,8 +196,8 @@ export function NotePopup({
       </FloatingBox>
       {confirming && highlight && (
         <DeleteConfirmation
-          title="Remover este grifo?"
-          description="O grifo e a nota dele vão para a lixeira do sistema. O texto da história não muda."
+          title={t.notes.removeTitle}
+          description={t.notes.removeDescription}
           onConfirm={() => window.mairu.notes.delete(highlight.id, highlight.revision)}
           onDeleted={onDeleted}
           onCancel={() => setConfirming(false)}

@@ -1,10 +1,11 @@
 import { useRef } from 'react'
 import { type AudioDraft, audioNameOf } from './audio-change'
 import { Button } from './Button'
+import { useTexts } from './language-store'
 
 /**
  * Escolhe, troca ou remove o áudio de um item, que só é copiado ao salvar. Com mais de um na mesma tela,
- * `owner` completa os nomes, como em "Escolher áudio da parte 2".
+ * `owner` completa os nomes, com `storyOwner` ou `partOwner` dos textos.
  */
 export function AudioField({
   owner,
@@ -19,17 +20,17 @@ export function AudioField({
   onChange: (draft: AudioDraft) => void
   onError: (message: string) => void
 }) {
+  const t = useTexts()
   const chooseRef = useRef<HTMLButtonElement>(null)
   const audio = audioNameOf(draft, current)
-  const suffix = owner ? ` ${owner}` : ''
-  const chooseLabel = audio ? 'Trocar áudio' : 'Escolher áudio'
+  const chooseLabel = audio ? t.audio.replace : t.audio.choose
 
   async function choose() {
     try {
       const result = await window.mairu.audio.choose()
       if (result) onChange(result)
     } catch {
-      onError('Não foi possível escolher o áudio.')
+      onError(t.audio.chooseError)
     }
   }
 
@@ -40,15 +41,15 @@ export function AudioField({
   }
 
   return (
-    <div role="group" aria-label={`Áudio${suffix}`} className="flex flex-col items-start gap-2">
-      <p className="text-caption break-all text-ink-2">{audio ? `Áudio: ${audio}` : 'Sem áudio (opcional)'}</p>
+    <div role="group" aria-label={t.audio.group(owner)} className="flex flex-col items-start gap-2">
+      <p className="text-caption break-all text-ink-2">{audio ? t.audio.current(audio) : t.audio.none}</p>
       <div className="flex flex-wrap gap-3">
-        <Button ref={chooseRef} aria-label={chooseLabel + suffix} onClick={choose}>
-          {chooseLabel}
+        <Button ref={chooseRef} aria-label={chooseLabel(owner)} onClick={choose}>
+          {chooseLabel()}
         </Button>
         {audio && (
-          <Button aria-label={`Remover áudio${suffix}`} onClick={remove}>
-            Remover áudio
+          <Button aria-label={t.audio.remove(owner)} onClick={remove}>
+            {t.audio.remove()}
           </Button>
         )}
       </div>

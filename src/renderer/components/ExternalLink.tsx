@@ -1,7 +1,9 @@
 import { type MouseEvent, type ReactNode, useState } from 'react'
+import { useTexts } from './language-store'
 
 /** Abre no navegador do sistema. Um endereço que não é da web aparece só como texto. */
 export function ExternalLink({ href, children }: { href: string | undefined; children: ReactNode }) {
+  const t = useTexts()
   const [failed, setFailed] = useState(false)
   if (!href || !/^https?:\/\//i.test(href)) return children
 
@@ -24,7 +26,7 @@ export function ExternalLink({ href, children }: { href: string | undefined; chi
       {failed && (
         <span role="alert" className="font-semibold">
           {' '}
-          (não foi possível abrir o link)
+          {t.common.linkFailed}
         </span>
       )}
     </>

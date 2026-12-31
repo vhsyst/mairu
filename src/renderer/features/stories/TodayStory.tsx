@@ -1,12 +1,10 @@
-import type { StoryStatus, StorySummary, TodayStories } from '../../../shared/ipc'
+import type { StorySummary, TodayStories } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { useTexts } from '../../components/language-store'
 import { Tag } from '../../components/Tag'
-import { describePlace, STATUS_NAMES } from './messages'
+import { describePlace } from './messages'
 import { StoryProgress } from './StoryProgress'
-
-/** Todos só abrem a leitura: começar e reler continuam sendo escolhas feitas lá (RN-03, RN-05). */
-const ACTIONS: Record<StoryStatus, string> = { new: 'Ler', reading: 'Continuar', finished: 'Abrir história' }
 
 /** A história recomendada, ao lado do deck do dia (RF-03). `null` guarda o lugar até os dados chegarem. */
 export function TodayStory({
@@ -18,6 +16,7 @@ export function TodayStory({
   onOpen: (id: string) => void
   onCreate: () => void
 }) {
+  const t = useTexts()
   return (
     <Card
       aria-labelledby={data ? 'today-story-title' : undefined}
@@ -29,12 +28,12 @@ export function TodayStory({
         ) : (
           <>
             <div className="flex flex-col gap-2">
-              <h2 id="today-story-title">Histórias</h2>
-              <p className="text-ink-2">Escreva ou cole a primeira. Ela não precisa de um deck.</p>
+              <h2 id="today-story-title">{t.stories.title}</h2>
+              <p className="text-ink-2">{t.stories.emptyDescription}</p>
             </div>
             <div className="mt-auto">
               <Button variant="highlight" onClick={onCreate}>
-                Criar a primeira história
+                {t.stories.createFirst}
               </Button>
             </div>
           </>
@@ -44,19 +43,21 @@ export function TodayStory({
 }
 
 function Recommended({ story, onOpen }: { story: StorySummary; onOpen: (id: string) => void }) {
+  const t = useTexts()
   return (
     <>
-      <Tag>{STATUS_NAMES[story.status]}</Tag>
+      <Tag>{t.stories.statuses[story.status]}</Tag>
       <div className="flex max-w-full flex-col gap-2">
         <h2 id="today-story-title" className="line-clamp-3 text-[1.75rem] break-words">
           {story.title}
         </h2>
-        <p className="text-ink-2">{describePlace(story)}</p>
+        <p className="text-ink-2">{describePlace(t, story)}</p>
       </div>
       <div className="mt-auto flex w-full flex-col items-end gap-4">
         <StoryProgress {...story} />
         <Button variant="highlight" onClick={() => onOpen(story.id)}>
-          {ACTIONS[story.status]}
+          {/* Todos só abrem a leitura: começar e reler continuam sendo escolhas feitas lá (RN-03, RN-05). */}
+          {t.stories.actions[story.status]}
         </Button>
       </div>
     </>

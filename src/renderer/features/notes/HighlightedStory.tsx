@@ -1,10 +1,10 @@
 import { type MouseEvent, type ReactNode, type Ref, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { HighlightDetails, SaveNoteOutcome, StickyDetails, StoryDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
-import { SAVE_ERROR } from '../../components/failure-messages'
+import { useTexts } from '../../components/language-store'
 import { leaveScreen } from '../../components/unsaved-changes'
 import { HighlightList } from './HighlightList'
-import { describeNoteFailure, LOAD_ERROR } from './messages'
+import { describeNoteFailure } from './messages'
 import { NotePopup } from './NotePopup'
 import { NotesColumn } from './NotesColumn'
 import { SelectionBar } from './SelectionBar'
@@ -53,6 +53,7 @@ export function HighlightedStory({
   onDraftChange: (dirty: boolean) => void
   children: ReactNode
 }) {
+  const t = useTexts()
   const [highlights, setHighlights] = useState<readonly HighlightDetails[]>([])
   const [loadFailed, setLoadFailed] = useState(false)
   const [selection, setSelection] = useState<NewHighlight | null>(null)
@@ -170,10 +171,10 @@ export function HighlightedStory({
       if (outcome.status === 'saved') {
         window.getSelection()?.removeAllRanges()
         setSelection(null)
-        setAnnouncement('Trecho grifado.')
-      } else setMessage(describeNoteFailure(outcome))
+        setAnnouncement(t.notes.highlighted)
+      } else setMessage(describeNoteFailure(t, outcome))
     } catch {
-      setMessage(SAVE_ERROR)
+      setMessage(t.files.saveError)
     } finally {
       setSaving(false)
     }
@@ -207,7 +208,7 @@ export function HighlightedStory({
       const element = reason === 'deleted' && isShown(listRef.current) ? listRef.current : partOf(target)
       if (element) focusRef.current = { element, scroll: false }
     }
-    if (reason === 'deleted') setAnnouncement('Grifo removido.')
+    if (reason === 'deleted') setAnnouncement(t.notes.removed)
     setOpened(null)
   }
 
@@ -250,12 +251,12 @@ export function HighlightedStory({
           partIds={story.parts.map(({ id }) => id)}
           onOpen={openHighlight}
           onRemoved={() => {
-            setAnnouncement('Grifo removido.')
+            setAnnouncement(t.notes.removed)
             listRef.current?.focus({ preventScroll: true })
           }}
         />
       </NotesColumn>
-      <AlertMessage>{loadFailed && LOAD_ERROR}</AlertMessage>
+      <AlertMessage>{loadFailed && t.notes.loadError}</AlertMessage>
       <p role="status" className="sr-only">
         {announcement}
       </p>

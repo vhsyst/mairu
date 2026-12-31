@@ -7,6 +7,7 @@ import type { Note } from '../domain/notes/note'
 import type { Period } from '../domain/review/period'
 import type { Schedule } from '../domain/review/schedule'
 import type { Story } from '../domain/stories/story'
+import type { LanguageChoice } from '../domain/language/language'
 import type { Theme } from '../domain/theme/theme'
 import type { RecentVault } from '../domain/vaults/recent-vaults'
 import type { Vault } from '../domain/vaults/vault'
@@ -270,11 +271,20 @@ export interface PreferencesPort {
   readTheme(): Promise<Theme>
   /** Preserva as outras preferências. */
   saveTheme(theme: Theme): Promise<void>
+  /** Sem uma escolha válida, o idioma do sistema. */
+  readLanguage(): Promise<LanguageChoice>
+  /** Preserva as outras preferências. */
+  saveLanguage(language: LanguageChoice): Promise<void>
 }
 
 /** A aparência das janelas abertas. */
 export interface ThemeDisplayPort {
   apply(theme: Theme): void
+}
+
+/** O idioma das janelas abertas e das janelas do sistema. */
+export interface LanguageDisplayPort {
+  apply(language: LanguageChoice): void
 }
 
 export interface ReadingSettings {

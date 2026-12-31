@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { StorySummary } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { useTexts } from '../../components/language-store'
 import { StoryCard } from './StoryCard'
 
 /** Mais que isto pesaria o painel de um vault grande. */
@@ -16,13 +17,14 @@ export function OtherStories({
   onOpen: (id: string) => void
   onOpenAll: () => void
 }) {
+  const t = useTexts()
   return (
     <section aria-labelledby="other-stories-title" className="flex flex-col gap-5 pt-5 lg:col-span-full">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
-        <h2 id="other-stories-title">Outras histórias</h2>
+        <h2 id="other-stories-title">{t.stories.others}</h2>
         {stories.length > LIMIT && (
           <Button variant="quiet" onClick={onOpenAll}>
-            Ver todas
+            {t.stories.openAll}
           </Button>
         )}
       </div>

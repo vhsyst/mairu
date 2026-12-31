@@ -3,6 +3,7 @@ import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } f
 import { audioUrl, claimPlayback, formatPlaybackTime, PLAYBACK_RATES, usePlaybackRate } from './audio-playback'
 import { AlertMessage } from './AlertMessage'
 import { IconButton } from './IconButton'
+import { useTexts } from './language-store'
 
 const ARROW_STEP = 1
 const ARROWS: Record<string, number> = {
@@ -37,6 +38,7 @@ export function AudioPlayer({
   label: string
   tone?: keyof typeof TONES
 }) {
+  const t = useTexts()
   const { pill, button, select } = TONES[tone]
   const containerRef = useRef<HTMLDivElement>(null)
   const audioRef = useRef<HTMLAudioElement>(null)
@@ -134,14 +136,14 @@ export function AudioPlayer({
       <div className={`flex items-center gap-2 rounded-full p-2 transition-colors duration-200 sm:gap-4 sm:pr-3 ${pill}`}>
         <IconButton
           icon={playing ? Pause : Play}
-          label={`${playing ? 'Pausar' : 'Tocar'} ${label}`}
+          label={playing ? t.audio.pause(label) : t.audio.play(label)}
           tone={button}
           onClick={togglePlay}
         />
         <input
           type="range"
-          aria-label={`Posição do ${label}`}
-          aria-valuetext={`${formatPlaybackTime(time)} de ${formatPlaybackTime(duration)}`}
+          aria-label={t.audio.seek(label)}
+          aria-valuetext={t.audio.time(formatPlaybackTime(time), formatPlaybackTime(duration))}
           min={0}
           max={duration}
           step={0.1}
@@ -156,19 +158,19 @@ export function AudioPlayer({
           {formatPlaybackTime(time)} / {duration > 0 ? formatPlaybackTime(duration) : '–:––'}
         </span>
         <select
-          aria-label={`Velocidade do ${label}`}
+          aria-label={t.audio.speed(label)}
           value={rate}
           onChange={(event) => usePlaybackRate.setState({ rate: Number(event.target.value) })}
           className={`h-10 shrink-0 rounded-full border-[1.5px] px-2 text-caption font-semibold ${select}`}
         >
           {PLAYBACK_RATES.map((value) => (
             <option key={value} value={value}>
-              {value.toLocaleString('pt-BR')}x
+              {t.format.number(value)}x
             </option>
           ))}
         </select>
       </div>
-      <AlertMessage>{failed && 'Áudio não encontrado ou inválido.'}</AlertMessage>
+      <AlertMessage>{failed && t.audio.playError}</AlertMessage>
     </div>
   )
 }

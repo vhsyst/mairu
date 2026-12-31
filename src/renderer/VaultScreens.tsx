@@ -1,6 +1,7 @@
 import { BookOpen, Headphones, House, Layers, Settings, WalletCards } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import type { ReviewDeck } from '../shared/ipc'
+import { useTexts } from './components/language-store'
 import { Navigation } from './components/Navigation'
 import { leaveScreen } from './components/unsaved-changes'
 import { DashboardScreen } from './features/dashboard/DashboardScreen'
@@ -19,6 +20,7 @@ type Screen =
 
 /** A navegação e a tela aberta. Use o caminho do vault como `key`. `children` são os avisos do vault. */
 export function VaultScreens({ switcher, children }: { switcher: ReactNode; children: ReactNode }) {
+  const t = useTexts()
   // `visit` faz a navegação recomeçar a tela, como voltar de um deck para a lista.
   const [{ screen, visit }, setOpened] = useState<{ screen: Screen; visit: number }>({
     screen: { type: 'dashboard' },
@@ -35,30 +37,30 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
     <div className="mx-auto max-w-360 p-4 pb-26 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-start sm:gap-5 sm:p-5 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <Navigation
         items={[
-          { name: 'Início', icon: House, active: screen.type === 'dashboard', onOpen: openDashboard },
+          { name: t.navigation.home, icon: House, active: screen.type === 'dashboard', onOpen: openDashboard },
           {
-            name: 'Revisar',
+            name: t.navigation.review,
             icon: Layers,
             active: screen.type === 'review',
             // Recomeçar perderia o progresso e o desfazer da sessão aberta.
             onOpen: () => screen.type !== 'review' && startReview('today'),
           },
           {
-            name: 'Histórias',
+            name: t.navigation.stories,
             icon: BookOpen,
             active: screen.type === 'stories',
             onOpen: () => open({ type: 'stories' }),
           },
-          { name: 'Decks', icon: WalletCards, active: screen.type === 'decks', onOpen: () => open({ type: 'decks' }) },
+          { name: t.navigation.decks, icon: WalletCards, active: screen.type === 'decks', onOpen: () => open({ type: 'decks' }) },
           {
-            name: 'MAR',
+            name: t.navigation.listening,
             icon: Headphones,
             active: screen.type === 'listening',
             onOpen: () => open({ type: 'listening' }),
           },
         ]}
         footerItem={{
-          name: 'Ajustes',
+          name: t.navigation.settings,
           icon: Settings,
           active: screen.type === 'settings',
           onOpen: () => open({ type: 'settings' }),

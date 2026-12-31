@@ -1,11 +1,10 @@
 import { BrowserWindow, ipcMain, nativeTheme } from 'electron'
 import { changeTheme, loadTheme } from '../application/theme/change-theme'
-import { PreferencesFile } from '../infrastructure/app-data/preferences-file'
+import type { PreferencesPort } from '../application/ports'
 import { IPC_CHANNELS, type ThemeState } from '../shared/ipc'
 
 /** Aplica o tema guardado. Chame antes de criar a janela, para ela não piscar em outra cor (RF-42). */
-export async function startTheme(dataFolder: string): Promise<void> {
-  const preferences = new PreferencesFile(dataFolder)
+export async function startTheme(preferences: PreferencesPort): Promise<void> {
   nativeTheme.themeSource = await loadTheme(preferences)
 
   const display = {

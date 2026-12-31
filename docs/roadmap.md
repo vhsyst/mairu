@@ -97,7 +97,7 @@ A partir da T-30, um evento de tipo desconhecido é ignorado, sem virar problema
 - RN-57 e RN-58, em `docs/planejamento.md`.
 
 **Como fazer**
-- Sem biblioteca: um dicionário em TypeScript por idioma, uma função que busca o texto pela chave e `Intl.PluralRules` para os plurais. Se faltar uma chave em um idioma, o app não compila. O japonês não tem plural, e o português e o espanhol têm uma forma a mais, `many`, que o `Intl` informa.
+- Sem biblioteca: um dicionário em TypeScript por idioma, lido na tela como objeto tipado (`t.review.skipped`) e `Intl.PluralRules` para os plurais. Se faltar uma chave em um idioma, o app não compila. O japonês não tem plural, e o português e o espanhol têm uma forma a mais, `many`, que o `Intl` informa.
 - Primeiro a estrutura, com português e inglês. Depois, espanhol e japonês, que são só dois arquivos novos e a conferência das telas.
 - Figtree e Lemonada não têm japonês: a tela usa a fonte do sistema para esses caracteres. O `lang` da página muda com o idioma, para os ideogramas saírem na forma japonesa.
 - As traduções para espanhol e japonês precisam da leitura de alguém que saiba o idioma. Até lá, o `PROGRESS.md` as registra como não revisadas.

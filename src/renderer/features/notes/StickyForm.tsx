@@ -2,7 +2,7 @@ import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 're
 import type { SaveNoteOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
-import { SAVE_ERROR } from '../../components/failure-messages'
+import { useTexts } from '../../components/language-store'
 import { TextArea } from '../../components/TextField'
 import { leaveScreen, useProtectChanges } from '../../components/unsaved-changes'
 import { describeNoteFailure } from './messages'
@@ -22,6 +22,7 @@ export function StickyForm({
   /** Se há um texto não salvo. Precisa ser estável. */
   onDraftChange: (dirty: boolean) => void
 }) {
+  const t = useTexts()
   const [text, setText] = useState(original)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -47,9 +48,9 @@ export function StickyForm({
     try {
       const outcome = await onSave(text)
       if (outcome.status === 'saved') return onSaved()
-      setMessage(describeNoteFailure(outcome))
+      setMessage(describeNoteFailure(t, outcome))
     } catch {
-      setMessage(SAVE_ERROR)
+      setMessage(t.files.saveError)
     }
     setBusy(false)
   }
@@ -67,7 +68,7 @@ export function StickyForm({
     >
       <TextArea
         ref={textRef}
-        label="Seu post-it, em Markdown"
+        label={t.notes.yourSticky}
         grow
         value={text}
         onChange={(event) => setText(event.target.value)}
@@ -75,10 +76,10 @@ export function StickyForm({
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap gap-2">
         <Button type="submit" variant="primary" loading={busy}>
-          Salvar
+          {t.common.save}
         </Button>
         <Button variant="quiet" disabled={busy} onClick={cancel}>
-          Cancelar
+          {t.common.cancel}
         </Button>
       </div>
     </form>

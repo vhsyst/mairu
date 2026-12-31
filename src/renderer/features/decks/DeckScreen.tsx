@@ -10,12 +10,12 @@ import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { LinkPill } from '../../components/LinkPill'
 import { MarkdownText } from '../../components/MarkdownText'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
 import { DeckForm } from './DeckForm'
-import { countCards, LOAD_ERROR } from './messages'
 import { useVaultData } from '../vaults/use-vault-data'
 
 /** Um deck com milhares de cards travaria a tela se todos fossem desenhados de uma vez. */
@@ -37,6 +37,7 @@ export function DeckScreen({
   onClose: () => void
   onOpenStory: (id: string) => void
 }) {
+  const t = useTexts()
   const load = useCallback(() => window.mairu.decks.show(id), [id])
   const result = useVaultData(load)
   const deck = result.status === 'ready' ? result.data : null
@@ -53,7 +54,7 @@ export function DeckScreen({
     <>
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-3">
-          <IconButton icon={ArrowLeft} label="Voltar para os decks" onClick={onClose} />
+          <IconButton icon={ArrowLeft} label={t.decks.back} onClick={onClose} />
           {deck && (
             <>
               <h1 className="min-w-0 flex-1 basis-48 break-words">{deck.name}</h1>
@@ -64,17 +65,17 @@ export function DeckScreen({
                   icon={Plus}
                   onClick={() => setAction({ type: 'create-card' })}
                 >
-                  Novo card
+                  {t.cards.new}
                 </Button>
-                <IconButton icon={Pencil} label="Editar deck" onClick={() => setAction({ type: 'edit-deck', deck })} />
-                <IconButton icon={Trash2} label="Excluir deck" onClick={() => setAction({ type: 'delete-deck' })} />
+                <IconButton icon={Pencil} label={t.decks.edit} onClick={() => setAction({ type: 'edit-deck', deck })} />
+                <IconButton icon={Trash2} label={t.decks.delete} onClick={() => setAction({ type: 'delete-deck' })} />
               </div>
             </>
           )}
         </div>
         {deck?.description && <MarkdownText>{deck.description}</MarkdownText>}
         {deck && deck.stories.length > 0 && (
-          <ul aria-label="Histórias do deck" className="flex flex-wrap gap-3">
+          <ul aria-label={t.decks.stories} className="flex flex-wrap gap-3">
             {deck.stories.map(({ id, title }) => (
               <li key={id} className="flex max-w-full min-w-0">
                 <LinkPill icon={BookOpen} name={title} onOpen={() => onOpenStory(id)} />
@@ -82,10 +83,10 @@ export function DeckScreen({
             ))}
           </ul>
         )}
-        {deck && deck.cards.length > 0 && <p className="text-ink-2">{countCards(deck.cards.length)}</p>}
+        {deck && deck.cards.length > 0 && <p className="text-ink-2">{t.cards.count(deck.cards.length)}</p>}
       </header>
-      {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
-      {result.status === 'ready' && !deck && <AlertMessage>Este deck não existe mais neste vault.</AlertMessage>}
+      {result.status === 'failed' && <AlertMessage>{t.decks.loadError}</AlertMessage>}
+      {result.status === 'ready' && !deck && <AlertMessage>{t.decks.missing}</AlertMessage>}
       {deck && <CardList cards={deck.cards} onAction={setAction} />}
 
       {/* Fora do bloco acima: se o deck sumir por fora, um texto ainda não salvo continua na tela. */}
@@ -101,8 +102,8 @@ export function DeckScreen({
       )}
       {action?.type === 'delete-card' && (
         <DeleteConfirmation
-          title="Excluir este card?"
-          description="Ele vai para a lixeira do sistema."
+          title={t.cards.deleteTitle}
+          description={t.common.movedToTrash}
           onConfirm={() => window.mairu.cards.delete(action.card.id, action.card.revision)}
           onDeleted={() => {
             // Com o diálogo ainda aberto, o botão não aceitaria o foco.
@@ -115,8 +116,8 @@ export function DeckScreen({
       )}
       {action?.type === 'delete-deck' && deck && (
         <DeleteConfirmation
-          title={`Excluir “${deck.name}”?`}
-          description={describeDeckDeletion(deck.cards.length)}
+          title={t.decks.deleteTitle(deck.name)}
+          description={t.decks.deleteDescription(deck.cards.length)}
           onConfirm={() => window.mairu.decks.delete(id, deck.cards.length)}
           onDeleted={onClose}
           onCancel={stop}
@@ -127,17 +128,18 @@ export function DeckScreen({
 }
 
 function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action: Action) => void }) {
+  const t = useTexts()
   const [limit, setLimit] = useState(PAGE)
   const editCard = useCallback((card: CardDetails) => onAction({ type: 'edit-card', card }), [onAction])
   const deleteCard = useCallback((card: CardDetails) => onAction({ type: 'delete-card', card }), [onAction])
 
   if (cards.length === 0) return (
-      <EmptyState title="Este deck ainda não tem cards">Crie o primeiro em “Novo card”.</EmptyState>
+      <EmptyState title={t.cards.empty}>{t.cards.emptyDescription}</EmptyState>
     )
   return (
     <>
       <Card className="animate-rise">
-        <ol aria-label="Cards" className="-m-3 flex flex-col gap-2">
+        <ol aria-label={t.cards.list} className="-m-3 flex flex-col gap-2">
           {cards.slice(0, limit).map((card, index) => (
             <CardItem key={card.id} card={card} position={index + 1} onEdit={editCard} onDelete={deleteCard} />
           ))}
@@ -145,15 +147,9 @@ function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action
       </Card>
       {cards.length > limit && (
         <div className="text-center">
-          <Button onClick={() => setLimit(limit + PAGE)}>Mostrar mais ({countCards(cards.length - limit)})</Button>
+          <Button onClick={() => setLimit(limit + PAGE)}>{t.common.showMore(t.cards.count(cards.length - limit))}</Button>
         </div>
       )}
     </>
   )
-}
-
-function describeDeckDeletion(cards: number): string {
-  if (cards === 0) return 'O deck está vazio e vai para a lixeira do sistema.'
-  if (cards === 1) return 'O deck e 1 card vão para a lixeira do sistema.'
-  return `O deck e ${countCards(cards)} vão para a lixeira do sistema.`
 }

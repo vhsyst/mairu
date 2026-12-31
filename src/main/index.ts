@@ -1,6 +1,7 @@
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import { app, BrowserWindow, shell } from 'electron'
+import { PreferencesFile } from '../infrastructure/app-data/preferences-file'
 import { IPC_CHANNELS } from '../shared/ipc'
 import { registerAudioIpc } from './ipc/audio'
 import { registerDecksIpc } from './ipc/decks'
@@ -12,6 +13,7 @@ import { registerReadingIpc } from './ipc/reading'
 import { registerReviewIpc } from './ipc/review'
 import { registerStoriesIpc } from './ipc/stories'
 import { registerVaultsIpc } from './ipc/vaults'
+import { readLanguage, startLanguage } from './language'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
 import { OpenVault } from './open-vault'
 import { denyPermissions } from './permissions'
@@ -33,12 +35,18 @@ app.on('window-all-closed', () => {
 })
 
 // Dois processos gravariam no mesmo arquivo do histórico.
-if (app.requestSingleInstanceLock()) void app.whenReady().then(start)
-else app.quit()
+if (app.requestSingleInstanceLock()) {
+  // Uma só, para o tema e o idioma não gravarem um por cima do outro.
+  const preferences = new PreferencesFile(app.getPath('userData'))
+  // O `ready` espera este módulo terminar.
+  await readLanguage(preferences)
+  void app.whenReady().then(() => start(preferences))
+} else app.quit()
 
-async function start(): Promise<void> {
+async function start(preferences: PreferencesFile): Promise<void> {
   denyPermissions()
-  await startTheme(app.getPath('userData'))
+  await startTheme(preferences)
+  startLanguage(preferences)
   const vaults = new OpenVault({
     dataFolder: app.getPath('userData'),
     computer: hostname(),

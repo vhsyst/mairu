@@ -8,8 +8,8 @@ import { AudioField } from '../../components/AudioField'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
-import { SAVE_ERROR } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { TextArea, TextField } from '../../components/TextField'
@@ -30,7 +30,7 @@ interface PartDraft {
 
 type Draft = Pick<StoryInput, 'title'> & { audio: AudioDraft; parts: PartDraft[] }
 
-const MODES = ['Escrever', 'Prévia'] as const
+const MODES = ['write', 'preview'] as const
 
 const isBlank = ({ text, audio, audioDraft }: PartDraft) => text.trim() === '' && !audioNameOf(audioDraft, audio)
 
@@ -47,6 +47,7 @@ export function StoryEditor({
   onSaved: (id: string) => void
   onCancel: () => void
 }) {
+  const t = useTexts()
   // Se a história mudar por fora com o editor aberto, salvar precisa falhar: vale a versão inicial.
   const [original] = useState(story)
   const nextKey = useRef(story?.parts.length ?? 1)
@@ -60,7 +61,7 @@ export function StoryEditor({
     })),
   }))
   const [dirty, setDirty] = useState(false)
-  const [mode, setMode] = useState<(typeof MODES)[number]>('Escrever')
+  const [mode, setMode] = useState<(typeof MODES)[number]>('write')
   const [dialog, setDialog] = useState<{ type: 'split' } | { type: 'delete-part'; key: number } | null>(null)
   const [message, setMessage] = useState('')
   const [moved, setMoved] = useState('')
@@ -72,7 +73,7 @@ export function StoryEditor({
   const { title, audio, parts } = draft
   const lostHighlightsOf = ({ id }: PartDraft) => {
     const highlights = original?.partHighlights[original.parts.findIndex((part) => part.id === id)]
-    return id !== null && highlights ? describeLostHighlights(highlights) : ''
+    return id !== null && highlights ? describeLostHighlights(t, highlights) : ''
   }
   const markChanged = () => {
     setDirty(true)
@@ -104,7 +105,7 @@ export function StoryEditor({
   function addPart() {
     const part = newPart('')
     flushSync(() => {
-      setMode('Escrever')
+      setMode('write')
       change({ parts: [...parts, part] })
     })
     focusIn(part.key, 'textarea')
@@ -127,7 +128,7 @@ export function StoryEditor({
     next.splice(index + step, 0, part)
     flushSync(() => {
       change({ parts: next })
-      setMoved(`Agora é a parte ${index + step + 1}`)
+      setMoved(t.editor.moved(index + step + 1))
     })
     // Mover o elemento tira o foco dele, e na ponta o botão usado fica desligado.
     const direction = step === -1 ? 'up' : 'down'
@@ -158,9 +159,9 @@ export function StoryEditor({
         ? await window.mairu.stories.edit(original.id, original.revision, input, textsOf(parts))
         : await window.mairu.stories.create(input)
       if (result.status === 'saved') onSaved(result.id)
-      else setMessage(describeSaveFailure(result))
+      else setMessage(describeSaveFailure(t, result))
     } catch {
-      setMessage(SAVE_ERROR)
+      setMessage(t.files.saveError)
     } finally {
       setSaving(false)
     }
@@ -185,17 +186,17 @@ export function StoryEditor({
         // A barra de salvar não pode cobrir o campo com foco.
         className="flex flex-col gap-5 [&_:is(button,input,textarea)]:scroll-mb-32"
       >
-        <h1 id="story-editor-title">{original ? 'Editar história' : 'Nova história'}</h1>
+        <h1 id="story-editor-title">{original ? t.stories.edit : t.stories.new}</h1>
         <Card className="flex flex-col gap-5">
           <TextField
-            label="Título"
+            label={t.editor.title}
             autoFocus
             value={title}
             onChange={(event) => change({ title: event.target.value })}
             aria-invalid={message !== '' && title.trim() === ''}
           />
           <AudioField
-            owner="da história"
+            owner={t.audio.storyOwner}
             current={original?.audio ?? null}
             draft={audio}
             onChange={(audio) => change({ audio })}
@@ -203,23 +204,30 @@ export function StoryEditor({
           />
         </Card>
         <div className="max-w-80">
-          <SegmentedControl legend="Partes" name="editor-mode" options={MODES} value={mode} onChange={setMode} />
+          <SegmentedControl
+            legend={t.editor.parts}
+            name="editor-mode"
+            options={MODES}
+            labelOf={(mode) => t.editor.modes[mode]}
+            value={mode}
+            onChange={setMode}
+          />
         </div>
-        <ol aria-label="Partes" className="flex flex-col gap-4">
+        <ol aria-label={t.editor.parts} className="flex flex-col gap-4">
           {parts.map((part, index) => {
-            const name = `parte ${index + 1}`
+            const position = index + 1
             return (
               <li key={part.key} data-part={part.key}>
                 <Card aria-labelledby={`draft-${part.key}-title`} className="flex flex-col gap-4">
                   <div className="flex items-center justify-between gap-3">
                     <h2 id={`draft-${part.key}-title`} className="text-base">
-                      Parte {index + 1}
+                      {t.reading.part(position)}
                     </h2>
                     <div className="flex gap-1">
                       <span data-move="up">
                         <IconButton
                           icon={ArrowUp}
-                          label={`Subir ${name}`}
+                          label={t.editor.moveUp(position)}
                           tone="quiet"
                           disabled={index === 0}
                           onClick={() => movePart(index, -1)}
@@ -228,7 +236,7 @@ export function StoryEditor({
                       <span data-move="down">
                         <IconButton
                           icon={ArrowDown}
-                          label={`Descer ${name}`}
+                          label={t.editor.moveDown(position)}
                           tone="quiet"
                           disabled={index === parts.length - 1}
                           onClick={() => movePart(index, 1)}
@@ -236,7 +244,7 @@ export function StoryEditor({
                       </span>
                       <IconButton
                         icon={Trash2}
-                        label={`Excluir ${name}`}
+                        label={t.editor.deletePart(position)}
                         tone="quiet"
                         disabled={parts.length === 1}
                         onClick={() =>
@@ -247,9 +255,9 @@ export function StoryEditor({
                       />
                     </div>
                   </div>
-                  {mode === 'Escrever' ? (
+                  {mode === 'write' ? (
                     <TextArea
-                      label={`Texto da ${name}`}
+                      label={t.editor.partText(position)}
                       grow
                       value={part.text}
                       onChange={(event) => changePart(part.key, { text: event.target.value })}
@@ -258,10 +266,10 @@ export function StoryEditor({
                   ) : part.text.trim() ? (
                     <MarkdownText>{part.text}</MarkdownText>
                   ) : (
-                    <p className="text-ink-2">Sem texto</p>
+                    <p className="text-ink-2">{t.editor.noText}</p>
                   )}
                   <AudioField
-                    owner={`da ${name}`}
+                    owner={t.audio.partOwner(position)}
                     current={part.audio}
                     draft={part.audioDraft}
                     onChange={(audioDraft) => changePart(part.key, { audioDraft })}
@@ -274,13 +282,13 @@ export function StoryEditor({
         </ol>
         <div className="flex flex-wrap gap-3">
           <Button ref={addRef} icon={Plus} onClick={addPart}>
-            Adicionar parte
+            {t.editor.addPart}
           </Button>
           <Button icon={Scissors} onClick={() => setDialog({ type: 'split' })}>
-            Dividir um texto
+            {t.editor.split}
           </Button>
         </div>
-        <p className="text-caption text-ink-2">Os textos aceitam Markdown. Ctrl + Enter salva.</p>
+        <p className="text-caption text-ink-2">{t.editor.markdownHint}</p>
         <p role="status" className="sr-only">
           {moved}
         </p>
@@ -288,9 +296,9 @@ export function StoryEditor({
           <AlertMessage>{message}</AlertMessage>
           <div className="flex flex-wrap gap-3">
             <Button type="submit" variant="primary" loading={saving}>
-              {original ? 'Salvar' : 'Criar história'}
+              {original ? t.common.save : t.editor.create}
             </Button>
-            <Button onClick={() => leaveScreen(onCancel)}>Cancelar</Button>
+            <Button onClick={() => leaveScreen(onCancel)}>{t.common.cancel}</Button>
           </div>
         </div>
       </form>
@@ -304,16 +312,16 @@ export function StoryEditor({
         <Dialog labelledBy="delete-part-title" onClose={() => setDialog(null)}>
           <div className="flex flex-col gap-5">
             <h2 id="delete-part-title">
-              Excluir a parte {parts.findIndex(({ key }) => key === dialog.key) + 1}?
+              {t.editor.deletePartTitle(parts.findIndex(({ key }) => key === dialog.key) + 1)}
             </h2>
-            <p>O texto dela sai do editor. A história só muda quando você salvar.</p>
+            <p>{t.editor.deletePartDescription}</p>
             {lostHighlights && <p>{lostHighlights}</p>}
             <div className="flex flex-wrap gap-3">
               <Button autoFocus onClick={() => setDialog(null)}>
-                Cancelar
+                {t.common.cancel}
               </Button>
               <Button variant="primary" onClick={() => deletePart(dialog.key)}>
-                Excluir
+                {t.common.delete}
               </Button>
             </div>
           </div>

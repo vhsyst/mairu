@@ -3,6 +3,7 @@ import type { ReviewDeck, ReviewState } from '../../../shared/ipc'
 import head from '../../assets/mairu-cabeca-fundo-escuro.svg'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { type Texts, useTexts } from '../../components/language-store'
 
 /** O outro deck pode ter cards: os pulados agora ou os de hoje. `done` conta só esta sessão. */
 export function SessionEnd({
@@ -18,6 +19,7 @@ export function SessionEnd({
   onStart: (deck: ReviewDeck) => void
   onClose: () => void
 }) {
+  const t = useTexts()
   const titleRef = useRef<HTMLHeadingElement>(null)
   useEffect(() => titleRef.current?.focus(), [])
   const other = deck === 'today' ? 'again' : 'today'
@@ -33,40 +35,41 @@ export function SessionEnd({
           className="font-display text-phrase font-bold tracking-normal text-balance outline-none"
         >
           {/* Um deck aberto já sem cards não teve revisão. */}
-          {done > 0 ? 'Revisão concluída' : 'Nenhum card falta neste deck'}
+          {done > 0 ? t.review.finished : t.review.emptyDeck}
         </h2>
-        <p className="text-on-inverse-2">{describeEnd(other, pending)}</p>
+        <p className="text-on-inverse-2">{describeEnd(t, other, pending)}</p>
       </div>
       {done + pending > 0 && (
         <dl className="flex flex-wrap justify-center gap-3">
-          {done > 0 && <Total value={done} label={done === 1 ? 'card revisado' : 'cards revisados'} />}
-          {pending > 0 && <Total value={pending} label={other === 'again' ? 'para rever hoje' : 'no deck do dia'} />}
+          {done > 0 && <Total value={done} label={t.review.reviewedCards(done)} />}
+          {pending > 0 && <Total value={pending} label={other === 'again' ? t.review.pendingAgain : t.review.pendingToday} />}
         </dl>
       )}
       <div className="flex flex-wrap justify-center gap-3">
         {pending > 0 && (
           <Button variant="inverse" onClick={() => onStart(other)}>
-            {other === 'today' ? 'Revisar agora' : pending === 1 ? 'Rever o pulado' : `Rever os ${pending} pulados`}
+            {other === 'today' ? t.review.start : t.review.reviewSkipped(pending)}
           </Button>
         )}
         <Button variant="inverse-secondary" onClick={onClose}>
-          Voltar ao início
+          {t.review.backHome}
         </Button>
       </div>
     </Card>
   )
 }
 
-function describeEnd(other: ReviewDeck, pending: number): string {
-  if (pending === 0) return 'Você terminou a revisão de hoje.'
-  return other === 'again' ? 'Você respondeu todos os cards de hoje.' : 'Ainda há cards no deck do dia.'
+function describeEnd({ review }: Texts, other: ReviewDeck, pending: number): string {
+  if (pending === 0) return review.allDone
+  return other === 'again' ? review.todayDone : review.todayPending
 }
 
 function Total({ value, label }: { value: number; label: string }) {
+  const t = useTexts()
   return (
     <div className="flex min-w-33 flex-col-reverse gap-1 rounded-tile bg-inverse-2 px-6 py-4">
       <dt className="text-caption text-on-inverse-2">{label}</dt>
-      <dd className="text-stat tabular-nums">{value.toLocaleString('pt-BR')}</dd>
+      <dd className="text-stat tabular-nums">{t.format.number(value)}</dd>
     </div>
   )
 }

@@ -4,9 +4,9 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
 import { IconButton } from '../../components/IconButton'
+import { useTexts } from '../../components/language-store'
 import { ReviewCard } from '../review/ReviewCard'
 import { useVaultData } from '../vaults/use-vault-data'
-import { LOAD_ERROR } from './messages'
 
 /** Os controles que já usam o espaço. */
 const CONTROLS = 'button, input, select, textarea, a'
@@ -17,6 +17,7 @@ const ignoreLeave = () => {}
 
 /** Todos os cards do deck, um por vez. Não pede nota nem grava nada (RF-26, RN-12). */
 export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () => void }) {
+  const t = useTexts()
   const load = useCallback(() => window.mairu.decks.show(deckId), [deckId])
   const result = useVaultData(load)
   const deck = result.status === 'ready' ? result.data : null
@@ -65,28 +66,28 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
   return (
     <div className="mx-auto flex w-full max-w-190 flex-col gap-7 pb-10">
       <header className="flex items-center gap-3">
-        <IconButton icon={X} label="Voltar para a história" onClick={onClose} />
+        <IconButton icon={X} label={t.browse.back} onClick={onClose} />
         {deck && <h1 className="min-w-0 flex-1 break-words">{deck.name}</h1>}
         {card && (
           <p className="shrink-0 text-ink-2 tabular-nums">
-            {(position + 1).toLocaleString('pt-BR')} de {cards.length.toLocaleString('pt-BR')}
+            {t.common.position(position + 1, cards.length)}
           </p>
         )}
       </header>
-      {result.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
-      {result.status === 'ready' && !deck && <AlertMessage>Este deck não existe mais neste vault.</AlertMessage>}
-      {deck && !card && <p className="text-ink-2">Este deck não tem cards.</p>}
+      {result.status === 'failed' && <AlertMessage>{t.decks.loadError}</AlertMessage>}
+      {result.status === 'ready' && !deck && <AlertMessage>{t.decks.missing}</AlertMessage>}
+      {deck && !card && <p className="text-ink-2">{t.browse.empty}</p>}
       {deck && card && (
         <>
           <ReviewCard
             key={card.id}
             card={card}
-            tag="Frente"
+            tag={t.review.front}
             flipped={flippedId === card.id}
             onFlip={flip}
             onLeave={ignoreLeave}
           />
-          {card.audio && <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} label="áudio do card" />}
+          {card.audio && <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />}
           <div className="flex justify-between gap-3">
             <Button
               icon={ArrowLeft}
@@ -94,7 +95,7 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
               aria-keyshortcuts="ArrowLeft"
               onClick={() => goTo(position - 1)}
             >
-              Anterior
+              {t.browse.previous}
             </Button>
             <Button
               icon={ArrowRight}
@@ -102,7 +103,7 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
               aria-keyshortcuts="ArrowRight"
               onClick={() => goTo(position + 1)}
             >
-              Próximo
+              {t.browse.next}
             </Button>
           </div>
         </>

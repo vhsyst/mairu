@@ -1,9 +1,11 @@
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { useTexts } from './language-store'
 import { useUnsavedChanges } from './unsaved-changes'
 
 /** A pergunta de `leaveScreen`. */
 export function UnsavedChangesDialog() {
+  const t = useTexts()
   const leaving = useUnsavedChanges((state) => state.leaving)
   if (!leaving) return null
   const stay = () => useUnsavedChanges.setState({ leaving: null })
@@ -16,15 +18,15 @@ export function UnsavedChangesDialog() {
   return (
     <Dialog labelledBy="unsaved-changes-title" onClose={stay}>
       <div className="flex flex-col gap-5">
-        <h2 id="unsaved-changes-title">Sair sem salvar?</h2>
-        <p>As mudanças desta tela serão perdidas.</p>
+        <h2 id="unsaved-changes-title">{t.unsaved.title}</h2>
+        <p>{t.unsaved.description}</p>
         <div className="flex flex-wrap gap-3">
           {/* O foco começa em continuar, para um Enter distraído não perder nada. */}
           <Button autoFocus onClick={stay}>
-            Continuar editando
+            {t.unsaved.stay}
           </Button>
           <Button variant="primary" onClick={leave}>
-            Sair sem salvar
+            {t.unsaved.leave}
           </Button>
         </div>
       </div>

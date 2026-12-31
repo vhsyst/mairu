@@ -1,9 +1,11 @@
+import { useTexts } from '../../components/language-store'
 export function ReviewProgress({ done, total }: { done: number; total: number }) {
+  const t = useTexts()
   return (
     <>
       <div
         role="progressbar"
-        aria-label="Progresso da sessão"
+        aria-label={t.review.progress}
         aria-valuemin={0}
         aria-valuenow={done}
         aria-valuemax={total}
@@ -15,7 +17,7 @@ export function ReviewProgress({ done, total }: { done: number; total: number })
         />
       </div>
       <span className="font-semibold tabular-nums">
-        {done} de {total}
+        {t.common.position(done, total)}
       </span>
     </>
   )

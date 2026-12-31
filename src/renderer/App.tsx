@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { AlertMessage } from './components/AlertMessage'
 import { UnsavedChangesDialog } from './components/UnsavedChangesDialog'
+import { followLanguage, useLanguage, useTexts } from './components/language-store'
 import { followTheme } from './features/settings/theme-store'
 import { HomeScreen } from './features/vaults/HomeScreen'
 import { describeProgress } from './features/vaults/messages'
@@ -10,14 +11,18 @@ import { followVaults, useVaults } from './features/vaults/vaults-store'
 import { VaultScreens } from './VaultScreens'
 
 export function App() {
+  const t = useTexts()
+  const languageReady = useLanguage((state) => state.ready)
   const { state, failed } = useVaults()
 
   useEffect(followVaults, [])
   useEffect(followTheme, [])
+  useEffect(followLanguage, [])
 
+  if (!languageReady) return null
   if (failed) return (
       <main className="p-6">
-        <AlertMessage>Não foi possível ler os dados do app. Feche-o e abra de novo.</AlertMessage>
+        <AlertMessage>{t.common.appDataError}</AlertMessage>
       </main>
     )
   if (!state) return null
@@ -26,9 +31,9 @@ export function App() {
   if (opening) {
     return (
       <main className="flex min-h-screen flex-col items-center justify-center gap-3 p-6">
-        <h1 className="text-center break-words">Abrindo “{opening.name}”</h1>
+        <h1 className="text-center break-words">{t.vaults.opening(opening.name)}</h1>
         <p role="status" className="text-ink-2 tabular-nums">
-          {describeProgress(progress)}
+          {describeProgress(t, progress)}
         </p>
       </main>
     )
@@ -48,7 +53,7 @@ export function App() {
         role="status"
         className="fixed top-5 right-5 z-10 rounded-full text-caption font-semibold tabular-nums not-empty:bg-soft not-empty:px-4 not-empty:py-2"
       >
-        {progress && describeProgress(progress)}
+        {progress && describeProgress(t, progress)}
       </p>
     </>
   )

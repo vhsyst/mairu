@@ -1,5 +1,5 @@
 import type { StorySummary } from '../../../shared/ipc'
-import { describeProgress } from './messages'
+import { useTexts } from '../../components/language-store'
 
 /** Um segmento por parte: lida, atual e as que faltam. O texto ao lado diz o mesmo, sem depender da cor. */
 export function StoryProgress({
@@ -11,6 +11,7 @@ export function StoryProgress({
   /** Fora de um card, direto no fundo da tela. */
   onCanvas?: boolean
 }) {
+  const t = useTexts()
   const colorOf = (isRead: boolean, index: number) => {
     if (isRead) return 'bg-accent'
     if (status === 'reading' && index === currentPart) return 'bg-mark'
@@ -23,7 +24,7 @@ export function StoryProgress({
           <span key={index} className={`min-w-0 flex-1 transition-colors duration-200 ${colorOf(isRead, index)}`} />
         ))}
       </span>
-      <span className="text-caption text-ink-2">{describeProgress(read)}</span>
+      <span className="text-caption text-ink-2">{t.stories.progress(read.filter(Boolean).length, read.length)}</span>
     </span>
   )
 }

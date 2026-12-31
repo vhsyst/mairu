@@ -4,10 +4,9 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
-import { countStories } from '../stories/messages'
+import { useTexts } from '../../components/language-store'
 import { DeckForm } from './DeckForm'
 import { DeckScreen } from './DeckScreen'
-import { countCards, LOAD_ERROR } from './messages'
 import { useVaultData } from '../vaults/use-vault-data'
 
 /** Do nono em diante, os decks entram juntos: esperar mais atrasaria a tela. */
@@ -37,24 +36,25 @@ export function DecksScreen({
 }
 
 function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
+  const t = useTexts()
   const decks = useVaultData(loadDecks)
   const [creating, setCreating] = useState(false)
   const newDeck = (
     <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
-      Novo deck
+      {t.decks.new}
     </Button>
   )
 
   return (
     <section aria-labelledby="decks-title" className="flex flex-col gap-7">
       <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
-        <h1 id="decks-title">Decks</h1>
+        <h1 id="decks-title">{t.decks.title}</h1>
         {decks.status === 'ready' && decks.data.length > 0 && newDeck}
       </div>
-      {decks.status === 'failed' && <AlertMessage>{LOAD_ERROR}</AlertMessage>}
+      {decks.status === 'failed' && <AlertMessage>{t.decks.loadError}</AlertMessage>}
       {decks.status === 'ready' && decks.data.length === 0 && (
-        <EmptyState title="Nenhum deck ainda" action={newDeck}>
-          Crie o primeiro para guardar seus cards.
+        <EmptyState title={t.decks.empty} action={newDeck}>
+          {t.decks.emptyDescription}
         </EmptyState>
       )}
       {decks.status === 'ready' && decks.data.length > 0 && (
@@ -75,7 +75,9 @@ function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
                 </span>
                 <span className="flex max-w-full flex-col gap-1.5">
                   <span className="text-[1.375rem] leading-tight font-semibold tracking-tight break-words">{name}</span>
-                  <span className="text-ink-2">{stories > 0 ? `${countCards(cards)} · ${countStories(stories)}` : countCards(cards)}</span>
+                  <span className="text-ink-2">
+                    {stories > 0 ? `${t.cards.count(cards)} · ${t.stories.count(stories)}` : t.cards.count(cards)}
+                  </span>
                 </span>
               </button>
             </li>

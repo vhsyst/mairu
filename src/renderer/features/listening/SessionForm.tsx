@@ -3,7 +3,7 @@ import type { SessionDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
-import { SAVE_ERROR } from '../../components/failure-messages'
+import { useTexts } from '../../components/language-store'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { TextArea, TextField } from '../../components/TextField'
 import { describeSaveFailure, invalidFields, type SessionField } from './messages'
@@ -21,6 +21,7 @@ export function SessionForm({
   today: string
   onClose: () => void
 }) {
+  const t = useTexts()
   // Se a sessão mudar por fora com o formulário aberto, salvar precisa falhar: vale a versão inicial.
   const [original] = useState(session)
   const [title, setTitle] = useState(session?.title ?? '')
@@ -45,10 +46,10 @@ export function SessionForm({
         ? await window.mairu.listening.edit(original.id, original.revision, input)
         : await window.mairu.listening.create(input)
       if (result.status === 'saved') return onClose()
-      setMessage(describeSaveFailure(result))
+      setMessage(describeSaveFailure(t, result))
       setInvalid(invalidFields(result))
     } catch {
-      setMessage(SAVE_ERROR)
+      setMessage(t.files.saveError)
     } finally {
       setSaving(false)
     }
@@ -56,20 +57,20 @@ export function SessionForm({
 
   return (
     <Dialog labelledBy="session-form-title" onClose={onClose}>
-      {/* `noValidate`: os avisos são os do app, em português e lidos pelo leitor de tela. */}
+      {/* `noValidate`: os avisos são os do app, no idioma dele e lidos pelo leitor de tela. */}
       <form noValidate onSubmit={submit} className="flex flex-col gap-5" aria-labelledby="session-form-title">
         <h2 id="session-form-title">
-          {original ? 'Editar sessão de MAR' : 'Registrar sessão de MAR'}
+          {original ? t.listening.edit : t.listening.register}
         </h2>
         <TextField
-          label="Título"
+          label={t.listening.fields.title}
           autoFocus
           value={title}
           onChange={(event) => setTitle(event.target.value)}
           aria-invalid={invalid.includes('title')}
         />
         <TextField
-          label="Link"
+          label={t.listening.fields.link}
           type="url"
           value={link}
           onChange={(event) => setLink(event.target.value)}
@@ -77,7 +78,7 @@ export function SessionForm({
         />
         <div className="grid grid-cols-2 gap-4">
           <TextField
-            label="Duração (minutos)"
+            label={t.listening.fields.minutes}
             type="number"
             min={1}
             step={1}
@@ -86,7 +87,7 @@ export function SessionForm({
             aria-invalid={invalid.includes('minutes')}
           />
           <TextField
-            label="Data"
+            label={t.listening.fields.date}
             type="date"
             max={today}
             value={date}
@@ -95,23 +96,23 @@ export function SessionForm({
           />
         </div>
         <SegmentedControl
-          legend="Compreensão, de 1 (quase nada) a 5 (quase tudo)"
+          legend={t.listening.fields.comprehension}
           name="comprehension"
           options={LEVELS}
           value={comprehension || null}
           onChange={setComprehension}
         />
         <TextArea
-          label="O que ficou na cabeça (opcional)"
+          label={t.listening.fields.notes}
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
         />
         <AlertMessage>{message}</AlertMessage>
         <div className="flex flex-wrap gap-3">
           <Button type="submit" variant="primary" loading={saving}>
-            {original ? 'Salvar' : 'Registrar'}
+            {original ? t.common.save : t.listening.confirm}
           </Button>
-          <Button onClick={onClose}>Cancelar</Button>
+          <Button onClick={onClose}>{t.common.cancel}</Button>
         </div>
       </form>
     </Dialog>
