@@ -32,7 +32,8 @@ Depois, escolha a versão. A última tag é `git describe --tags --abbrev=0 --ma
 
 1. Calcule o número novo e confira que a tag não existe: `git tag -l vX.Y.Z` e `git ls-remote --tags origin vX.Y.Z` precisam vir vazios.
 2. Siga `.ai/skills/build/SKILL.md` por inteiro, com o tipo escolhido, ou sem tipo se o número não muda. Se testes, build ou instalador falharem, não publique.
-3. Rode `git status --short`. Só `package.json`, `package-lock.json` e `PROGRESS.md` podem ter mudado. Se o código mudou, por exemplo para corrigir uma falha, pare: a correção precisa de um commit próprio, e a skill recomeça.
+3. Se `tests/vaults/X.Y.Z/` não existe, rode `npm run compat:vault` e depois `npx vitest run tests/compatibility.test.ts`. Ele grava o vault de teste desta versão, que as próximas precisam abrir (RN-55). Antes, confira se `scripts/compat/create-vault.ts` já inclui os campos, arquivos e eventos novos. Nunca refaça o vault de uma versão publicada.
+4. Rode `git status --short`. Só `package.json`, `package-lock.json`, `PROGRESS.md` e `tests/vaults/X.Y.Z/` podem ter mudado. Se o código mudou, por exemplo para corrigir uma falha, pare: a correção precisa de um commit próprio, e a skill recomeça.
 
 ## 3. Escrever as notas
 
@@ -48,7 +49,7 @@ Mostre a versão, as notas, os arquivos que serão anexados com o tamanho, os co
 
 ## 5. Salvar
 
-Siga a skill `commit`, só com os arquivos da versão que mudaram: `package.json`, `package-lock.json` e `PROGRESS.md`. O título é `build: release vX.Y.Z`. Se nenhum mudou, não crie um commit vazio: a tag vai no commit atual.
+Siga a skill `commit`, só com os arquivos da versão que mudaram: `package.json`, `package-lock.json`, `PROGRESS.md` e `tests/vaults/X.Y.Z/`. O título é `build: release vX.Y.Z`. Se nenhum mudou, não crie um commit vazio: a tag vai no commit atual.
 
 ## 6. Marcar e enviar
 

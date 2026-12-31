@@ -26,6 +26,7 @@ src/
 ├── renderer/         As telas, em React.
 └── shared/           Tipos da conversa entre tela e main.
 tests/                Testes de ponta a ponta. Os de unidade ficam ao lado do código.
+tests/vaults/         Um vault de teste por versão publicada, que nunca é refeito (RN-55).
 ```
 
 `main`, `preload` e `renderer` são nomes do próprio Electron. `domain`, `application` e `infrastructure` são as camadas da arquitetura.

@@ -90,3 +90,13 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir o resumo de MAR (50 vezes) | 139 ms | 153 ms | sim |  |
 | 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir a lista de histórias (50 vezes) | 193 ms | 232 ms | sim | A medição anterior deu 226 ms, com p95 de 319 ms, fora da meta. Pouca folga |
 | 2026-12-31 | T-26 | a mesma, no CachyOS | Abrir uma história (50 vezes) | 65 ms | 78 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Refazer o índice do zero (3 vezes) | 10.696 ms | 10.767 ms | sim | Vault em `tmpfs`, e não em btrfs. Acontece uma vez ao atualizar da 0.1.0, porque `INDEX_VERSION` mudou |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.463 ms | 2.228 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 552 ms | 566 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir o vault com 200 cards editados e revisados (10 vezes) | 853 ms | 1.139 ms | sem meta |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Criar um card, sem áudio (50 vezes) | 119 ms | 149 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Virar um card (50 vezes) | 27 ms | 27 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Responder um card e ver o próximo (50 vezes) | 80 ms | 94 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir o resumo de MAR (50 vezes) | 141 ms | 152 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir a lista de histórias (50 vezes) | 215 ms | 246 ms | sim |  |
+| 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir uma história (50 vezes) | 65 ms | 90 ms | sim |  |

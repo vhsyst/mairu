@@ -1,0 +1,305 @@
+{
+  "vault": {
+    "id": "vault0000000",
+    "name": "Inglês",
+    "review": {
+      "newPerDay": 7,
+      "retention": 0.88,
+      "dayStart": "05:00",
+      "fsrs": "FSRS-7",
+      "weights": null
+    }
+  },
+  "problems": [],
+  "items": [
+    {
+      "kind": "story",
+      "path": "stories/story2000000/story.md",
+      "parentPath": null,
+      "value": {
+        "id": "story2000000",
+        "title": "灯台の話",
+        "audio": null,
+        "created": "2026-11-02T10:00:00-03:00",
+        "parts": [
+          {
+            "id": "part30000000",
+            "audio": null,
+            "text": "老人は階段を上った。"
+          }
+        ]
+      }
+    },
+    {
+      "kind": "story",
+      "path": "stories/the-lighthouse-story1000000/story.md",
+      "parentPath": null,
+      "value": {
+        "id": "story1000000",
+        "title": "The Lighthouse",
+        "audio": "audio/the-lighthouse-2eeb55e0.wav",
+        "created": "2026-11-02T10:00:00-03:00",
+        "parts": [
+          {
+            "id": "part10000000",
+            "audio": "audio/the-lighthouse-2eeb55e0.wav",
+            "text": "The old man **climbed** the stairs."
+          },
+          {
+            "id": "part20000000",
+            "audio": null,
+            "text": "The light was already on.\n\nNobody had told him: \"Wait.\""
+          }
+        ]
+      }
+    },
+    {
+      "kind": "note",
+      "path": "stories/the-lighthouse-story1000000/notes/note10000000.md",
+      "parentPath": "stories/the-lighthouse-story1000000/story.md",
+      "value": {
+        "id": "note10000000",
+        "created": "2026-11-02T10:00:00-03:00",
+        "text": "**climb** não precisa de \"up\" aqui.",
+        "type": "highlight",
+        "part": "part10000000",
+        "anchor": {
+          "quote": "climbed the stairs",
+          "before": "The old man ",
+          "after": ".",
+          "position": 12
+        },
+        "color": "yellow"
+      }
+    },
+    {
+      "kind": "note",
+      "path": "stories/the-lighthouse-story1000000/notes/note20000000.md",
+      "parentPath": "stories/the-lighthouse-story1000000/story.md",
+      "value": {
+        "id": "note20000000",
+        "created": "2026-11-02T10:00:00-03:00",
+        "text": "",
+        "type": "highlight",
+        "part": "part20000000",
+        "anchor": {
+          "quote": "already",
+          "before": "The light was ",
+          "after": " on. Nobody",
+          "position": 14
+        },
+        "color": "yellow"
+      }
+    },
+    {
+      "kind": "note",
+      "path": "stories/the-lighthouse-story1000000/notes/note30000000.md",
+      "parentPath": "stories/the-lighthouse-story1000000/story.md",
+      "value": {
+        "id": "note30000000",
+        "created": "2026-11-02T10:00:00-03:00",
+        "text": "Reler em voz alta.",
+        "type": "sticky"
+      }
+    },
+    {
+      "kind": "deck",
+      "path": "decks/the-lighthouse-deck10000000/deck.md",
+      "parentPath": null,
+      "value": {
+        "id": "deck10000000",
+        "name": "The Lighthouse",
+        "stories": [
+          "story1000000"
+        ],
+        "created": "2026-11-02T10:00:00-03:00",
+        "description": "Palavras do farol."
+      }
+    },
+    {
+      "kind": "deck",
+      "path": "decks/vazio-deck20000000/deck.md",
+      "parentPath": null,
+      "value": {
+        "id": "deck20000000",
+        "name": "Vazio",
+        "stories": [],
+        "created": "2026-11-02T10:00:00-03:00",
+        "description": ""
+      }
+    },
+    {
+      "kind": "card",
+      "path": "decks/the-lighthouse-deck10000000/cards/card10000000.md",
+      "parentPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "value": {
+        "id": "card10000000",
+        "audio": "audio/the-lighthouse-2eeb55e0.wav",
+        "created": "2026-11-02T11:01:00-03:00",
+        "front": "He climbed the stairs.",
+        "back": "Ele subiu as escadas."
+      }
+    },
+    {
+      "kind": "card",
+      "path": "decks/the-lighthouse-deck10000000/cards/card20000000.md",
+      "parentPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "value": {
+        "id": "card20000000",
+        "audio": null,
+        "created": "2026-11-02T11:02:00-03:00",
+        "front": "already",
+        "back": "já"
+      }
+    },
+    {
+      "kind": "card",
+      "path": "decks/the-lighthouse-deck10000000/cards/card30000000.md",
+      "parentPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "value": {
+        "id": "card30000000",
+        "audio": null,
+        "created": "2026-11-02T11:03:00-03:00",
+        "front": "by the time",
+        "back": ""
+      }
+    },
+    {
+      "kind": "card",
+      "path": "decks/the-lighthouse-deck10000000/cards/card40000000.md",
+      "parentPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "value": {
+        "id": "card40000000",
+        "audio": "audio/the-lighthouse-2eeb55e0.wav",
+        "created": "2026-11-02T11:04:00-03:00",
+        "front": "",
+        "back": "Só o áudio na frente."
+      }
+    },
+    {
+      "kind": "card",
+      "path": "decks/the-lighthouse-deck10000000/cards/card50000000.md",
+      "parentPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "value": {
+        "id": "card50000000",
+        "audio": null,
+        "created": "2026-11-02T11:05:00-03:00",
+        "front": "never reviewed",
+        "back": "nunca revisado"
+      }
+    },
+    {
+      "kind": "listening",
+      "path": "listening/2026/2026-11-03-listening100.md",
+      "parentPath": null,
+      "value": {
+        "id": "listening100",
+        "date": "2026-11-03",
+        "title": "Podcast sobre faróis",
+        "link": "https://example.com/episode",
+        "minutes": 35,
+        "comprehension": 3,
+        "notes": "\"by the time\" apareceu várias vezes."
+      }
+    },
+    {
+      "kind": "listening",
+      "path": "listening/2026/2026-12-01-listening200.md",
+      "parentPath": null,
+      "value": {
+        "id": "listening200",
+        "date": "2026-12-01",
+        "title": null,
+        "link": "https://example.com/video",
+        "minutes": 5,
+        "comprehension": 5,
+        "notes": ""
+      }
+    }
+  ],
+  "cards": [
+    {
+      "id": "card10000000",
+      "created": "2026-11-02T11:01:00-03:00",
+      "deckPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "schedule": {
+        "dueAt": "2027-01-18T16:38:59.589-03:00",
+        "dueDay": "2027-01-18",
+        "firstReviewDay": "2026-11-03",
+        "lastReviewAt": "2026-12-01T20:00:00.000-03:00",
+        "lastRating": 2
+      }
+    },
+    {
+      "id": "card20000000",
+      "created": "2026-11-02T11:02:00-03:00",
+      "deckPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "schedule": {
+        "dueAt": "2026-12-02T05:00:00.000+01:00",
+        "dueDay": "2026-12-02",
+        "firstReviewDay": "2026-11-03",
+        "lastReviewAt": "2026-12-01T19:00:00.000+01:00",
+        "lastRating": 1
+      }
+    },
+    {
+      "id": "card30000000",
+      "created": "2026-11-02T11:03:00-03:00",
+      "deckPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "schedule": {
+        "dueAt": "2027-01-23T04:56:51.510-03:00",
+        "dueDay": "2027-01-22",
+        "firstReviewDay": "2026-11-03",
+        "lastReviewAt": "2026-11-03T10:02:00.000-03:00",
+        "lastRating": 4
+      }
+    },
+    {
+      "id": "card40000000",
+      "created": "2026-11-02T11:04:00-03:00",
+      "deckPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "schedule": {
+        "dueAt": "2026-11-04T17:39:40.263-03:00",
+        "dueDay": "2026-11-04",
+        "firstReviewDay": "2026-11-03",
+        "lastReviewAt": "2026-11-03T10:03:10.000-03:00",
+        "lastRating": 2
+      }
+    },
+    {
+      "id": "card50000000",
+      "created": "2026-11-02T11:05:00-03:00",
+      "deckPath": "decks/the-lighthouse-deck10000000/deck.md",
+      "schedule": null
+    }
+  ],
+  "stories": [
+    {
+      "id": "story2000000",
+      "progress": {
+        "status": "reading",
+        "read": [
+          false
+        ],
+        "currentPart": 0,
+        "finishedAt": [],
+        "lastStudiedAt": "2026-12-01T18:00:00.000+01:00"
+      }
+    },
+    {
+      "id": "story1000000",
+      "progress": {
+        "status": "reading",
+        "read": [
+          true,
+          false
+        ],
+        "currentPart": 1,
+        "finishedAt": [
+          "2026-11-03T09:15:00.000-03:00"
+        ],
+        "lastStudiedAt": "2026-11-20T18:10:00.000+01:00"
+      }
+    }
+  ]
+}
