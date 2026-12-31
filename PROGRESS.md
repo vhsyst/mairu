@@ -7,7 +7,7 @@ Atualizado em: 2026-12-31
 - **Etapa:** 4, uso diário (0.2.0)
 - **Tarefa em construção:** nenhuma
 - **Próxima tarefa:** T-34, ícones e cantos mais retos
-- **Como continuar:** apresente o plano da T-34 e espere a aprovação antes de escrever código. A 0.1.0 está publicada no GitHub para Windows e Linux.
+- **Como continuar:** o plano da T-34 está em `docs/tarefas.md`, em três passos, e nenhum código dela foi escrito. O usuário já viu o plano, mas ainda não confirmou as quatro sugestões de cantos nem a dependência `@phosphor-icons/react`. Confirme isso e comece pelo passo 1. A 0.1.0 está publicada no GitHub para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas

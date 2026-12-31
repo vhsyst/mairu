@@ -214,6 +214,10 @@ O detalhe de cada feature (F) está em `docs/roadmap.md`, e as regras, em `docs/
   3. Atualizar "Idioma e convenções" no `AGENTS.md`.
   - Pronto quando: o da F-01.
 - **T-34 Ícones e cantos (F-02).** Dados: nenhum. Dependência nova: `@phosphor-icons/react`, no lugar de `lucide-react`. As quatro notas da revisão ficam sem ícone.
+  1. **Base, painel e revisão.** Trocar os raios em `main.css` pelos da tabela da F-02 e criar dois tokens que faltam: um para botões e campos de uma linha, outro para o bloco roxo, que hoje usa o do card. Instalar o Phosphor (2.1.10, MIT) e criar `renderer/components/icons.ts`, que liga cada ação ao seu ícone. O tipo `LucideIcon` aparece em `Button`, `IconButton`, `LinkPill` e `Navigation`. **Parar e mostrar o painel e a revisão, nos dois temas.** Como os componentes são comuns, as outras telas já mudam em parte.
+  2. **Outras telas.** Ícone nos botões de ação com texto que já existem. Remover o `lucide-react` e criar um teste que recuse a volta dele e raios fixos no código, como `rounded-md` em `ReviewCard`. Conferir as telas nos quatro idiomas em 480 px, porque os ícones alargam os botões.
+  3. **Fechamento.** Atualizar o `design.md` (seções 1, 5, 6 e 9, que ainda dizem "Tudo é redondo" e "Lucide"), os raios do `design-escuro.md` e a stack do `AGENTS.md`. Rodar `validate`, `test:e2e` e `perf -- open`.
+  - Sugestões para o que a F-02 não define, **ainda a confirmar com o usuário**: itens do menu, seletor segmentado, escolha de idioma e links de deck com raio 12, e a parte interna do seletor com 8; barra de baixo da janela estreita com 16; no botão de destaque, a seta continua e o círculo dela vira um quadrado de raio 8; botões das quatro notas com 12, no lugar de 24.
   - Pronto quando: o da F-02, com o painel e a revisão aprovados antes das outras telas.
 - **T-35 Arrastar e soltar áudio (F-03).** Regra: RN-35. Dados: nenhum formato novo.
   - Pronto quando: o da F-03.
