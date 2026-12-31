@@ -4,6 +4,7 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { type AudioDraft, audioChangeOf, audioNameOf } from '../../components/audio-change'
 import { AudioField } from '../../components/AudioField'
 import { Button } from '../../components/Button'
+import { AddIcon, SaveIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { TextArea } from '../../components/TextField'
 import { describeSaveFailure } from './messages'
@@ -86,7 +87,7 @@ export function CardForm({
       <AudioField current={currentAudio} draft={chosen} onChange={setChosen} onError={setMessage} />
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap items-center gap-3">
-        <Button type="submit" variant="primary" loading={saving}>
+        <Button type="submit" variant="primary" icon={original ? SaveIcon : AddIcon} loading={saving}>
           {original ? t.common.save : t.cards.create}
         </Button>
         <Button onClick={onClose}>{created > 0 ? t.common.close : t.common.cancel}</Button>

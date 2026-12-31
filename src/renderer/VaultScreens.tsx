@@ -1,6 +1,6 @@
-import { BookOpen, Headphones, House, Layers, Settings, WalletCards } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import type { ReviewDeck } from '../shared/ipc'
+import { DecksIcon, HomeIcon, ListeningIcon, ReviewIcon, SettingsIcon, StoriesIcon } from './components/icons'
 import { useTexts } from './components/language-store'
 import { Navigation } from './components/Navigation'
 import { leaveScreen } from './components/unsaved-changes'
@@ -37,38 +37,38 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
     <div className="mx-auto max-w-360 p-4 pb-26 sm:grid sm:grid-cols-[5rem_minmax(0,1fr)] sm:items-start sm:gap-5 sm:p-5 lg:grid-cols-[14.5rem_minmax(0,1fr)]">
       <Navigation
         items={[
-          { name: t.navigation.home, icon: House, active: screen.type === 'dashboard', onOpen: openDashboard },
+          { name: t.navigation.home, icon: HomeIcon, active: screen.type === 'dashboard', onOpen: openDashboard },
           {
             name: t.navigation.review,
-            icon: Layers,
+            icon: ReviewIcon,
             active: screen.type === 'review',
             // Recomeçar perderia o progresso e o desfazer da sessão aberta.
             onOpen: () => screen.type !== 'review' && startReview('today'),
           },
           {
             name: t.navigation.stories,
-            icon: BookOpen,
+            icon: StoriesIcon,
             active: screen.type === 'stories',
             onOpen: () => open({ type: 'stories' }),
           },
-          { name: t.navigation.decks, icon: WalletCards, active: screen.type === 'decks', onOpen: () => open({ type: 'decks' }) },
+          { name: t.navigation.decks, icon: DecksIcon, active: screen.type === 'decks', onOpen: () => open({ type: 'decks' }) },
           {
             name: t.navigation.listening,
-            icon: Headphones,
+            icon: ListeningIcon,
             active: screen.type === 'listening',
             onOpen: () => open({ type: 'listening' }),
           },
         ]}
         footerItem={{
           name: t.navigation.settings,
-          icon: Settings,
+          icon: SettingsIcon,
           active: screen.type === 'settings',
           onOpen: () => open({ type: 'settings' }),
         }}
       >
         {switcher}
       </Navigation>
-      <main className="flex min-w-0 flex-col gap-7 sm:px-1 sm:pt-3 sm:pb-5">
+      <main className="flex min-w-0 flex-col gap-5 sm:px-1 sm:pt-3 sm:pb-5">
         {children}
         {screen.type === 'dashboard' && (
           <DashboardScreen

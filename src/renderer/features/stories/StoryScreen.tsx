@@ -1,4 +1,3 @@
-import { AArrowDown, AArrowUp, ArrowLeft, Pencil, StickyNote, Trash2 } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { StoryDetails, StoryStatusChange, StudyStoryOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
@@ -7,6 +6,17 @@ import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { IconButton } from '../../components/IconButton'
+import {
+  BackIcon,
+  DeleteIcon,
+  EditIcon,
+  FinishIcon,
+  LargerFontIcon,
+  NotesIcon,
+  ReopenIcon,
+  RereadIcon,
+  SmallerFontIcon,
+} from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { Tag } from '../../components/Tag'
 import { leaveScreen } from '../../components/unsaved-changes'
@@ -145,21 +155,21 @@ export function StoryScreen({
 
   return (
     <>
-      <header className="flex flex-wrap items-center gap-3">
-        <IconButton icon={ArrowLeft} label={t.stories.back} onClick={() => leaveScreen(onClose)} />
+      <header className="flex flex-wrap items-center gap-3 pb-2">
+        <IconButton icon={BackIcon} label={t.stories.back} onClick={() => leaveScreen(onClose)} />
         {story && (
           <>
             <h1 className="min-w-0 flex-1 basis-48 break-words">{story.title}</h1>
             <div className="flex flex-wrap items-center gap-3">
               <IconButton
-                icon={AArrowDown}
+                icon={SmallerFontIcon}
                 label={t.reading.smallerFont}
                 title={`${t.reading.smallerFont} (Ctrl -)`}
                 disabled={fontSize?.canDecrease === false}
                 onClick={() => changeFont('decrease')}
               />
               <IconButton
-                icon={AArrowUp}
+                icon={LargerFontIcon}
                 label={t.reading.largerFont}
                 title={`${t.reading.largerFont} (Ctrl +)`}
                 disabled={fontSize?.canIncrease === false}
@@ -167,7 +177,7 @@ export function StoryScreen({
               />
               <span className="relative inline-flex">
                 <IconButton
-                  icon={StickyNote}
+                  icon={NotesIcon}
                   label={notes.visible ? t.reading.hideNotes : showNotesLabel}
                   onClick={toggleNotes}
                 />
@@ -178,8 +188,8 @@ export function StoryScreen({
                   />
                 )}
               </span>
-              <IconButton icon={Pencil} label={t.stories.edit} onClick={() => leaveScreen(() => onEdit(story))} />
-              <IconButton icon={Trash2} label={t.stories.delete} onClick={() => openDialog('delete', story)} />
+              <IconButton icon={EditIcon} label={t.stories.edit} onClick={() => leaveScreen(() => onEdit(story))} />
+              <IconButton icon={DeleteIcon} label={t.stories.delete} onClick={() => openDialog('delete', story)} />
             </div>
           </>
         )}
@@ -206,10 +216,12 @@ export function StoryScreen({
               )}
               {story.status === 'finished' && (
                 <div className="flex flex-wrap gap-3">
-                  <Button variant="quiet" onClick={() => changeStatus(story, 'reopen')}>
+                  <Button variant="quiet" icon={ReopenIcon} onClick={() => changeStatus(story, 'reopen')}>
                     {t.reading.reopen}
                   </Button>
-                  <Button onClick={() => changeStatus(story, 'reread')}>{t.reading.reread}</Button>
+                  <Button icon={RereadIcon} onClick={() => changeStatus(story, 'reread')}>
+                    {t.reading.reread}
+                  </Button>
                 </div>
               )}
             </div>
@@ -222,7 +234,7 @@ export function StoryScreen({
             notesRef={notesRef}
             onDraftChange={setStickyDraft}
           >
-            <ol aria-label={t.reading.parts} className="flex flex-col gap-4">
+            <ol aria-label={t.reading.parts} className="flex flex-col gap-5">
               {story.parts.map((part, index) => {
                 const current = story.status === 'reading' && index === story.currentPart
                 return (
@@ -252,13 +264,15 @@ export function StoryScreen({
                 {story.status === 'reading' && story.currentPart === null && (
                   <>
                     <p role="status">{t.reading.finishInvite}</p>
-                    <Button variant="highlight" onClick={() => changeStatus(story, 'finish')}>
+                    <Button variant="highlight" icon={FinishIcon} onClick={() => changeStatus(story, 'finish')}>
                       {t.reading.finish}
                     </Button>
                   </>
                 )}
                 {story.status === 'reading' && story.currentPart !== null && (
-                  <Button onClick={() => openDialog('finish', story)}>{t.reading.finish}</Button>
+                  <Button icon={FinishIcon} onClick={() => openDialog('finish', story)}>
+                    {t.reading.finish}
+                  </Button>
                 )}
                 <AlertMessage>{failureAt('end')}</AlertMessage>
               </section>

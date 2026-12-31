@@ -1,5 +1,6 @@
 import { Button } from './Button'
 import { Dialog } from './Dialog'
+import { LeaveIcon } from './icons'
 import { useTexts } from './language-store'
 import { useUnsavedChanges } from './unsaved-changes'
 
@@ -25,7 +26,7 @@ export function UnsavedChangesDialog() {
           <Button autoFocus onClick={stay}>
             {t.unsaved.stay}
           </Button>
-          <Button variant="primary" onClick={leave}>
+          <Button variant="primary" icon={LeaveIcon} onClick={leave}>
             {t.unsaved.leave}
           </Button>
         </div>

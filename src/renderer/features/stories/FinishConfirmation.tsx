@@ -1,5 +1,6 @@
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { FinishIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 
 /** RN-04: concluir com partes por ler pede confirmação. */
@@ -22,7 +23,7 @@ export function FinishConfirmation({
           <Button autoFocus onClick={onCancel}>
             {t.common.cancel}
           </Button>
-          <Button variant="primary" onClick={onConfirm}>
+          <Button variant="primary" icon={FinishIcon} onClick={onConfirm}>
             {t.reading.finish}
           </Button>
         </div>

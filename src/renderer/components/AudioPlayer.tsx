@@ -1,8 +1,8 @@
-import { Pause, Play } from 'lucide-react'
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import { audioUrl, claimPlayback, formatPlaybackTime, PLAYBACK_RATES, usePlaybackRate } from './audio-playback'
 import { AlertMessage } from './AlertMessage'
 import { IconButton } from './IconButton'
+import { PauseIcon, PlayIcon } from './icons'
 import { useTexts } from './language-store'
 
 const ARROW_STEP = 1
@@ -135,7 +135,7 @@ export function AudioPlayer({
       />
       <div className={`flex items-center gap-2 rounded-full p-2 transition-colors duration-200 sm:gap-4 sm:pr-3 ${pill}`}>
         <IconButton
-          icon={playing ? Pause : Play}
+          icon={playing ? PauseIcon : PlayIcon}
           label={playing ? t.audio.pause(label) : t.audio.play(label)}
           tone={button}
           onClick={togglePlay}

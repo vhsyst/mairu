@@ -1,9 +1,9 @@
-import { Trash2 } from 'lucide-react'
 import { type Ref, useState } from 'react'
 import type { HighlightDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { describeBlockedDeletion } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
+import { DeleteIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { describePlace } from './messages'
 
@@ -84,7 +84,7 @@ export function HighlightList({
                   <div className="flex min-h-14 items-center gap-1 py-2 pl-3">
                     <div className="flex min-w-0 flex-1 flex-col gap-1">{text}</div>
                     <IconButton
-                      icon={Trash2}
+                      icon={DeleteIcon}
                       tone="quiet"
                       title={t.notes.removeHighlight}
                       label={t.notes.removeHighlightOf(quote)}

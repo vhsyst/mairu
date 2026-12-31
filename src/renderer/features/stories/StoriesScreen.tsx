@@ -1,9 +1,9 @@
-import { Plus } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
 import type { StoryDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { EmptyState } from '../../components/EmptyState'
+import { AddIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { BrowseScreen } from '../decks/BrowseScreen'
 import { useVaultData } from '../vaults/use-vault-data'
@@ -57,7 +57,7 @@ function StoryList({ onOpen, onCreate }: { onOpen: (id: string) => void; onCreat
   const t = useTexts()
   const stories = useVaultData(loadStories)
   const newStory = (
-    <Button variant="primary" icon={Plus} onClick={onCreate}>
+    <Button variant="primary" icon={AddIcon} onClick={onCreate}>
       {t.stories.new}
     </Button>
   )

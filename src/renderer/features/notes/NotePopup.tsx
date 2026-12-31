@@ -1,4 +1,3 @@
-import { Pencil, Plus, Trash2, X } from 'lucide-react'
 import { type FormEvent, useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import type { HighlightDetails, SaveNoteOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
@@ -6,6 +5,7 @@ import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { describeBlockedDeletion } from '../../components/failure-messages'
 import { IconButton } from '../../components/IconButton'
+import { AddIcon, CloseIcon, DeleteIcon, EditIcon, SaveIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { TextArea } from '../../components/TextField'
@@ -142,7 +142,7 @@ export function NotePopup({
         <div className="flex flex-col gap-3">
           <div className="flex items-center justify-between gap-3">
             <p className="font-semibold">{highlight ? t.notes.note : t.notes.newHighlight}</p>
-            <IconButton icon={X} tone="inverse" label={isEditing ? t.common.cancel : t.common.close} onClick={cancel} />
+            <IconButton icon={CloseIcon} tone="inverse" label={isEditing ? t.common.cancel : t.common.close} onClick={cancel} />
           </div>
           {highlight && !highlight.range && (
             <blockquote className="line-clamp-4 border-l-4 border-line-inverse pl-3 text-sm break-words">
@@ -160,7 +160,7 @@ export function NotePopup({
               />
               <AlertMessage>{message}</AlertMessage>
               <div>
-                <Button type="submit" variant="inverse" loading={busy}>
+                <Button type="submit" variant="inverse" icon={SaveIcon} loading={busy}>
                   {t.common.save}
                 </Button>
               </div>
@@ -176,14 +176,14 @@ export function NotePopup({
               <AlertMessage>{message}</AlertMessage>
               <div className="flex gap-3">
                 <IconButton
-                  icon={highlight.note ? Pencil : Plus}
+                  icon={highlight.note ? EditIcon : AddIcon}
                   tone="inverse"
                   label={highlight.note ? t.notes.editNote : t.notes.addNote}
                   disabled={busy}
                   onClick={() => startEditing(highlight)}
                 />
                 <IconButton
-                  icon={Trash2}
+                  icon={DeleteIcon}
                   tone="inverse"
                   label={t.notes.removeHighlight}
                   disabled={busy}

@@ -33,6 +33,7 @@
   "devDependencies": {
     "@fontsource-variable/figtree": "6.0.0",
     "@fontsource/lemonada": "6.0.1",
+    "@phosphor-icons/react": "2.1.10",
     "@playwright/test": "1.66.1",
     "@tailwindcss/vite": "4.3.5",
     "@types/better-sqlite3": "9.6.0",
@@ -45,7 +46,6 @@
     "electron-vite": "6.0.0",
     "eslint": "10.17.0",
     "eslint-plugin-boundaries": "7.4.5",
-    "lucide-react": "1.96.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-markdown": "10.1.0",

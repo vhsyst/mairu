@@ -1,5 +1,5 @@
-import { ArrowUpRight, LoaderCircle, type LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import { GoIcon, type Icon, LoadingIcon } from './icons'
 
 const CIRCLED = 'group h-12 pr-6 pl-1.5'
 const VARIANTS = {
@@ -24,38 +24,40 @@ const DISABLED =
 
 export function Button({
   variant = 'secondary',
-  icon: Icon,
+  icon: ButtonIcon,
   loading = false,
   disabled,
   children,
   ...props
 }: Omit<ComponentProps<'button'>, 'className'> & {
   variant?: keyof typeof VARIANTS
-  icon?: LucideIcon
+  /** Nos botões de destaque, entra no lugar da seta. */
+  icon?: Icon
   /** Não aceita outro clique, mas continua com a aparência normal. */
   loading?: boolean
 }) {
   const circle = CIRCLES[variant]
+  const SquareIcon = ButtonIcon ?? GoIcon
   return (
     <button
       type="button"
       {...props}
       disabled={disabled || loading}
       aria-busy={loading || undefined}
-      className={`springy relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-full font-semibold whitespace-nowrap enabled:hover:scale-103 ${VARIANTS[variant]} ${loading ? '' : DISABLED}`}
+      className={`springy relative inline-flex shrink-0 items-center justify-center gap-2.5 rounded-control font-semibold whitespace-nowrap enabled:hover:scale-103 ${VARIANTS[variant]} ${loading ? '' : DISABLED}`}
     >
       <span className={`inline-flex items-center gap-2.5 ${loading ? 'animate-late-out' : ''}`}>
         {circle && (
-          <span className={`springy grid size-9 place-items-center rounded-full group-hover:rotate-45 ${circle}`}>
-            <ArrowUpRight size={20} strokeWidth={1.75} aria-hidden="true" />
+          <span className={`springy grid size-9 place-items-center rounded-inner ${ButtonIcon ? '' : 'group-hover:rotate-45'} ${circle}`}>
+            <SquareIcon size={20} aria-hidden="true" />
           </span>
         )}
-        {Icon && <Icon size={20} strokeWidth={1.75} aria-hidden="true" />}
+        {!circle && ButtonIcon && <ButtonIcon size={20} aria-hidden="true" />}
         {children}
       </span>
       {loading && (
         <span className="animate-late-in absolute">
-          <LoaderCircle size={20} strokeWidth={1.75} aria-hidden="true" className="animate-spin" />
+          <LoadingIcon size={20} aria-hidden="true" className="animate-spin" />
         </span>
       )}
     </button>

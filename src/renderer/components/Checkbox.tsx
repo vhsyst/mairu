@@ -1,4 +1,4 @@
-import { Check } from 'lucide-react'
+import { CheckIcon } from './icons'
 
 /** `label` é o texto ao lado. `name`, se houver, é o nome completo lido pelo leitor de tela. */
 export function Checkbox({
@@ -22,9 +22,9 @@ export function Checkbox({
           onChange={(event) => onChange(event.target.checked)}
           className="peer absolute inset-0 cursor-pointer appearance-none rounded-check border-2 border-line-strong bg-surface transition-colors duration-200 group-hover:border-accent checked:border-accent checked:bg-accent"
         />
-        <Check
+        <CheckIcon
           size={18}
-          strokeWidth={3}
+          weight="bold"
           aria-hidden="true"
           className="pointer-events-none relative scale-0 text-on-accent transition-[scale] duration-360 ease-spring peer-checked:scale-100"
         />

@@ -1,6 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { AddIcon, OpenFolderIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { TextField } from '../../components/TextField'
 
@@ -48,14 +49,16 @@ export function CreateVaultForm({ onCancel }: { onCancel: () => void }) {
         aria-invalid={message !== '' && name.trim() === ''}
       />
       <div className="flex flex-col items-start gap-2">
-        <Button onClick={chooseFolder}>{t.vaults.chooseFolder}</Button>
+        <Button icon={OpenFolderIcon} onClick={chooseFolder}>
+          {t.vaults.chooseFolder}
+        </Button>
         <p className="text-caption wrap-anywhere text-ink-2">
           {folder ?? t.vaults.folderHint}
         </p>
       </div>
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="primary" loading={saving}>
+        <Button type="submit" variant="primary" icon={AddIcon} loading={saving}>
           {t.common.create}
         </Button>
         <Button onClick={onCancel}>{t.common.cancel}</Button>

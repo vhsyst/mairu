@@ -8,7 +8,7 @@ export function TextField({ label, ...props }: Omit<ComponentProps<'input'>, 'cl
   return (
     <label className={LABEL}>
       {label}
-      <input {...props} className={`h-13 rounded-full ${FIELD}`} />
+      <input {...props} className={`h-13 rounded-control ${FIELD}`} />
     </label>
   )
 }

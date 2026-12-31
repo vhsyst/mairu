@@ -40,7 +40,7 @@ Ficam em `.ai/skills/<nome>/SKILL.md`. Antes de executar uma, leia o arquivo int
 
 ## Stack
 
-Electron 45, electron-vite 6, TypeScript estrito, React 19, Tailwind 4, Zustand 5, better-sqlite3 13, ts-fsrs 6, react-markdown 10, Vitest 5, Playwright, electron-builder 26. Node 24 ou superior.
+Electron 45, electron-vite 6, TypeScript estrito, React 19, Tailwind 4, Zustand 5, better-sqlite3 13, ts-fsrs 6, react-markdown 10, Phosphor Icons 2, Vitest 5, Playwright, electron-builder 26. Node 24 ou superior.
 
 Não adicione dependências sem explicar o motivo.
 

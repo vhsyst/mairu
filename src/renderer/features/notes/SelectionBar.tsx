@@ -1,5 +1,6 @@
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { AnnotateIcon, HighlightIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { FloatingBox } from './FloatingBox'
 
@@ -29,10 +30,10 @@ export function SelectionBar({
       className="w-max rounded-card bg-surface p-2 text-ink"
     >
       <div className="flex gap-1">
-        <Button variant="primary" loading={saving} onClick={onHighlight}>
+        <Button variant="primary" icon={HighlightIcon} loading={saving} onClick={onHighlight}>
           {t.notes.highlight}
         </Button>
-        <Button variant="quiet" disabled={saving} onClick={onAnnotate}>
+        <Button variant="quiet" icon={AnnotateIcon} disabled={saving} onClick={onAnnotate}>
           {t.notes.annotate}
         </Button>
       </div>

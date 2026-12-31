@@ -1,5 +1,6 @@
 import { type FormEvent, useState } from 'react'
 import { Button } from '../../components/Button'
+import { AddIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { TextArea } from '../../components/TextField'
 import { splitText } from './split-text'
@@ -29,7 +30,7 @@ export function SplitTextForm({ onSplit, onCancel }: { onSplit: (parts: string[]
         {parts.length === 0 ? t.editor.splitHint : t.editor.splitResult(parts.length)}
       </p>
       <div className="flex flex-wrap gap-3">
-        <Button type="submit" variant="primary" disabled={parts.length === 0}>
+        <Button type="submit" variant="primary" icon={AddIcon} disabled={parts.length === 0}>
           {t.editor.splitConfirm}
         </Button>
         <Button onClick={onCancel}>{t.common.cancel}</Button>

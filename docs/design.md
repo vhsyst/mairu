@@ -7,13 +7,13 @@ Fonte única das decisões visuais. Vale para todas as telas, inclusive as que a
 - **Marca:** `docs/design/marca/`, com a logo e a mascote oficiais e os ícones do app
 - **Inspiração:** `docs/design/referencias/`, só no computador do autor, fora do git. São de outros apps e em preto e branco: copie as formas e o espaço, não as cores nem o conteúdo.
 
-A prévia mostra aparência e movimento com dados de exemplo. "Componentes", "Fim da revisão" e "Tela inicial" estão no menu dela só para navegar: não são itens do menu do app. Não copie o HTML dela para o app: recrie em React, com componentes. Se a prévia e este arquivo divergirem, vale este arquivo. As regras de `docs/planejamento.md` valem mais que os dois.
+A prévia mostra aparência e movimento com dados de exemplo. "Componentes", "Fim da revisão" e "Tela inicial" estão no menu dela só para navegar: não são itens do menu do app. Não copie o HTML dela para o app: recrie em React, com componentes. A prévia e as imagens das telas são de antes da T-34, com cantos mais redondos, outros ícones e outros espaços. Se elas e este arquivo divergirem, vale este arquivo. As regras de `docs/planejamento.md` valem mais que os dois.
 
 ## 1. Direção
 
-Painéis brancos e muito arredondados flutuam sobre um lilás bem claro. Em cada tela, **um único bloco roxo** concentra a atenção. Os números são grandes, os textos são curtos, tudo responde ao toque com movimento e a Mairú, a vaquinha, dá as boas-vindas.
+Painéis brancos de cantos suaves flutuam sobre um lilás bem claro. Em cada tela, **um único bloco roxo** concentra a atenção. Os números são grandes, os textos são curtos, tudo responde ao toque com movimento e a Mairú, a vaquinha, dá as boas-vindas.
 
-1. **Tudo é redondo.** Botões, campos e etiquetas são pílulas. Cards têm cantos de 32 px.
+1. **Cantos suaves, e só o principal é bem redondo.** O flashcard e o bloco de destaque têm 28 px. Cards têm 16, e botões e campos, 12. Pílula e círculo ficam para etiquetas, player, progresso e botões só com ícone.
 2. **Roxo é ação e destaque.** Botão principal, item ativo e o bloco de destaque. Se tudo é roxo, nada se destaca.
 3. **Amarelo é marca-texto.** Só marca um lugar: o grifo e a parte em que você está. Fora disso, aparece apenas na mascote, na logo e em uma linha da pilha do "Deck do dia".
 4. **Tamanho cria hierarquia.** Um número de 88 px ao lado de um texto de 16 px, em vez de muitos tamanhos parecidos.
@@ -116,31 +116,37 @@ Escala: **4, 8, 12, 16, 20, 24, 28, 32, 40, 48**. Não use valores fora dela.
 | Onde | Valor |
 |---|---|
 | Margem da janela | 20 (16 abaixo de 680) |
-| Entre cards | 20 |
-| Dentro do card | 28 (32 no destaque e na leitura, 22 abaixo de 680) |
+| Entre cards ou blocos, lado a lado ou empilhados | 20 |
+| Dentro do card e do diálogo | 28 (20 abaixo de 680) |
 | Cabeçalho da tela até o conteúdo | 28 |
-| Entre seções da tela | 40 |
+| Acima do título de uma seção sem card, como "Outras histórias" | 28, e 20 dele até os cards |
 | Título do card até o conteúdo | 20 |
-| Título até o texto de apoio | 6 a 8 |
+| Título até o texto de apoio | 6 |
 | Label até o campo | 8 |
 | Entre campos | 20 |
 | Entre botões | 12 |
 | Ícone até o texto | 10 a 12 |
 
-Use `gap` no elemento pai em vez de `margin` nos filhos.
+O flashcard é a exceção: 32 por dentro, e 24 abaixo de 680.
+
+Use `gap` no elemento pai em vez de `margin` nos filhos. As telas usam `gap-5`, e o cabeçalho soma `pb-2` para chegar aos 28. A distância é a que se vê: um botão mais alto que o título não pode aumentá-la.
 
 ## 5. Bordas, cantos e sombras
 
 | Elemento | Raio |
 |---|---|
-| Botão, campo de uma linha, etiqueta, player, barra de progresso | total (999) |
-| Flashcard | 40 |
-| Janela de diálogo | 36 |
-| Card e barra lateral | 32 |
-| Post-it, popup, área de texto, botão de nota | 24 |
-| Quadro pequeno dentro de um card | 16 a 20 |
-| Barra de gráfico | 12 |
-| Checkbox | 8 |
+| Flashcard e bloco de destaque | 28 |
+| Janela de diálogo | 20 |
+| Card, barra lateral e barra de baixo | 16 |
+| Botão com texto, campo de uma linha, item do menu, controle segmentado, escolha de idioma, link de deck ou história, botão de nota | 12 |
+| Post-it, popup, área de texto, aviso | 12 |
+| Quadro pequeno dentro de um card, linha de lista | 10 |
+| Dentro de um botão, item do menu ou controle segmentado | 8 |
+| Barra de gráfico e checkbox | 6 |
+| Botão só com ícone, etiqueta, player, barra de progresso | total (999) |
+
+Use só os nomes da seção 9, como `rounded-card`. `tests/screen-design.test.ts` recusa qualquer outro.
+
 
 - Um elemento interno nunca tem raio maior que o do card que o contém. Pílulas são a exceção.
 - Cards não têm borda: o tom já os separa do fundo.
@@ -153,12 +159,12 @@ Use `gap` no elemento pai em vez de `margin` nos filhos.
 
 ### Botões
 
-Altura 48, lados 24, pílula, peso 600. Pequeno: altura 40, lados 18, texto 15.
+Altura 48, lados 24, raio 12, peso 600.
 
 | Tipo | Aparência | Quando |
 |---|---|---|
-| Destaque | `accent`, com círculo claro de 36 px e ícone à esquerda | A ação principal da tela ou do card |
-| Primário | `accent`, sem círculo | Confirmar em formulário e diálogo |
+| Destaque | `accent`, com quadro claro de 36 px e raio 8 à esquerda. Nele vai a seta, ou o ícone da ação ao criar, salvar ou concluir | A ação principal da tela ou do card |
+| Primário | `accent`, sem o quadro | Confirmar em formulário e diálogo |
 | Secundário | Sem fundo, texto e borda 1,5 px `accent`. No hover, inverte | Ação alternativa |
 | Discreto | Só texto, em `accent`. No hover, fundo `soft` | Ação de baixa importância |
 | Ícone | Círculo de 48 (40 em espaço pequeno), sempre com nome acessível | Fechar, voltar, editar |
@@ -177,8 +183,8 @@ Um só botão de destaque por card. Ação destrutiva usa o verbo ("Excluir deck
 
 ### Campos
 
-- Altura 52, pílula, lados 22, texto 16, fundo `surface`, borda 1,5 px `line-strong`.
-- Área de texto: altura mínima 108, raio 24, espaço interno 16 e 22.
+- Altura 52, raio 12, lados 22, texto 16, fundo `surface`, borda 1,5 px `line-strong`.
+- Área de texto: altura mínima 108, raio 12, espaço interno 16 e 22.
 - **Label sempre visível acima**, 14/600, a 8 px. O placeholder só dá exemplo.
 - Hover: borda `accent`. Foco: borda `accent` de 2,5 px e halo de 4 px com 22% de `accent`.
 - Erro: borda `ink` de 2 px e, abaixo, ícone com texto que diz como corrigir ("Digite só números, como 45.").
@@ -186,8 +192,8 @@ Um só botão de destaque por card. Ação destrutiva usa o verbo ("Excluir deck
 
 ### Seleção
 
-- **Controle segmentado:** trilho `soft` em pílula, 4 px de espaço interno, opções com 44 de altura, a ativa em `accent`. Serve para semana e mês e para a compreensão de 1 a 5.
-- **Checkbox:** 26 px, raio 8. Ao marcar, preenche com `accent` e o sinal cresce.
+- **Controle segmentado:** trilho `soft` de raio 12, 4 px de espaço interno, opções com 44 de altura e raio 8, a ativa em `accent`. Serve para semana e mês e para a compreensão de 1 a 5.
+- **Checkbox:** 26 px, raio 6. Ao marcar, preenche com `accent` e o sinal cresce.
 - **Etiqueta:** altura 30, lados 12, texto 13/600. Em andamento é `accent`, "Você está aqui" é `mark`, não iniciada só tem borda, concluída tem ícone de visto.
 
 ### Cards
@@ -206,10 +212,10 @@ Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A 
 
 ### Diálogo, popup e listas
 
-- **Diálogo:** até 480 px de largura, raio 36, espaço interno 32, fundo `rgb(30 8 70 / .55)`. `Esc` fecha e o foco volta para onde estava.
-- **Popup de nota:** 260 px, `inverse`, raio 24, ao lado do trecho grifado e sempre dentro da janela.
-- **Lista:** linhas de pelo menos 56 px, com raio 20 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.
-- **Barra de seleção:** pílula `surface` acima do texto selecionado, com "Grifar" (principal) e "Grifar e anotar". Abaixo dele, se não couber. Uma seleção que passa de uma parte não a mostra.
+- **Diálogo:** até 480 px de largura, raio 20, espaço interno 28, fundo `rgb(30 8 70 / .55)`. `Esc` fecha e o foco volta para onde estava.
+- **Popup de nota:** 260 px, `inverse`, raio 12, ao lado do trecho grifado e sempre dentro da janela.
+- **Lista:** linhas de pelo menos 56 px, com raio 10 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.
+- **Barra de seleção:** card `surface` acima do texto selecionado, com "Grifar" (principal) e "Grifar e anotar". Abaixo dele, se não couber. Uma seleção que passa de uma parte não a mostra.
 - **Grifo:** fundo `mark`, texto `on-mark`, com cantos retos, porque a CSS Custom Highlight API não aceita raio. Com a nota aberta, fica `ink` com texto `surface`.
 - **Vazio:** a cabeça da vaquinha, uma frase em Lemonada, uma linha de apoio e um botão para começar.
 
@@ -243,7 +249,11 @@ A vaquinha é arte oficial, desenhada à mão, e é **só a cabeça, parada**. N
 
 ### Ícones
 
-Lucide, traço 1,75, tamanho 20. Não misture famílias nem use emoji como ícone.
+Phosphor (`@phosphor-icons/react`), tamanho 20. Não misture famílias nem use emoji como ícone.
+
+- Peso `regular` nos botões, `fill` no item ativo do menu, `duotone` em destaques e telas vazias, e `bold` no sinal do checkbox.
+- Todo botão de ação com texto tem um ícone à esquerda, com `aria-hidden`. "Cancelar" e as quatro notas da revisão ficam sem.
+- `src/renderer/components/icons.ts` liga cada ação ao seu ícone e é o único arquivo que importa a biblioteca. Uma ação nova entra ali.
 
 ## 7. Layout e telas
 
@@ -251,15 +261,15 @@ Lucide, traço 1,75, tamanho 20. Não misture famílias nem use emoji como ícon
 |---|---|---|
 | Acima de 1080 | Barra lateral flutuante de 232, com ícone e nome | Grade de 12 colunas, até 1440 no total |
 | 680 a 1080 | Barra lateral de 80, só ícones | Blocos principais em largura total |
-| 480 a 680 | Barra em pílula, fixa embaixo | Uma coluna |
+| 480 a 680 | Barra de raio 16, fixa embaixo | Uma coluna |
 
 A barra lateral traz a logo, Início, Revisar, Histórias, Decks e MAR. No rodapé fica o vault aberto, que abre a troca de vault, e, acima dele, Ajustes, com a escolha do tema e do idioma, as cópias de segurança e os arquivos com problema. Em janela baixa, a barra lateral rola. Mostre apenas o que já existe no app. A moldura da janela continua a do sistema.
 
 - **Painel:** no topo, ao lado de "Registrar sessão de MAR", o botão de sol ou lua troca o tema. O deck do dia é o bloco `inverse`, com número de 88 px, manchas, uma pilha de três cards à direita e "Revisar agora". Ao lado, a história atual com o progresso em segmentos, um por parte: lida em `accent`, atual em `mark`, as outras em `soft`. Acima deles, "Rever hoje" (só se houver cards). Abaixo, o resumo da semana e até 6 das demais histórias, com as concluídas no fim em `soft` e "Ver todas" quando há mais.
-- **Arquivos com problema:** no painel, abaixo do título e só quando houver algum, um aviso `surface` com borda `ink` de 2 px, a quantidade e "Ver problemas", que abre Ajustes já no card. Em Ajustes, o último card lista os 20 primeiros em quadros `soft` de raio 24, com caminho, motivo, o que fazer e "Abrir local", e "Mostrar todos" se houver mais. No fim do card, "Refazer o índice" mostra o andamento e o resultado.
-- **Pilha do "Deck do dia":** decorativa, feita em CSS e sem vaquinha. Três cards de 148 px de largura, proporção 7:9, raio 24, a 80 px da borda e centrados na altura: `line-inverse` a 15 graus, `on-inverse-2` a 6 e `on-inverse` a -4. O da frente tem três linhas, a do meio em `mark`. No hover do bloco, eles se abrem em leque. Abaixo de 680: 98 px, no canto de baixo. Ela diminui antes de encostar no texto, some se não houver cards para revisar e usa `aria-hidden`.
+- **Arquivos com problema:** no painel, abaixo do título e só quando houver algum, um aviso `surface` com borda `ink` de 2 px, a quantidade e "Ver problemas", que abre Ajustes já no card. Em Ajustes, o último card lista os 20 primeiros em quadros `soft` de raio 12, com caminho, motivo, o que fazer e "Abrir local", e "Mostrar todos" se houver mais. No fim do card, "Refazer o índice" mostra o andamento e o resultado.
+- **Pilha do "Deck do dia":** decorativa, feita em CSS e sem vaquinha. Três cards de 148 px de largura, proporção 7:9, raio 12, a 80 px da borda e centrados na altura: `line-inverse` a 15 graus, `on-inverse-2` a 6 e `on-inverse` a -4. O da frente tem três linhas, a do meio em `mark`. No hover do bloco, eles se abrem em leque. Abaixo de 680: 98 px, no canto de baixo. Ela diminui antes de encostar no texto, some se não houver cards para revisar e usa `aria-hidden`.
 - **Revisão:** tela limpa, com o progresso no topo e o flashcard no centro, até 760 px. Atrás dele aparecem as bordas dos próximos. A frente é `surface` e o verso, `inverse` com manchas nos cantos. As quatro notas têm o mesmo peso visual e uma legenda: Pular "Não lembrei", Difícil "Lembrei com muito esforço", Moderado "Lembrei com algum esforço", Fácil "Lembrei na hora". Antes de virar, só Pular fica ativo (RN-17 e RN-18).
-- **História:** título, player geral e um card por parte. Lida é `soft` com o checkbox marcado. A atual tem contorno de 2 px `accent` e a etiqueta "Você está aqui". As que faltam ficam em `surface`. Acima das partes ficam o estado, o progresso em segmentos e "Começar", ou "Reabrir" e "Reler". "Concluir" fica depois da última. Os decks ligados ficam antes das partes, cada um com "Folhear": o flashcard da revisão, sem notas, com "Anterior" e "Próximo". As notas ficam em uma coluna de 260 px, que pode ser escondida pelo botão do topo. Até 1080 px, ela fica depois das partes e começa recolhida: o mesmo botão a abre e leva até ela. Com um post-it não salvo na coluna escondida, o botão ganha um ponto `accent`. Primeiro vêm os post-its, em quadros `soft` de raio 24, com "Novo post-it" no fim. Depois, ela lista os grifos na ordem do texto, com a parte e "Com nota", e abre a mesma nota que o clique no trecho: é o caminho do teclado. Um grifo cujo trecho sumiu aparece no fim: com nota, como "Trecho não encontrado"; sem nota, como "Sem lugar", com o botão de remover na linha.
+- **História:** título, player geral e um card por parte. Lida é `soft` com o checkbox marcado. A atual tem contorno de 2 px `accent` e a etiqueta "Você está aqui". As que faltam ficam em `surface`. Acima das partes ficam o estado, o progresso em segmentos e "Começar", ou "Reabrir" e "Reler". "Concluir" fica depois da última. Os decks ligados ficam antes das partes, cada um com "Folhear": o flashcard da revisão, sem notas, com "Anterior" e "Próximo". As notas ficam em uma coluna de 260 px, que pode ser escondida pelo botão do topo. Até 1080 px, ela fica depois das partes e começa recolhida: o mesmo botão a abre e leva até ela. Com um post-it não salvo na coluna escondida, o botão ganha um ponto `accent`. Primeiro vêm os post-its, em quadros `soft` de raio 12, com "Novo post-it" no fim. Depois, ela lista os grifos na ordem do texto, com a parte e "Com nota", e abre a mesma nota que o clique no trecho: é o caminho do teclado. Um grifo cujo trecho sumiu aparece no fim: com nota, como "Trecho não encontrado"; sem nota, como "Sem lugar", com o botão de remover na linha.
 - **Histórias:** grade de cards como a dos decks, com título, estado e progresso em segmentos. As em andamento vêm primeiro e as concluídas no fim, em `soft`. "Nova história" fica no topo.
 - **Editor de história:** título e áudio geral em um card, e um card por parte, com texto, prévia, áudio e os botões de subir, descer e excluir. "Adicionar parte" e "Dividir um texto" ficam depois da última. Salvar e Cancelar ficam sempre à vista, no fim da janela. Sair com mudanças não salvas pede confirmação. Excluir uma parte com grifos diz quantas notas viram post-its e quantos grifos ficam sem lugar, mesmo se o texto dela já estiver em branco.
 - **Decks:** grade de cards com nome, quantidade e histórias ligadas. Dentro do deck, lista com frente e verso.
@@ -337,13 +347,16 @@ O virar e o responder são os momentos mais repetidos do app: capriche neles pri
 @theme {
   --font-display: "Lemonada", "Figtree Variable", system-ui, sans-serif;
   --font-sans: "Figtree Variable", system-ui, sans-serif;
-  --radius-check: 8px;
-  --radius-bar: 12px;
-  --radius-tile: 20px;
-  --radius-note: 24px;
-  --radius-card: 32px;
-  --radius-dialog: 36px;
-  --radius-flashcard: 40px;
+  --radius-check: 6px;
+  --radius-bar: 6px;
+  --radius-inner: 8px;
+  --radius-tile: 10px;
+  --radius-note: 12px;
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-dialog: 20px;
+  --radius-feature: 28px;
+  --radius-flashcard: 28px;
   --shadow-rest: 0 1px 2px rgb(46 15 102 / .05), 0 8px 24px rgb(46 15 102 / .07);
   --shadow-raised: 0 2px 4px rgb(46 15 102 / .08), 0 20px 48px rgb(46 15 102 / .20);
   --ease-smooth: cubic-bezier(.2, .8, .2, 1);

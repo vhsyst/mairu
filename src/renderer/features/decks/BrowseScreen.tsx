@@ -1,9 +1,9 @@
-import { ArrowLeft, ArrowRight, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AlertMessage } from '../../components/AlertMessage'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { Button } from '../../components/Button'
 import { IconButton } from '../../components/IconButton'
+import { BackIcon, CloseIcon, NextIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { ReviewCard } from '../review/ReviewCard'
 import { useVaultData } from '../vaults/use-vault-data'
@@ -64,9 +64,9 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
   }, [])
 
   return (
-    <div className="mx-auto flex w-full max-w-190 flex-col gap-7 pb-10">
-      <header className="flex items-center gap-3">
-        <IconButton icon={X} label={t.browse.back} onClick={onClose} />
+    <div className="mx-auto flex w-full max-w-190 flex-col gap-5 pb-10">
+      <header className="flex items-center gap-3 pb-2">
+        <IconButton icon={CloseIcon} label={t.browse.back} onClick={onClose} />
         {deck && <h1 className="min-w-0 flex-1 break-words">{deck.name}</h1>}
         {card && (
           <p className="shrink-0 text-ink-2 tabular-nums">
@@ -90,7 +90,7 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
           {card.audio && <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />}
           <div className="flex justify-between gap-3">
             <Button
-              icon={ArrowLeft}
+              icon={BackIcon}
               disabled={position === 0}
               aria-keyshortcuts="ArrowLeft"
               onClick={() => goTo(position - 1)}
@@ -98,7 +98,7 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
               {t.browse.previous}
             </Button>
             <Button
-              icon={ArrowRight}
+              icon={NextIcon}
               disabled={position === cards.length - 1}
               aria-keyshortcuts="ArrowRight"
               onClick={() => goTo(position + 1)}

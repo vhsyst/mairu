@@ -19,11 +19,11 @@ export function SegmentedControl<T extends string | number>({
   return (
     <fieldset className="min-w-0">
       <legend className="mb-2 text-sm font-semibold">{legend}</legend>
-      <div className="flex gap-1 rounded-full bg-soft p-1">
+      <div className="flex gap-1 rounded-control bg-soft p-1">
         {options.map((option) => (
           <label
             key={option}
-            className="relative grid h-11 min-w-11 flex-1 cursor-pointer place-items-center rounded-full font-semibold text-ink-2 transition-colors duration-200 hover:text-ink has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)"
+            className="relative grid h-11 min-w-11 flex-1 cursor-pointer place-items-center rounded-inner font-semibold text-ink-2 transition-colors duration-200 hover:text-ink has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)"
           >
             <input
               type="radio"

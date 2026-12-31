@@ -1,9 +1,9 @@
-import { Headphones } from 'lucide-react'
 import { useState } from 'react'
 import type { ReviewDeck } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { DecksIcon, ListeningIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { ListeningEntry } from '../listening/ListeningEntry'
 import { loadListening } from '../listening/load-listening'
@@ -49,11 +49,11 @@ export function DashboardScreen({
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-2">
         <h1>{t.dashboard.title}</h1>
         {/* Sem sair do painel (RF-43, RNF-14). */}
         <div className="flex items-center gap-3">
-          <Button variant="primary" icon={Headphones} disabled={!listening} onClick={() => setRegistering(true)}>
+          <Button variant="primary" icon={ListeningIcon} disabled={!listening} onClick={() => setRegistering(true)}>
             <span className="max-sm:sr-only">{t.listening.register}</span>
           </Button>
           <ThemeToggle />
@@ -85,11 +85,13 @@ export function DashboardScreen({
           aria-labelledby="decks-entry-title"
           className="animate-rise flex flex-wrap items-center justify-between gap-5 [--order:4] lg:col-span-full"
         >
-          <div>
+          <div className="flex flex-col gap-1.5">
             <h2 id="decks-entry-title">{t.decks.title}</h2>
             <p className="text-ink-2">{t.dashboard.decksDescription}</p>
           </div>
-          <Button onClick={onOpenDecks}>{t.dashboard.openDecks}</Button>
+          <Button icon={DecksIcon} onClick={onOpenDecks}>
+            {t.dashboard.openDecks}
+          </Button>
         </Card>
       </div>
       {registering && listening && (

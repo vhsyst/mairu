@@ -1,10 +1,10 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import type { StickyDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { IconButton } from '../../components/IconButton'
+import { AddIcon, DeleteIcon, EditIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { useVaultData } from '../vaults/use-vault-data'
@@ -101,13 +101,13 @@ export function StickyNotes({
                         if (button) editButtonsRef.current.set(sticky.id, button)
                         else editButtonsRef.current.delete(sticky.id)
                       }}
-                      icon={Pencil}
+                      icon={EditIcon}
                       tone="quiet"
                       label={t.notes.editSticky}
                       onClick={() => onEdit(sticky)}
                     />
                     <IconButton
-                      icon={Trash2}
+                      icon={DeleteIcon}
                       tone="quiet"
                       label={t.notes.deleteSticky}
                       onClick={() => setDeleting(sticky)}
@@ -132,7 +132,7 @@ export function StickyNotes({
         </div>
       ) : (
         <div>
-          <Button ref={newButtonRef} variant="quiet" icon={Plus} onClick={() => onEdit(null)}>
+          <Button ref={newButtonRef} variant="quiet" icon={AddIcon} onClick={() => onEdit(null)}>
             {t.notes.newSticky}
           </Button>
         </div>

@@ -1,9 +1,9 @@
-import { FolderOpen, Plus } from 'lucide-react'
 import { useState } from 'react'
 import type { VaultsState } from '../../../shared/ipc'
 import logo from '../../assets/mairu-logo-vertical-fundo-escuro.svg'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { AddIcon, OpenFolderIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { CreateVaultForm } from './CreateVaultForm'
 import { RecentVaultList } from './RecentVaultList'
@@ -34,10 +34,10 @@ export function HomeScreen({ state }: { state: VaultsState }) {
         ) : (
           <>
             <div className="flex flex-wrap gap-3">
-              <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
+              <Button variant="primary" icon={AddIcon} onClick={() => setCreating(true)}>
                 {t.vaults.create}
               </Button>
-              <Button icon={FolderOpen} onClick={() => window.mairu.vaults.openFolder()}>
+              <Button icon={OpenFolderIcon} onClick={() => window.mairu.vaults.openFolder()}>
                 {t.vaults.openFolder}
               </Button>
             </div>

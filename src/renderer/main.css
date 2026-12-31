@@ -111,13 +111,19 @@
   --text-stat--letter-spacing: -0.035em;
   --text-stat--font-weight: 600;
 
-  --radius-check: 8px;
-  --radius-bar: 12px;
-  --radius-tile: 20px;
-  --radius-note: 24px;
-  --radius-card: 32px;
-  --radius-dialog: 36px;
-  --radius-flashcard: 40px;
+  --radius-check: 6px;
+  --radius-bar: 6px;
+  /* Dentro de um botão, de um item do menu ou de um seletor. */
+  --radius-inner: 8px;
+  --radius-tile: 10px;
+  --radius-note: 12px;
+  /* Botões com texto, campos de uma linha, itens do menu e seletores. */
+  --radius-control: 12px;
+  --radius-card: 16px;
+  --radius-dialog: 20px;
+  /* O bloco de destaque e o flashcard, os únicos bem redondos. */
+  --radius-feature: 28px;
+  --radius-flashcard: 28px;
   --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: linear(
     0, 0.009, 0.035 2.1%, 0.141, 0.281 6.7%, 0.723 12.9%, 0.938 16.7%, 1.017, 1.077, 1.121, 1.149 24.3%, 1.159, 1.163,

@@ -1,6 +1,6 @@
-import { X } from 'lucide-react'
 import type { VaultSummary } from '../../../shared/ipc'
 import { IconButton } from '../../components/IconButton'
+import { CloseIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { leaveScreen } from '../../components/unsaved-changes'
 
@@ -19,7 +19,7 @@ export function RecentVaultList({ vaults }: { vaults: VaultSummary[] }) {
             <span className="block text-caption break-all text-ink-2">{path}</span>
           </button>
           <IconButton
-            icon={X}
+            icon={CloseIcon}
             label={t.vaults.removeRecent(name)}
             title={t.vaults.removeRecentHint}
             tone="quiet"

@@ -1,6 +1,7 @@
 import type { ListeningSummary, SessionDetails } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { ListeningIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { PeriodStats } from './PeriodStats'
 import { minutesByDay } from './week'
@@ -23,11 +24,13 @@ export function ListeningEntry({
       {data && (
         <>
           <div className="flex items-start justify-between gap-3">
-            <div>
+            <div className="flex flex-col gap-1.5">
               <h2 id="listening-entry-title">{t.listening.title}</h2>
               <p className="text-ink-2">{t.listening.week}</p>
             </div>
-            <Button onClick={onOpen}>{t.listening.open}</Button>
+            <Button icon={ListeningIcon} onClick={onOpen}>
+              {t.listening.open}
+            </Button>
           </div>
           <div className="grid gap-5 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-10">
             <PeriodStats period={data.summary.week} />

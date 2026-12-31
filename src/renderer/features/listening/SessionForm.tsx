@@ -3,6 +3,7 @@ import type { SessionDetails } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { SaveIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { SegmentedControl } from '../../components/SegmentedControl'
 import { TextArea, TextField } from '../../components/TextField'
@@ -109,7 +110,7 @@ export function SessionForm({
         />
         <AlertMessage>{message}</AlertMessage>
         <div className="flex flex-wrap gap-3">
-          <Button type="submit" variant="primary" loading={saving}>
+          <Button type="submit" variant="primary" icon={SaveIcon} loading={saving}>
             {original ? t.common.save : t.listening.confirm}
           </Button>
           <Button onClick={onClose}>{t.common.cancel}</Button>

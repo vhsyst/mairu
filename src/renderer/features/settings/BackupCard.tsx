@@ -1,8 +1,8 @@
-import { FolderOpen } from 'lucide-react'
 import { useState } from 'react'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { OpenFolderIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { useVaults } from '../vaults/vaults-store'
 import { BackupAlert } from './BackupAlert'
@@ -16,7 +16,7 @@ export function BackupCard() {
   const openFolder = async () => setFailed(!(await window.mairu.vaults.openBackupsFolder('current')))
 
   return (
-    <Card aria-labelledby="backup-title" className="animate-rise flex max-w-215 flex-col gap-6 [--order:1]">
+    <Card aria-labelledby="backup-title" className="animate-rise flex max-w-215 flex-col gap-5 [--order:1]">
       <div className="flex flex-col gap-1.5">
         <h2 id="backup-title">{t.backups.title}</h2>
         <p className="text-ink-2">
@@ -30,7 +30,7 @@ export function BackupCard() {
             {lastAt ? t.format.dateTime(new Date(lastAt)) : failure === null ? t.backups.first : t.backups.none}
           </span>
         </p>
-        <Button icon={FolderOpen} onClick={() => void openFolder()}>
+        <Button icon={OpenFolderIcon} onClick={() => void openFolder()}>
           {t.backups.openFolder}
         </Button>
       </div>

@@ -1,4 +1,3 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { ListeningSummary, PeriodSummary, SessionDetails } from '../../../shared/ipc'
@@ -9,6 +8,7 @@ import { DeleteConfirmation } from '../../components/DeleteConfirmation'
 import { ExternalLink } from '../../components/ExternalLink'
 import { EmptyState } from '../../components/EmptyState'
 import { IconButton } from '../../components/IconButton'
+import { DeleteIcon, EditIcon, ListeningIcon, ShowMoreIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Tag } from '../../components/Tag'
@@ -34,9 +34,9 @@ export function ListeningScreen() {
 
   return (
     <>
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-wrap items-center justify-between gap-3 pb-2">
         <h1>{t.listening.title}</h1>
-        <Button ref={registerRef} variant="primary" icon={Plus} disabled={!data} onClick={() => setAction({ type: 'create' })}>
+        <Button ref={registerRef} variant="primary" icon={ListeningIcon} disabled={!data} onClick={() => setAction({ type: 'create' })}>
           {t.listening.register}
         </Button>
       </header>
@@ -100,9 +100,9 @@ function PeriodBox({
     <Card
       aria-labelledby={id}
       tone={highlighted ? 'inverse' : 'surface'}
-      className={`animate-rise flex flex-col gap-7 ${highlighted ? '' : '[--order:1]'}`}
+      className={`animate-rise flex flex-col gap-5 ${highlighted ? '' : '[--order:1]'}`}
     >
-      <div>
+      <div className="flex flex-col gap-1.5">
         <h2 id={id}>{title}</h2>
         <p className={`text-caption ${highlighted ? 'text-on-inverse-2' : 'text-ink-2'}`}>
           {t.listening.period(period.start, period.end)}
@@ -123,7 +123,7 @@ function SessionList({ sessions, onAction }: { sessions: SessionDetails[]; onAct
     <>
       <Card aria-labelledby="sessions-title" className="animate-rise flex flex-col gap-5 [--order:2]">
         <h2 id="sessions-title">{t.listening.sessions}</h2>
-        <ol aria-label={t.listening.sessionList} className="-mx-3 -mb-3 flex flex-col gap-2">
+        <ol aria-label={t.listening.sessionList} className="-m-3 flex flex-col gap-2 sm:-mx-4">
           {sessions.slice(0, limit).map((session, index) => (
             <SessionItem key={session.id} session={session} position={index + 1} onAction={onAction} />
           ))}
@@ -131,7 +131,7 @@ function SessionList({ sessions, onAction }: { sessions: SessionDetails[]; onAct
       </Card>
       {sessions.length > limit && (
         <div className="text-center">
-          <Button onClick={() => setLimit(limit + PAGE)}>
+          <Button icon={ShowMoreIcon} onClick={() => setLimit(limit + PAGE)}>
             {t.common.showMore(t.listening.count(sessions.length - limit))}
           </Button>
         </div>
@@ -167,13 +167,13 @@ function SessionItem({
       </div>
       <div className="flex shrink-0 gap-1">
         <IconButton
-          icon={Pencil}
+          icon={EditIcon}
           label={t.listening.editAt(position)}
           tone="quiet"
           onClick={() => onAction({ type: 'edit', session })}
         />
         <IconButton
-          icon={Trash2}
+          icon={DeleteIcon}
           label={t.listening.deleteAt(position)}
           tone="quiet"
           onClick={() => onAction({ type: 'delete', session })}

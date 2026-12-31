@@ -3,6 +3,7 @@ import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { CountUp } from '../../components/CountUp'
+import { ReviewIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { useFocusCount } from '../vaults/use-focus-count'
 import { useVaultData } from '../vaults/use-vault-data'
@@ -42,7 +43,9 @@ function AgainEntry({ cards, onStart }: { cards: number; onStart: () => void }) 
           <span className="text-stat text-ink tabular-nums">{t.format.number(cards)}</span>{' '}
           {t.review.skipped(cards)}
         </p>
-        <Button onClick={onStart}>{t.review.startSkipped}</Button>
+        <Button icon={ReviewIcon} onClick={onStart}>
+          {t.review.startSkipped}
+        </Button>
       </div>
     </Card>
   )
@@ -56,7 +59,7 @@ function TodayEntry({ cards, onStart }: { cards: number | null; onStart: () => v
       {cards !== null && (
         <>
           {cards > 0 && <CardPile />}
-          <div className={`flex flex-col items-start gap-6 ${cards > 0 ? BESIDE_PILE : ''}`}>
+          <div className={`flex flex-col items-start gap-5 ${cards > 0 ? BESIDE_PILE : ''}`}>
             <h2>{t.review.decks.today}</h2>
             {cards > 0 ? (
               <>

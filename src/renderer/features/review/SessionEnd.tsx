@@ -3,6 +3,7 @@ import type { ReviewDeck, ReviewState } from '../../../shared/ipc'
 import head from '../../assets/mairu-cabeca-fundo-escuro.svg'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { HomeIcon } from '../../components/icons'
 import { type Texts, useTexts } from '../../components/language-store'
 
 /** O outro deck pode ter cards: os pulados agora ou os de hoje. `done` conta só esta sessão. */
@@ -51,7 +52,7 @@ export function SessionEnd({
             {other === 'today' ? t.review.start : t.review.reviewSkipped(pending)}
           </Button>
         )}
-        <Button variant="inverse-secondary" onClick={onClose}>
+        <Button variant="inverse-secondary" icon={HomeIcon} onClick={onClose}>
           {t.review.backHome}
         </Button>
       </div>

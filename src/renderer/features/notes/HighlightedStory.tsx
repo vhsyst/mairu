@@ -230,10 +230,10 @@ export function HighlightedStory({
 
   return (
     <div
-      className={`grid items-start gap-7 lg:gap-5 ${notesVisible ? 'lg:grid-cols-[minmax(0,1fr)_16.25rem]' : ''}`}
+      className={`grid items-start gap-5 ${notesVisible ? 'lg:grid-cols-[minmax(0,1fr)_16.25rem]' : ''}`}
     >
       {/* O clique é um atalho do mouse. Pelo teclado, a lista abre os mesmos grifos. */}
-      <div ref={textRef} onClick={openAt} className="flex min-w-0 flex-col gap-7">
+      <div ref={textRef} onClick={openAt} className="flex min-w-0 flex-col gap-5">
         {children}
       </div>
       <NotesColumn ref={notesRef} visible={notesVisible}>

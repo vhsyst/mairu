@@ -106,3 +106,5 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-31 | T-32 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.479 ms | 1.753 ms | sim | O painel agora consulta os problemas |
 | 2026-12-31 | T-33 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.737 ms | 1.951 ms | sim | Vault em btrfs. Os quatro idiomas vão no mesmo arquivo da tela |
 | 2026-12-31 | T-33 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 692 ms | 801 ms | sim |  |
+| 2026-12-31 | T-34 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.451 ms | 1.850 ms | sim | Phosphor no lugar do Lucide: o arquivo da tela tem 1.446 kB |
+| 2026-12-31 | T-34 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 580 ms | 696 ms | sim |  |

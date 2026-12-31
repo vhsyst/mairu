@@ -110,7 +110,7 @@ No código, importe os SVGs como os demais assets. Nunca use `filter`, `invert` 
 
 Três opções: **Claro**, **Escuro** e **Igual ao sistema**. O padrão, na primeira vez, é "Igual ao sistema".
 
-**Em Ajustes:** card "Aparência" com três miniaturas lado a lado, em um grupo de rádio (`fieldset`). Miniatura com raio de 24 px e proporção 16:11. A escolhida tem contorno de 3 px em `accent`, afastado 3 px. Abaixo de 680 px, viram uma lista. Texto de apoio: "A escolha vale para todos os vaults e continua ao reabrir o app." O item Ajustes fica no fim da barra lateral, acima do vault.
+**Em Ajustes:** card "Aparência" com três miniaturas lado a lado, em um grupo de rádio (`fieldset`). Miniatura com raio de 12 px e proporção 16:11. A escolhida tem contorno de 3 px em `accent`, afastado 3 px. Abaixo de 680 px, viram uma lista. Texto de apoio: "A escolha vale para todos os vaults e continua ao reabrir o app." O item Ajustes fica no fim da barra lateral, acima do vault.
 
 **No topo do painel:** botão redondo com sol no escuro e lua no claro. Ele troca para o oposto do que está na tela e salva "Claro" ou "Escuro". O nome acessível diz a ação: "Mudar para o tema claro" ou "Mudar para o tema escuro".
 

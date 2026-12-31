@@ -1,9 +1,9 @@
-import { Plus, WalletCards } from 'lucide-react'
 import { type CSSProperties, useState } from 'react'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
 import { EmptyState } from '../../components/EmptyState'
+import { AddIcon, DecksIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { DeckForm } from './DeckForm'
 import { DeckScreen } from './DeckScreen'
@@ -40,7 +40,7 @@ function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
   const decks = useVaultData(loadDecks)
   const [creating, setCreating] = useState(false)
   const newDeck = (
-    <Button variant="primary" icon={Plus} onClick={() => setCreating(true)}>
+    <Button variant="primary" icon={AddIcon} onClick={() => setCreating(true)}>
       {t.decks.new}
     </Button>
   )
@@ -68,10 +68,10 @@ function DeckList({ onOpen }: { onOpen: (id: string) => void }) {
               <button
                 type="button"
                 onClick={() => onOpen(id)}
-                className="group flex size-full min-h-44 flex-col items-start justify-between gap-7 rounded-card bg-surface p-5.5 text-left shadow-rest transition-[translate,box-shadow] duration-360 ease-smooth hover:-translate-y-1 hover:shadow-raised sm:p-7"
+                className="group flex size-full min-h-44 flex-col items-start justify-between gap-5 rounded-card bg-surface p-5 text-left shadow-rest transition-[translate,box-shadow] duration-360 ease-smooth hover:-translate-y-1 hover:shadow-raised sm:p-7"
               >
-                <span className="springy grid size-12 place-items-center rounded-full bg-soft group-hover:scale-108 group-hover:bg-accent group-hover:text-on-accent">
-                  <WalletCards size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span className="springy grid size-12 place-items-center rounded-control bg-soft group-hover:scale-108 group-hover:bg-accent group-hover:text-on-accent">
+                  <DecksIcon size={24} weight="duotone" aria-hidden="true" />
                 </span>
                 <span className="flex max-w-full flex-col gap-1.5">
                   <span className="text-[1.375rem] leading-tight font-semibold tracking-tight break-words">{name}</span>

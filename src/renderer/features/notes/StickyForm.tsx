@@ -2,6 +2,7 @@ import { type FormEvent, useEffect, useLayoutEffect, useRef, useState } from 're
 import type { SaveNoteOutcome } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
+import { SaveIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { TextArea } from '../../components/TextField'
 import { leaveScreen, useProtectChanges } from '../../components/unsaved-changes'
@@ -75,7 +76,7 @@ export function StickyForm({
       />
       <AlertMessage>{message}</AlertMessage>
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" variant="primary" loading={busy}>
+        <Button type="submit" variant="primary" icon={SaveIcon} loading={busy}>
           {t.common.save}
         </Button>
         <Button variant="quiet" disabled={busy} onClick={cancel}>

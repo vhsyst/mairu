@@ -1,5 +1,5 @@
-import { Moon, Sun } from 'lucide-react'
 import { IconButton } from '../../components/IconButton'
+import { DarkThemeIcon, LightThemeIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { chooseTheme, useTheme } from './theme-store'
 
@@ -9,7 +9,7 @@ export function ThemeToggle() {
   const dark = useTheme((state) => state.dark)
   return (
     <IconButton
-      icon={dark ? Sun : Moon}
+      icon={dark ? LightThemeIcon : DarkThemeIcon}
       label={dark ? t.settings.toLight : t.settings.toDark}
       onClick={() => void chooseTheme(dark ? 'light' : 'dark')}
     />

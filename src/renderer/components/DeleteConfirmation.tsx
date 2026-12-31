@@ -4,6 +4,7 @@ import { AlertMessage } from './AlertMessage'
 import { Button } from './Button'
 import { Dialog } from './Dialog'
 import { describeBlockedDeletion } from './failure-messages'
+import { DeleteIcon } from './icons'
 import { useTexts } from './language-store'
 
 export function DeleteConfirmation({
@@ -50,7 +51,7 @@ export function DeleteConfirmation({
           <Button autoFocus onClick={onCancel}>
             {t.common.cancel}
           </Button>
-          <Button variant="primary" loading={deleting} onClick={confirm}>
+          <Button variant="primary" icon={DeleteIcon} loading={deleting} onClick={confirm}>
             {t.common.delete}
           </Button>
         </div>

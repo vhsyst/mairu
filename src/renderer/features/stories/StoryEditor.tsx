@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowUp, Plus, Scissors, Trash2 } from 'lucide-react'
 import { type FormEvent, type KeyboardEvent, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import type { StoryDetails, StoryInput } from '../../../shared/ipc'
@@ -9,6 +8,7 @@ import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { IconButton } from '../../components/IconButton'
+import { AddIcon, DeleteIcon, MoveDownIcon, MoveUpIcon, SaveIcon, SplitIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { SegmentedControl } from '../../components/SegmentedControl'
@@ -186,7 +186,7 @@ export function StoryEditor({
         // A barra de salvar não pode cobrir o campo com foco.
         className="flex flex-col gap-5 [&_:is(button,input,textarea)]:scroll-mb-32"
       >
-        <h1 id="story-editor-title">{original ? t.stories.edit : t.stories.new}</h1>
+        <h1 id="story-editor-title" className="flex min-h-14 items-center pb-2">{original ? t.stories.edit : t.stories.new}</h1>
         <Card className="flex flex-col gap-5">
           <TextField
             label={t.editor.title}
@@ -213,12 +213,12 @@ export function StoryEditor({
             onChange={setMode}
           />
         </div>
-        <ol aria-label={t.editor.parts} className="flex flex-col gap-4">
+        <ol aria-label={t.editor.parts} className="flex flex-col gap-5">
           {parts.map((part, index) => {
             const position = index + 1
             return (
               <li key={part.key} data-part={part.key}>
-                <Card aria-labelledby={`draft-${part.key}-title`} className="flex flex-col gap-4">
+                <Card aria-labelledby={`draft-${part.key}-title`} className="flex flex-col gap-5">
                   <div className="flex items-center justify-between gap-3">
                     <h2 id={`draft-${part.key}-title`} className="text-base">
                       {t.reading.part(position)}
@@ -226,7 +226,7 @@ export function StoryEditor({
                     <div className="flex gap-1">
                       <span data-move="up">
                         <IconButton
-                          icon={ArrowUp}
+                          icon={MoveUpIcon}
                           label={t.editor.moveUp(position)}
                           tone="quiet"
                           disabled={index === 0}
@@ -235,7 +235,7 @@ export function StoryEditor({
                       </span>
                       <span data-move="down">
                         <IconButton
-                          icon={ArrowDown}
+                          icon={MoveDownIcon}
                           label={t.editor.moveDown(position)}
                           tone="quiet"
                           disabled={index === parts.length - 1}
@@ -243,7 +243,7 @@ export function StoryEditor({
                         />
                       </span>
                       <IconButton
-                        icon={Trash2}
+                        icon={DeleteIcon}
                         label={t.editor.deletePart(position)}
                         tone="quiet"
                         disabled={parts.length === 1}
@@ -281,10 +281,10 @@ export function StoryEditor({
           })}
         </ol>
         <div className="flex flex-wrap gap-3">
-          <Button ref={addRef} icon={Plus} onClick={addPart}>
+          <Button ref={addRef} icon={AddIcon} onClick={addPart}>
             {t.editor.addPart}
           </Button>
-          <Button icon={Scissors} onClick={() => setDialog({ type: 'split' })}>
+          <Button icon={SplitIcon} onClick={() => setDialog({ type: 'split' })}>
             {t.editor.split}
           </Button>
         </div>
@@ -295,7 +295,7 @@ export function StoryEditor({
         <div className="sticky bottom-26 z-5 flex flex-col gap-3 rounded-card bg-surface p-3 shadow-raised sm:bottom-5">
           <AlertMessage>{message}</AlertMessage>
           <div className="flex flex-wrap gap-3">
-            <Button type="submit" variant="primary" loading={saving}>
+            <Button type="submit" variant="primary" icon={original ? SaveIcon : AddIcon} loading={saving}>
               {original ? t.common.save : t.editor.create}
             </Button>
             <Button onClick={() => leaveScreen(onCancel)}>{t.common.cancel}</Button>
@@ -320,7 +320,7 @@ export function StoryEditor({
               <Button autoFocus onClick={() => setDialog(null)}>
                 {t.common.cancel}
               </Button>
-              <Button variant="primary" onClick={() => deletePart(dialog.key)}>
+              <Button variant="primary" icon={DeleteIcon} onClick={() => deletePart(dialog.key)}>
                 {t.common.delete}
               </Button>
             </div>

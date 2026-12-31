@@ -22,8 +22,8 @@ export function SettingsScreen({ showProblems = false }: { showProblems?: boolea
   const current = useTheme((state) => state.theme)
   return (
     <>
-      <h1>{t.settings.title}</h1>
-      <Card aria-labelledby="appearance-title" className="animate-rise flex max-w-215 flex-col gap-6">
+      <h1 className="flex min-h-14 items-center pb-2">{t.settings.title}</h1>
+      <Card aria-labelledby="appearance-title" className="animate-rise flex max-w-215 flex-col gap-5">
         <div className="flex flex-col gap-1.5">
           <h2 id="appearance-title">{t.settings.appearance}</h2>
           <p className="text-ink-2">{t.settings.appearanceDescription}</p>

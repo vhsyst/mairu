@@ -15,7 +15,7 @@ export function RatingButtons({ flipped, onAnswer }: { flipped: boolean; onAnswe
             type="button"
             onClick={() => onAnswer(rating)}
             aria-keyshortcuts={String(rating)}
-            className="springy flex flex-col items-center gap-0.5 rounded-note bg-surface px-2 py-4 text-ink hover:-translate-y-1 hover:bg-accent hover:text-on-accent"
+            className="springy flex flex-col items-center gap-0.5 rounded-control bg-surface px-2 py-4 text-ink hover:-translate-y-1 hover:bg-accent hover:text-on-accent"
           >
             <span className="font-semibold">
               {t.review.ratings[rating].name} <kbd className="font-sans text-caption font-medium">{rating}</kbd>

@@ -40,7 +40,7 @@ export function StoryPartCard({
       tabIndex={-1}
       tone={read ? 'done' : current ? 'current' : 'surface'}
       aria-labelledby={titleId}
-      className="flex scroll-mt-5 flex-col gap-4 outline-none"
+      className="flex scroll-mt-5 flex-col gap-5 outline-none"
     >
       <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
         <div className="flex flex-wrap items-center gap-3">

@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { type AudioDraft, audioNameOf } from './audio-change'
 import { Button } from './Button'
+import { AttachIcon, DeleteIcon } from './icons'
 import { useTexts } from './language-store'
 
 /**
@@ -44,11 +45,11 @@ export function AudioField({
     <div role="group" aria-label={t.audio.group(owner)} className="flex flex-col items-start gap-2">
       <p className="text-caption break-all text-ink-2">{audio ? t.audio.current(audio) : t.audio.none}</p>
       <div className="flex flex-wrap gap-3">
-        <Button ref={chooseRef} aria-label={chooseLabel(owner)} onClick={choose}>
+        <Button ref={chooseRef} icon={AttachIcon} aria-label={chooseLabel(owner)} onClick={choose}>
           {chooseLabel()}
         </Button>
         {audio && (
-          <Button aria-label={t.audio.remove(owner)} onClick={remove}>
+          <Button icon={DeleteIcon} aria-label={t.audio.remove(owner)} onClick={remove}>
             {t.audio.remove()}
           </Button>
         )}

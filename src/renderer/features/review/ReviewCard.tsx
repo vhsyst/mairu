@@ -1,6 +1,7 @@
 import { type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef } from 'react'
 import type { ReviewCard as Card } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { FlipIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Spots } from '../../components/Spots'
@@ -62,11 +63,11 @@ export function ReviewCard({
           <Side sideRef={frontRef} name={t.review.front} text={card.front} empty={t.review.audioOnly} />
           <div className="flex h-12 items-center">
             {!flipped && (
-              <Button variant="primary" onClick={onFlip} aria-keyshortcuts="Space">
+              <Button variant="primary" icon={FlipIcon} onClick={onFlip} aria-keyshortcuts="Space">
                 {t.review.showBack}
                 <kbd
                   aria-hidden="true"
-                  className="rounded-md border-[1.5px] px-1.5 py-1 font-sans text-xs leading-none"
+                  className="rounded-check border-[1.5px] px-1.5 py-1 font-sans text-xs leading-none"
                 >
                   {t.review.spaceKey}
                 </kbd>

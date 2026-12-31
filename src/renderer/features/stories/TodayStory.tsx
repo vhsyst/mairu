@@ -1,6 +1,7 @@
 import type { StorySummary, TodayStories } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { AddIcon, StoriesIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { Tag } from '../../components/Tag'
 import { describePlace } from './messages'
@@ -27,12 +28,13 @@ export function TodayStory({
           <Recommended story={data.recommended} onOpen={onOpen} />
         ) : (
           <>
-            <div className="flex flex-col gap-2">
+            <StoriesIcon size={48} weight="duotone" aria-hidden="true" className="text-accent" />
+            <div className="flex flex-col gap-1.5">
               <h2 id="today-story-title">{t.stories.title}</h2>
               <p className="text-ink-2">{t.stories.emptyDescription}</p>
             </div>
             <div className="mt-auto">
-              <Button variant="highlight" onClick={onCreate}>
+              <Button variant="highlight" icon={AddIcon} onClick={onCreate}>
                 {t.stories.createFirst}
               </Button>
             </div>
@@ -47,7 +49,7 @@ function Recommended({ story, onOpen }: { story: StorySummary; onOpen: (id: stri
   return (
     <>
       <Tag>{t.stories.statuses[story.status]}</Tag>
-      <div className="flex max-w-full flex-col gap-2">
+      <div className="flex max-w-full flex-col gap-1.5">
         <h2 id="today-story-title" className="line-clamp-3 text-[1.75rem] break-words">
           {story.title}
         </h2>

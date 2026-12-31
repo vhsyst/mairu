@@ -1,5 +1,5 @@
-import type { LucideIcon } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import type { Icon } from './icons'
 
 const TONES = {
   surface: 'size-12 bg-surface text-ink enabled:hover:bg-soft',
@@ -12,12 +12,12 @@ const TONES = {
 
 /** Um botão redondo só com o ícone. `label` é o nome lido pelo leitor de tela. */
 export function IconButton({
-  icon: Icon,
+  icon: ButtonIcon,
   label,
   tone = 'surface',
   ...props
 }: Omit<ComponentProps<'button'>, 'className' | 'children' | 'aria-label'> & {
-  icon: LucideIcon
+  icon: Icon
   label: string
   tone?: keyof typeof TONES
 }) {
@@ -29,7 +29,7 @@ export function IconButton({
       aria-label={label}
       className={`springy grid shrink-0 place-items-center rounded-full enabled:hover:scale-108 disabled:border-[1.5px] disabled:border-dashed disabled:border-line-strong disabled:bg-soft disabled:text-ink-2 ${TONES[tone]}`}
     >
-      <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+      <ButtonIcon size={20} aria-hidden="true" />
     </button>
   )
 }

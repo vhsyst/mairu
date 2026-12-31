@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { StorySummary } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
+import { StoriesIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { StoryCard } from './StoryCard'
 
@@ -19,13 +20,16 @@ export function OtherStories({
 }) {
   const t = useTexts()
   return (
-    <section aria-labelledby="other-stories-title" className="flex flex-col gap-5 pt-5 lg:col-span-full">
-      <div className="flex min-h-12 flex-wrap items-center justify-between gap-3">
+    <section aria-labelledby="other-stories-title" className="flex flex-col gap-5 pt-2 lg:col-span-full">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 id="other-stories-title">{t.stories.others}</h2>
         {stories.length > LIMIT && (
-          <Button variant="quiet" onClick={onOpenAll}>
-            {t.stories.openAll}
-          </Button>
+          // Sem isto, a altura do botão afastaria o título dos cards.
+          <div className="-my-2.5">
+            <Button variant="quiet" icon={StoriesIcon} onClick={onOpenAll}>
+              {t.stories.openAll}
+            </Button>
+          </div>
         )}
       </div>
       <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">

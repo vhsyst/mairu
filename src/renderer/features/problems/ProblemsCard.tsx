@@ -1,9 +1,9 @@
-import { FolderOpen, RefreshCw } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { FileProblem } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
+import { OpenFolderIcon, RebuildIcon, ShowMoreIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { useVaultData } from '../vaults/use-vault-data'
 import { loadProblems } from './load-problems'
@@ -30,7 +30,7 @@ export function ProblemsCard({ focused }: { focused: boolean }) {
   return (
     <Card
       aria-labelledby="problems-title"
-      className="animate-rise flex max-w-215 scroll-mt-5 flex-col gap-6 [--order:2]"
+      className="animate-rise flex max-w-215 scroll-mt-5 flex-col gap-5 [--order:2]"
     >
       <div className="flex flex-col gap-1.5">
         <h2 id="problems-title" ref={title} tabIndex={-1} className="outline-none">
@@ -54,7 +54,9 @@ export function ProblemsCard({ focused }: { focused: boolean }) {
       )}
       {!showAll && problems.length > FIRST && (
         <div>
-          <Button onClick={() => setShowAll(true)}>{t.problems.showAll}</Button>
+          <Button icon={ShowMoreIcon} onClick={() => setShowAll(true)}>
+            {t.problems.showAll}
+          </Button>
         </div>
       )}
       <RebuildIndex />
@@ -89,7 +91,7 @@ function ProblemItem({ problem }: { problem: FileProblem }) {
             </div>
           )}
         </div>
-        <Button icon={FolderOpen} aria-label={t.problems.openLocationOf(path)} onClick={() => void openLocation()}>
+        <Button icon={OpenFolderIcon} aria-label={t.problems.openLocationOf(path)} onClick={() => void openLocation()}>
           {t.problems.openLocation}
         </Button>
       </div>
@@ -114,7 +116,7 @@ function RebuildIndex() {
           <h3 className="font-semibold">{t.problems.index}</h3>
           <p className="text-ink-2">{t.problems.indexDescription}</p>
         </div>
-        <Button icon={RefreshCw} loading={status === 'running'} onClick={() => void rebuild()}>
+        <Button icon={RebuildIcon} loading={status === 'running'} onClick={() => void rebuild()}>
           {t.problems.rebuild}
         </Button>
       </div>

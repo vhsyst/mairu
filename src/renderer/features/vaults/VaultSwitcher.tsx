@@ -1,8 +1,8 @@
-import { ChevronsUpDown, Folder } from 'lucide-react'
 import { useRef, useState } from 'react'
 import type { VaultSummary } from '../../../shared/ipc'
 import { Button } from '../../components/Button'
 import { Dialog } from '../../components/Dialog'
+import { AddIcon, OpenFolderIcon, SwitchIcon, VaultIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { leaveScreen } from '../../components/unsaved-changes'
 import { CreateVaultForm } from './CreateVaultForm'
@@ -29,16 +29,16 @@ export function VaultSwitcher({ current, recent }: { current: VaultSummary; rece
         popoverTarget={MENU_ID}
         aria-label={t.vaults.current(current.name)}
         title={current.path}
-        className="flex size-12 items-center gap-3 rounded-full bg-soft p-1 text-left lg:h-auto lg:w-full lg:rounded-note lg:p-3"
+        className="flex size-12 items-center gap-3 rounded-control bg-soft p-1 text-left lg:h-auto lg:w-full lg:p-3"
       >
-        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-on-accent">
-          <Folder size={20} strokeWidth={1.75} aria-hidden="true" />
+        <span className="grid size-10 shrink-0 place-items-center rounded-inner bg-accent text-on-accent">
+          <VaultIcon size={20} aria-hidden="true" />
         </span>
         <span className="hidden min-w-0 flex-1 lg:block">
           <span className="block truncate leading-tight font-semibold">{current.name}</span>
           <span className="text-caption text-ink-2">{t.vaults.opened}</span>
         </span>
-        <ChevronsUpDown size={20} strokeWidth={1.75} aria-hidden="true" className="hidden shrink-0 lg:block" />
+        <SwitchIcon size={20} aria-hidden="true" className="hidden shrink-0 lg:block" />
       </button>
       {/* O popover nativo já fecha com Esc ou com um clique fora. */}
       <div
@@ -55,8 +55,12 @@ export function VaultSwitcher({ current, recent }: { current: VaultSummary; rece
           </>
         )}
         <div className={`flex flex-wrap gap-3 ${others.length > 0 ? 'mt-3' : ''}`}>
-          <Button onClick={() => leaveScreen(startCreating)}>{t.vaults.create}</Button>
-          <Button onClick={() => leaveScreen(() => void window.mairu.vaults.openFolder())}>{t.vaults.openFolder}</Button>
+          <Button icon={AddIcon} onClick={() => leaveScreen(startCreating)}>
+            {t.vaults.create}
+          </Button>
+          <Button icon={OpenFolderIcon} onClick={() => leaveScreen(() => void window.mairu.vaults.openFolder())}>
+            {t.vaults.openFolder}
+          </Button>
         </div>
       </div>
       {creating && (

@@ -1,9 +1,9 @@
-import { Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { Rating, ReviewDeck, ReviewState } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { IconButton } from '../../components/IconButton'
+import { CloseIcon, UndoIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { useVaultData } from '../vaults/use-vault-data'
 import { playCardExit } from './card-exit'
@@ -150,17 +150,17 @@ export function ReviewScreen({
   return (
     // Até as bordas da janela, para o card que sai não criar uma barra de rolagem.
     <div className="-mx-4 overflow-x-clip px-4 pb-10 sm:-mx-6 sm:px-6">
-      <div className="mx-auto flex max-w-190 flex-col gap-7">
+      <div className="mx-auto flex max-w-190 flex-col gap-5">
         <h1 className="sr-only">{t.review.decks[deck]}</h1>
-        <header className="flex items-center gap-3">
-          <IconButton icon={X} label={t.review.close} onClick={onClose} />
+        <header className="flex items-center gap-3 pb-2">
+          <IconButton icon={CloseIcon} label={t.review.close} onClick={onClose} />
           {review && progress.total > 0 ? (
             <ReviewProgress done={progress.done} total={progress.total} />
           ) : (
             <span className="flex-1" />
           )}
           <IconButton
-            icon={Undo2}
+            icon={UndoIcon}
             label={t.review.undo}
             onClick={undo}
             disabled={!lastAnswer}

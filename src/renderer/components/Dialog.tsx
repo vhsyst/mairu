@@ -25,7 +25,7 @@ export function Dialog({
       // O aviso chega depois: no modo estrito do React, ela já foi aberta de novo.
       onClose={() => !ref.current?.open && onClose()}
       aria-labelledby={labelledBy}
-      className="m-auto w-120 max-w-[calc(100vw-2rem)] rounded-dialog bg-surface p-5.5 text-ink shadow-raised inset-ring inset-ring-raise transition-[opacity,scale] duration-360 ease-smooth backdrop:bg-backdrop sm:p-8 starting:scale-96 starting:opacity-0"
+      className="m-auto w-120 max-w-[calc(100vw-2rem)] rounded-dialog bg-surface p-5 text-ink shadow-raised inset-ring inset-ring-raise transition-[opacity,scale] duration-360 ease-smooth backdrop:bg-backdrop sm:p-7 starting:scale-96 starting:opacity-0"
     >
       {children}
     </dialog>

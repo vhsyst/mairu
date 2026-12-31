@@ -1,9 +1,9 @@
-import { Pencil, Trash2 } from 'lucide-react'
 import { memo } from 'react'
 import type { CardDetails } from '../../../shared/ipc'
 import { audioName } from '../../components/audio-change'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { IconButton } from '../../components/IconButton'
+import { DeleteIcon, EditIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 
@@ -36,8 +36,8 @@ export const CardItem = memo(
           </div>
         )}
         <div className="col-start-2 row-start-1 flex gap-1 self-start sm:col-start-3">
-          <IconButton icon={Pencil} label={t.cards.editAt(position)} tone="quiet" onClick={() => onEdit(card)} />
-          <IconButton icon={Trash2} label={t.cards.deleteAt(position)} tone="quiet" onClick={() => onDelete(card)} />
+          <IconButton icon={EditIcon} label={t.cards.editAt(position)} tone="quiet" onClick={() => onEdit(card)} />
+          <IconButton icon={DeleteIcon} label={t.cards.deleteAt(position)} tone="quiet" onClick={() => onDelete(card)} />
         </div>
       </li>
     )

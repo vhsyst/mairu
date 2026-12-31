@@ -17,7 +17,7 @@ export function LanguageCard() {
   const t = useTexts()
   const { choice: current, failed } = useLanguage()
   return (
-    <Card aria-labelledby="language-title" className="animate-rise flex max-w-215 flex-col gap-6">
+    <Card aria-labelledby="language-title" className="animate-rise flex max-w-215 flex-col gap-5">
       <div className="flex flex-col gap-1.5">
         <h2 id="language-title">{t.settings.language}</h2>
         <p className="text-ink-2">{t.settings.languageDescription}</p>
@@ -28,7 +28,7 @@ export function LanguageCard() {
           <label
             key={choice}
             lang={name && choice}
-            className="relative flex h-12 cursor-pointer items-center rounded-full bg-soft px-5 font-semibold transition-colors duration-200 has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)"
+            className="relative flex h-12 cursor-pointer items-center rounded-control bg-soft px-5 font-semibold transition-colors duration-200 has-checked:bg-accent has-checked:text-on-accent has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--focus)"
           >
             <input
               type="radio"
