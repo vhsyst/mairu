@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "id": "vault0000000",
+  "name": "Inglês",
+  "review": {
+    "newPerDay": 7,
+    "retention": 0.88,
+    "dayStart": "05:00",
+    "fsrs": "FSRS-7",
+    "weights": null
+  }
+}
