@@ -1,9 +1,9 @@
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
+import { type ElectronApplication, expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
-import { press, screenshot } from './window-actions.ts'
+import { press, takePhotos } from './window-actions.ts'
 
 const SAMPLE = join(import.meta.dirname, '..', 'vaults', '0.1.0', 'vault')
 
@@ -18,22 +18,6 @@ async function catchOpenedFolders(app: ElectronApplication): Promise<() => Promi
     }
   })
   return () => app.evaluate(() => (globalThis as unknown as { opened: string[] }).opened)
-}
-
-async function takePhotos(app: ElectronApplication, window: Page, name: string): Promise<void> {
-  if (!process.env['MAIRU_SCREENSHOTS']) return
-  for (const theme of ['light', 'dark'] as const)
-    for (const width of [1360, 900, 480]) {
-      await app.evaluate(
-        ({ BrowserWindow, nativeTheme }, { theme, width }) => {
-          nativeTheme.themeSource = theme
-          BrowserWindow.getAllWindows()[0]?.setContentSize(width, 900)
-        },
-        { theme, width },
-      )
-      await window.waitForTimeout(500)
-      await screenshot(window, `${name}-${theme}-${width}`, true)
-    }
 }
 
 test('RF-40, RN-87: copies the vault, shows the last copy and opens its folder', async ({}, testInfo) => {

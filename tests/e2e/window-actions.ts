@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { expect, type Page } from '@playwright/test'
+import { type ElectronApplication, expect, type Page } from '@playwright/test'
 
 /** Só com Tab e Enter, como quem não usa o mouse (RNF-08). */
 export async function press(window: Page, name: string, role: 'button' | 'link' = 'button'): Promise<void> {
@@ -24,4 +24,21 @@ export async function settled(window: Page, name: string): Promise<void> {
     [...document.querySelectorAll('[popover], dialog')].flatMap((box) => box.getAnimations()).map(({ finished }) => finished),
   ).then(() => undefined)`)
   await screenshot(window, name)
+}
+
+/** Fotos nos dois temas e nas três larguras, só quando `MAIRU_SCREENSHOTS` aponta uma pasta. */
+export async function takePhotos(app: ElectronApplication, window: Page, name: string): Promise<void> {
+  if (!process.env['MAIRU_SCREENSHOTS']) return
+  for (const theme of ['light', 'dark'] as const)
+    for (const width of [1360, 900, 480]) {
+      await app.evaluate(
+        ({ BrowserWindow, nativeTheme }, { theme, width }) => {
+          nativeTheme.themeSource = theme
+          BrowserWindow.getAllWindows()[0]?.setContentSize(width, 900)
+        },
+        { theme, width },
+      )
+      await window.waitForTimeout(500)
+      await screenshot(window, `${name}-${theme}-${width}`, true)
+    }
 }
