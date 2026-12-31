@@ -13,6 +13,7 @@ import { registerStoriesIpc } from './ipc/stories'
 import { registerVaultsIpc } from './ipc/vaults'
 import { handleMediaRequests, registerMediaScheme } from './media-protocol'
 import { OpenVault } from './open-vault'
+import { denyPermissions } from './permissions'
 import { startTheme } from './theme'
 import { createVaultIndex } from './vault-index'
 import { createMainWindow } from './window'
@@ -34,6 +35,7 @@ if (app.requestSingleInstanceLock()) void app.whenReady().then(start)
 else app.quit()
 
 async function start(): Promise<void> {
+  denyPermissions()
   await startTheme(app.getPath('userData'))
   const vaults = new OpenVault({
     dataFolder: app.getPath('userData'),
