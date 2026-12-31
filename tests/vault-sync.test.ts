@@ -1,9 +1,10 @@
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { NewItem, StoredItemOf } from '../src/application/ports'
+import { listProblems } from '../src/application/vaults/list-problems'
 import type { Card } from '../src/domain/decks/card'
 import type { Rating, ReviewEvent } from '../src/domain/history/history-event'
 import { buildDailyQueue } from '../src/domain/review/daily-queue'
@@ -370,4 +371,50 @@ it('RN-52: the same card edited on both sides is a problem until the conflict is
   expect(shown.problems).toEqual([])
   expect((await b.card('old1')).value.front).toBe('Edited on A')
   expect(shown.queue).toMatchObject({ reviewAgain: [id('old2')], due: ['old1', 'old3', 'old4'].map(id) })
+})
+
+it('RF-52, RN-52: the list shows a git conflict and a repeated id until they are fixed', async () => {
+  await a.editCard('old1', { front: 'Edited on A' })
+  a.commit()
+  a.push()
+  await b.editCard('old1', { front: 'Edited on B' })
+  b.commit()
+  expect(b.pull().ok).toBe(false)
+
+  const original = cardPath('new1')
+  const copy = `decks/outro-${id('deck2')}/cards/${id('new1')}.md`
+  mkdirSync(dirname(join(b.root, copy)), { recursive: true })
+  copyFileSync(join(b.root, original), join(b.root, copy))
+  const contents = () => [original, copy, cardPath('old1')].map((path) => readFileSync(join(b.root, path), 'utf8'))
+  const before = contents()
+
+  await b.open()
+  const repeated = { reason: 'duplicate-id', detail: id('new1') }
+  expect(listProblems(b.index)).toEqual([
+    { path: original, ...repeated, sameId: [copy] },
+    { path: cardPath('old1'), reason: 'git-conflict', detail: null, sameId: [] },
+    { path: copy, ...repeated, sameId: [original] },
+  ])
+  // Mostrar não corrige nada.
+  expect(contents()).toEqual(before)
+
+  rmSync(join(b.root, copy))
+  git(b.root, 'checkout', '--theirs', '--', cardPath('old1'))
+  await b.open()
+  expect(listProblems(b.index)).toEqual([])
+  expect(b.index.cards()).toHaveLength(7)
+})
+
+it('RF-52: an id repeated inside one story names no other file, and a history line has its number', async () => {
+  const story = join(b.root, STORY_PATH)
+  writeFileSync(story, readFileSync(story, 'utf8').replace(id('part2'), id('part1')))
+  const [history] = readdirSync(join(b.root, 'history', '2026-12'))
+  const path = `history/2026-12/${history}`
+  writeFileSync(join(b.root, path), `not json\n${readFileSync(join(b.root, path), 'utf8')}`)
+
+  await b.open()
+  expect(listProblems(b.index)).toEqual([
+    { path, line: 1, reason: 'invalid-json', detail: null, sameId: [] },
+    { path: STORY_PATH, reason: 'duplicate-id', detail: id('part1'), sameId: [] },
+  ])
 })

@@ -4,7 +4,7 @@ import type { AudioFilesPort, BackupProgress, BackupsPort, HistoryPort, RecentVa
 import { type BackupInput, backUpVault, checkBackup } from '../application/backups/back-up-vault'
 import type { ReviewLimits } from '../application/review/show-review'
 import { createVault } from '../application/vaults/create-vault'
-import { openVault, type OpenVaultResult, refreshVault } from '../application/vaults/open-vault'
+import { openVault, type OpenVaultResult, rebuildVaultIndex, refreshVault } from '../application/vaults/open-vault'
 import { loadInstallationId } from '../infrastructure/app-data/installation-id'
 import { RecentVaultsFile } from '../infrastructure/app-data/recent-vaults-file'
 import { AudioFiles } from '../infrastructure/audio/audio-files'
@@ -15,7 +15,7 @@ import { HistoryFiles } from '../infrastructure/vault/history-files'
 import { type MoveToTrash, VaultFiles } from '../infrastructure/vault/vault-files'
 import { VaultFolder } from '../infrastructure/vault/vault-folder'
 import { createWriteQueue } from '../infrastructure/vault/write-queue'
-import type { BackupState, CreateVaultOutcome, VaultOpenFailure, VaultsState } from '../shared/ipc'
+import type { BackupState, CreateVaultOutcome, VaultOpenFailure, VaultsState, VaultSummary } from '../shared/ipc'
 
 /** As peças do vault aberto, para as ações das telas. */
 export interface OpenVaultParts {
@@ -62,6 +62,7 @@ export class OpenVault {
   #parts: OpenVaultParts | null = null
   #backups: VaultBackups | null = null
   #refreshWaiting = false
+  #rebuilding: Promise<boolean> | null = null
   #state: VaultsState = {
     current: null,
     opening: null,
@@ -184,6 +185,12 @@ export class OpenVault {
     })
   }
 
+  /** Lê o vault inteiro de novo (RF-53). `false` se não conseguir. Um segundo pedido espera o primeiro. */
+  rebuildIndex(): Promise<boolean> {
+    this.#rebuilding ??= this.#inOrder(() => this.#rebuild()).finally(() => (this.#rebuilding = null))
+    return this.#rebuilding
+  }
+
   /** Só tira da lista (RN-53). O vault aberto continua nela, porque é o que será reaberto. */
   async removeRecent(path: string): Promise<void> {
     if (this.#parts && pathKeyOf(this.#parts.root) === pathKeyOf(path)) return
@@ -206,7 +213,31 @@ export class OpenVault {
     const current = this.#state.current
     if (!parts || !current) return
     const deps = { folder: new VaultFolder(parts.root), index: parts.index }
-    const result = await settle(() => refreshVault(deps, (progress) => this.#change({ progress })))
+    await this.#apply(
+      parts,
+      current,
+      await settle(() => refreshVault(deps, (progress) => this.#change({ progress }))),
+    )
+  }
+
+  async #rebuild(): Promise<boolean> {
+    const parts = this.#parts
+    const current = this.#state.current
+    if (!parts || !current) return false
+    const deps = { folder: new VaultFolder(parts.root), index: parts.index }
+    const result = await settle(() => rebuildVaultIndex(deps, (progress) => this.#change({ progress })))
+    if (result.status === 'unexpected') {
+      // O índice anterior costuma continuar inteiro. Se não, a atualização o refaz ou fecha o vault com um aviso.
+      this.#change({ progress: null })
+      await this.#refresh()
+      return false
+    }
+    await this.#apply(parts, current, result)
+    return result.status === 'ready'
+  }
+
+  /** O que muda no app depois de ler o vault aberto. */
+  async #apply(parts: OpenVaultParts, current: VaultSummary, result: OpenVaultResult | Failure): Promise<void> {
     if (result.status !== 'ready') {
       // Sem um mairu.json válido, o vault não pode continuar aberto (RN-54).
       await this.#close()

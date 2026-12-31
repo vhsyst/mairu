@@ -281,4 +281,6 @@ Fica em `<dados do app>/indexes/<hash do caminho do vault>.sqlite`, fora do vaul
 
 Vão para a lista de problemas, sem nunca sobrescrever o arquivo: marcadores de conflito do git, frontmatter, campo ou marcador inválido, texto que não é UTF-8, e id repetido (todos os arquivos envolvidos). O grifo sem lugar não entra aqui: ele aparece na coluna de notas da história.
 
+A lista fica em Ajustes, com o motivo, a linha (só no histórico) e o local de cada arquivo. O app nunca corrige um deles: o arquivo sai da lista quando você o corrige por fora e volta à janela.
+
 Se o problema for no `mairu.json`, o vault não abre: sem ele, não dá para saber a versão do formato (RN-54). Isso inclui `weights` na quantidade certa, mas com valores que o FSRS não consegue usar.

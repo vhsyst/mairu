@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { runBackupTask } from '../src/infrastructure/backups/copy-vault'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
-import { VaultIndex } from '../src/infrastructure/index/vault-index'
+import { type RunSync, VaultIndex } from '../src/infrastructure/index/vault-index'
 import { OpenVault } from '../src/main/open-vault'
 import type { VaultsState } from '../src/shared/ipc'
 
@@ -24,14 +24,14 @@ afterEach(async () => {
 })
 
 /** Uma execução do app. Chamar de novo simula fechar e reabrir. */
-function launch(): OpenVault {
+function launch(runSync: RunSync = syncIndex): OpenVault {
   const vaults = new OpenVault({
     dataFolder: join(folder, 'data'),
     computer: 'DESKTOP',
     version: '0.1.0',
     runBackup: runBackupTask,
     createIndex: (dataFolder, root) => {
-      const index = new VaultIndex(root, indexPathOf(dataFolder, root), syncIndex)
+      const index = new VaultIndex(root, indexPathOf(dataFolder, root), runSync)
       indexes.push(index)
       return index
     },
@@ -196,6 +196,63 @@ describe('problems', () => {
       problem: { reason: 'unexpected', detail: 'disk full' },
     })
     expect(vaults.parts).toBeNull()
+  })
+})
+
+describe('rebuilding the index', () => {
+  const SAMPLE = join(import.meta.dirname, 'vaults', '0.1.0', 'vault')
+  const bytesOf = (root: string) =>
+    readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => join(entry.parentPath, entry.name))
+      .sort()
+      .map((path) => [path, readFileSync(path, 'base64')])
+  const contentOf = (vaults: OpenVault) => {
+    const { index } = vaults.parts!
+    const kinds = ['story', 'note', 'deck', 'card', 'listening'] as const
+    return { items: kinds.map((kind) => index.items(kind)), cards: index.cards(), events: index.allStoryEvents() }
+  }
+  async function openSample(runSync?: RunSync) {
+    const root = join(folder, 'sample')
+    cpSync(SAMPLE, root, { recursive: true })
+    const vaults = launch(runSync)
+    await vaults.open(root)
+    return { vaults, root }
+  }
+
+  it('RF-53, RN-48: keeps the items and due dates, and changes no byte of the vault', async () => {
+    let rebuilds = 0
+    const { vaults, root } = await openSample((request, onProgress) => {
+      if (request.rebuild) rebuilds++
+      return syncIndex(request, onProgress)
+    })
+    const [bytes, content, version] = [bytesOf(root), contentOf(vaults), vaults.state.contentVersion]
+    expect(content.cards.some(({ schedule }) => schedule !== null)).toBe(true)
+
+    // Dois pedidos seguidos são um só.
+    expect(await Promise.all([vaults.rebuildIndex(), vaults.rebuildIndex()])).toEqual([true, true])
+    expect(rebuilds).toBe(1)
+    expect(contentOf(vaults)).toEqual(content)
+    expect(bytesOf(root)).toEqual(bytes)
+    expect(vaults.state).toMatchObject({ progress: null, problem: null })
+    expect(vaults.state.contentVersion).toBeGreaterThan(version)
+  })
+
+  it('RF-53: keeps the vault open with the previous index if it fails', async () => {
+    const { vaults, root } = await openSample((request, onProgress) =>
+      request.rebuild ? Promise.reject(new Error('disk full')) : syncIndex(request, onProgress),
+    )
+    const content = contentOf(vaults)
+    expect(await vaults.rebuildIndex()).toBe(false)
+    expect(vaults.state).toMatchObject({ current: { path: root }, progress: null, problem: null })
+    expect(contentOf(vaults)).toEqual(content)
+  })
+
+  it('RN-54: closes the vault if mairu.json became invalid', async () => {
+    const { vaults, root } = await openSample()
+    writeFileSync(join(root, 'mairu.json'), '{')
+    expect(await vaults.rebuildIndex()).toBe(false)
+    expect(vaults.state).toMatchObject({ current: null, problem: { path: root, reason: 'invalid-settings' } })
   })
 })
 

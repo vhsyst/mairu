@@ -11,7 +11,8 @@ import { SettingsScreen } from './features/settings/SettingsScreen'
 import { StoriesScreen, type StoriesView } from './features/stories/StoriesScreen'
 
 type Screen =
-  | { type: 'dashboard' | 'listening' | 'settings' }
+  | { type: 'dashboard' | 'listening' }
+  | { type: 'settings'; showProblems?: boolean }
   | { type: 'stories'; view?: StoriesView }
   | { type: 'decks'; deckId?: string }
   | { type: 'review'; deck: ReviewDeck }
@@ -76,13 +77,14 @@ export function VaultScreens({ switcher, children }: { switcher: ReactNode; chil
             onOpenStory={openStory}
             onCreateStory={() => open({ type: 'stories', view: { type: 'editor', story: null } })}
             onOpenStories={() => open({ type: 'stories' })}
+            onOpenProblems={() => open({ type: 'settings', showProblems: true })}
           />
         )}
         {screen.type === 'review' && (
           <ReviewScreen key={visit} deck={screen.deck} onClose={openDashboard} onStart={startReview} />
         )}
         {screen.type === 'stories' && <StoriesScreen key={visit} initialView={screen.view} onOpenDeck={openDeck} />}
-        {screen.type === 'settings' && <SettingsScreen />}
+        {screen.type === 'settings' && <SettingsScreen showProblems={screen.showProblems} />}
         {screen.type === 'listening' && <ListeningScreen key={visit} />}
         {screen.type === 'decks' && <DecksScreen key={visit} initialDeckId={screen.deckId} onOpenStory={openStory} />}
       </main>

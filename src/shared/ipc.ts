@@ -8,6 +8,9 @@ export const IPC_CHANNELS = {
   removeRecentVault: 'vaults:remove-recent',
   dismissVaultProblem: 'vaults:dismiss-problem',
   openBackupsFolder: 'vaults:open-backups-folder',
+  listProblems: 'problems:list',
+  openProblemLocation: 'problems:open-location',
+  rebuildIndex: 'problems:rebuild-index',
   getTheme: 'theme:get',
   changeTheme: 'theme:change',
   themeChanged: 'theme:changed',
@@ -105,6 +108,30 @@ export interface VaultsState {
   backup: BackupState | null
   /** Muda sempre que os itens do vault aberto podem ter mudado, no app ou por fora. */
   contentVersion: number
+}
+
+/** Um arquivo que o app não consegue usar (RN-52). */
+export interface FileProblem {
+  /** Relativo ao vault. Pode ser uma pasta que não pôde ser lida. */
+  path: string
+  reason:
+    | 'git-conflict'
+    | 'invalid-encoding'
+    | 'invalid-frontmatter'
+    | 'invalid-json'
+    | 'invalid-field'
+    | 'invalid-marker'
+    | 'ambiguous-text'
+    | 'duplicate-id'
+    | 'newer-format'
+    | 'missing'
+    | 'unreadable'
+  /** Campo, id ou código do erro, quando ajuda. */
+  detail: string | null
+  /** Só no histórico, a partir de 1. */
+  line?: number
+  /** Em `duplicate-id`, os outros arquivos com o mesmo id. Vazio se ele se repete no próprio arquivo. */
+  sameId: string[]
 }
 
 export type CreateVaultOutcome =
@@ -425,6 +452,14 @@ export interface MairuApi {
     dismissProblem(): Promise<void>
     /** Mostra as cópias do vault aberto, ou as de todos, no gerenciador de arquivos. `false` se não conseguir. */
     openBackupsFolder(which: 'current' | 'all'): Promise<boolean>
+  }
+  /** Os arquivos com problema do vault aberto (RF-52, RF-53). */
+  problems: {
+    list(): Promise<FileProblem[]>
+    /** Mostra no gerenciador de arquivos um arquivo da lista. `false` se não conseguir. */
+    openLocation(path: string): Promise<boolean>
+    /** Lê o vault inteiro de novo, sem mudar nenhum arquivo dele. `false` se não conseguir. */
+    rebuildIndex(): Promise<boolean>
   }
   audio: {
     /** Pergunta qual áudio usar. `null` se o usuário cancelar. Só é copiado ao salvar o item. */

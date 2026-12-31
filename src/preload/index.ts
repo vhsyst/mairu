@@ -20,6 +20,11 @@ const api: MairuApi = {
     dismissProblem: () => ipcRenderer.invoke(IPC_CHANNELS.dismissVaultProblem),
     openBackupsFolder: (which) => ipcRenderer.invoke(IPC_CHANNELS.openBackupsFolder, which),
   },
+  problems: {
+    list: () => ipcRenderer.invoke(IPC_CHANNELS.listProblems),
+    openLocation: (path) => ipcRenderer.invoke(IPC_CHANNELS.openProblemLocation, path),
+    rebuildIndex: () => ipcRenderer.invoke(IPC_CHANNELS.rebuildIndex),
+  },
   audio: {
     choose: () => ipcRenderer.invoke(IPC_CHANNELS.chooseAudio),
   },

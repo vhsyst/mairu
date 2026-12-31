@@ -8,6 +8,7 @@ import { ListeningEntry } from '../listening/ListeningEntry'
 import { loadListening } from '../listening/load-listening'
 import { LOAD_ERROR } from '../listening/messages'
 import { SessionForm } from '../listening/SessionForm'
+import { ProblemsNotice } from '../problems/ProblemsNotice'
 import { ReviewEntry } from '../review/ReviewEntry'
 import { BackupAlert } from '../settings/BackupAlert'
 import { ThemeAlert } from '../settings/ThemeAlert'
@@ -28,6 +29,7 @@ export function DashboardScreen({
   onOpenStory,
   onCreateStory,
   onOpenStories,
+  onOpenProblems,
 }: {
   onReview: (deck: ReviewDeck) => void
   onOpenListening: () => void
@@ -35,6 +37,7 @@ export function DashboardScreen({
   onOpenStory: (id: string) => void
   onCreateStory: () => void
   onOpenStories: () => void
+  onOpenProblems: () => void
 }) {
   // Com o app aberto de um dia para o outro, uma releitura vence.
   const focusCount = useFocusCount()
@@ -58,6 +61,7 @@ export function DashboardScreen({
       </header>
       <ThemeAlert />
       <BackupAlert />
+      <ProblemsNotice onOpen={onOpenProblems} />
       <div className="grid gap-5 lg:grid-cols-12">
         <ReviewEntry onStart={onReview} />
         {stories.status === 'failed' ? (

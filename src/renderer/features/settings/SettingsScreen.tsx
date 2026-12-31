@@ -3,6 +3,7 @@ import darkPreview from '../../assets/theme-dark.svg'
 import lightPreview from '../../assets/theme-light.svg'
 import systemPreview from '../../assets/theme-system.svg'
 import { Card } from '../../components/Card'
+import { ProblemsCard } from '../problems/ProblemsCard'
 import { BackupCard } from './BackupCard'
 import { ThemeAlert } from './ThemeAlert'
 import { chooseTheme, useTheme } from './theme-store'
@@ -13,7 +14,8 @@ const OPTIONS: { theme: Theme; name: string; preview: string }[] = [
   { theme: 'system', name: 'Igual ao sistema', preview: systemPreview },
 ]
 
-export function SettingsScreen() {
+/** Com `showProblems`, abre já nos arquivos com problema. */
+export function SettingsScreen({ showProblems = false }: { showProblems?: boolean }) {
   const current = useTheme((state) => state.theme)
   return (
     <>
@@ -58,6 +60,7 @@ export function SettingsScreen() {
         <ThemeAlert />
       </Card>
       <BackupCard />
+      <ProblemsCard focused={showProblems} />
     </>
   )
 }

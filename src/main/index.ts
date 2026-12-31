@@ -7,6 +7,7 @@ import { registerDecksIpc } from './ipc/decks'
 import { registerLinksIpc } from './ipc/links'
 import { registerListeningIpc } from './ipc/listening'
 import { registerNotesIpc } from './ipc/notes'
+import { registerProblemsIpc } from './ipc/problems'
 import { registerReadingIpc } from './ipc/reading'
 import { registerReviewIpc } from './ipc/review'
 import { registerStoriesIpc } from './ipc/stories'
@@ -52,6 +53,7 @@ async function start(): Promise<void> {
   })
 
   registerVaultsIpc(vaults, vaults.start())
+  registerProblemsIpc(vaults)
   const audios = registerAudioIpc()
   registerStoriesIpc(vaults, audios)
   registerNotesIpc(vaults)

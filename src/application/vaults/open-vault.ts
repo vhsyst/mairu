@@ -3,6 +3,7 @@ import type {
   ProblemReason,
   RecentVaultsPort,
   SyncProgress,
+  SyncResult,
   VaultFilesPort,
   VaultFolderPort,
   VaultIndexPort,
@@ -49,8 +50,19 @@ export async function refreshVault(
   deps: Pick<OpenVaultDeps, 'folder' | 'index'>,
   onProgress?: (progress: SyncProgress) => void,
 ): Promise<OpenVaultResult> {
-  const result = await deps.index.sync(onProgress)
-  if (result.status === 'problem') return explain(deps.folder, result.problem)
+  return toResult(deps.folder, await deps.index.sync(onProgress))
+}
+
+/** Descarta o índice e lê o vault inteiro de novo (RF-53). Nenhum arquivo do vault muda (RN-48). */
+export async function rebuildVaultIndex(
+  deps: { folder: VaultFolderPort; index: Pick<VaultIndexPort, 'rebuild'> },
+  onProgress?: (progress: SyncProgress) => void,
+): Promise<OpenVaultResult> {
+  return toResult(deps.folder, await deps.index.rebuild(onProgress))
+}
+
+async function toResult(folder: VaultFolderPort, result: SyncResult): Promise<OpenVaultResult> {
+  if (result.status === 'problem') return explain(folder, result.problem)
   return { status: 'ready', vault: result.vault.value, changedFiles: result.changedFiles }
 }
 
