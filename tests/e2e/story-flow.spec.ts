@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
 import { select } from './select-text.ts'
-import { press, screenshot } from './window-actions.ts'
+import { choose, press, screenshot } from './window-actions.ts'
 
 test('RF-06 to RF-19, RN-32, RN-48: creates, reads, annotates, edits and finishes a story, and resumes', async ({}, testInfo) => {
   const packaged = testInfo.project.name === 'packaged'
@@ -66,7 +66,7 @@ test('RF-06 to RF-19, RN-32, RN-48: creates, reads, annotates, edits and finishe
     await expect(highlights()).toHaveCount(2)
 
     // Editar: um trecho continua, e o outro some.
-    await press(window, 'Editar história')
+    await choose(window, 'Mais ações da história', 'Editar história')
     await window.getByRole('textbox', { name: 'Texto da parte 1' }).fill('That night, Nora climbed the narrow stairs.')
     await window.getByRole('textbox', { name: 'Texto da parte 2' }).fill('Everything was quiet.')
     await press(window, 'Salvar')

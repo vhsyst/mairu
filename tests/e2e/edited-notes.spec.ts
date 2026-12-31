@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { expect, type Page, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
 import { select } from './select-text.ts'
-import { press, screenshot, settled } from './window-actions.ts'
+import { choose, press, screenshot, settled } from './window-actions.ts'
 
 const FIRST = 'The old man **climbed** the stairs. The light was already on when he opened the door.'
 const SECOND = 'Nobody had told them about the storm. It came from the north, during the night.'
@@ -61,7 +61,7 @@ test('RN-32: editing a story never loses a note', async ({}, testInfo) => {
     const saved = () => expect(window.getByRole('list', { name: 'Grifos' })).toBeVisible()
 
     // O trecho segue o texto, também com o Markdown em volta alterado. O que sumiu vira post-it.
-    await press(window, 'Editar história')
+    await choose(window, 'Mais ações da história', 'Editar história')
     await text(1).fill('At night, the old man climbed **the** stairs. The light was off.')
     await window.keyboard.press('Control+Enter')
     await saved()
@@ -73,7 +73,7 @@ test('RN-32: editing a story never loses a note', async ({}, testInfo) => {
     await screenshot(window, 'edited-notes-sticky-1360')
 
     // Mesmo já sem texto, uma parte com notas não sai sem avisar.
-    await press(window, 'Editar história')
+    await choose(window, 'Mais ações da história', 'Editar história')
     await text(2).fill('')
     await press(window, 'Excluir parte 2')
     const dialog = window.getByRole('dialog', { name: 'Excluir a parte 2?' })

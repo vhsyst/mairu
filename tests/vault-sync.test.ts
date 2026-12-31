@@ -123,6 +123,11 @@ class Computer {
     git(this.root, 'commit', '--quiet', '--message', 'Study')
   }
 
+  commitIfNeeded() {
+    git(this.root, 'add', '--all')
+    runGit(this.root, 'commit', '--quiet', '--message', 'Merge')
+  }
+
   pull() {
     return runGit(this.root, 'pull', '--no-rebase', '--no-edit')
   }
@@ -403,6 +408,40 @@ it('RF-52, RN-52: the list shows a git conflict and a repeated id until they are
   await b.open()
   expect(listProblems(b.index)).toEqual([])
   expect(b.index.cards()).toHaveLength(7)
+})
+
+it('RN-62: a card moved to another deck on each side shows as a repeated id, and no file is lost', async () => {
+  const [left, right] = ['left', 'right'].map((name) => `decks/${name}-${id(name)}/deck.md`) as [string, string]
+  for (const name of ['left', 'right'])
+    await a.create({ kind: 'deck', value: { id: id(name), name, stories: [], created: at('10:00'), description: '' } })
+  a.commit()
+  a.push()
+  expect(b.pull().ok).toBe(true)
+
+  const text = readFileSync(join(a.root, cardPath('old1')), 'utf8')
+  expect(await a.files.moveCard(await a.card('old1'), left)).toMatchObject({ status: 'moved' })
+  a.commit()
+  a.push()
+  expect(await b.files.moveCard(await b.card('old1'), right)).toMatchObject({ status: 'moved' })
+  b.commit()
+  // O git pode juntar os dois sozinho ou parar em um conflito, que quem usa resolve ficando com os dois.
+  b.pull()
+  b.commitIfNeeded()
+
+  const paths = [left, right].map((deck) => deck.replace('deck.md', `cards/${id('old1')}.md`)) as [string, string]
+  await b.open()
+  const repeated = { reason: 'duplicate-id', detail: id('old1') }
+  expect(listProblems(b.index)).toEqual([
+    { path: paths[0], ...repeated, sameId: [paths[1]] },
+    { path: paths[1], ...repeated, sameId: [paths[0]] },
+  ])
+  for (const path of paths) expect(readFileSync(join(b.root, path), 'utf8')).toBe(text)
+
+  // Apagar um dos dois resolve, e as revisões continuam valendo.
+  rmSync(join(b.root, paths[1]))
+  const { problems, queue } = await b.open()
+  expect(problems).toEqual([])
+  expect(queue.due).toContain(id('old1'))
 })
 
 it('RF-52: an id repeated inside one story names no other file, and a history line has its number', async () => {

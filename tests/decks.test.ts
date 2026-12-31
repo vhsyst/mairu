@@ -1,6 +1,6 @@
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { AudioChange } from '../src/application/audio/item-audio'
 import { createCard } from '../src/application/decks/create-card'
@@ -10,6 +10,7 @@ import { deleteDeck } from '../src/application/decks/delete-deck'
 import { editCard } from '../src/application/decks/edit-card'
 import { editDeck } from '../src/application/decks/edit-deck'
 import { listDecks } from '../src/application/decks/list-decks'
+import { moveCard } from '../src/application/decks/move-card'
 import { type DeckDetails, showDeck } from '../src/application/decks/show-deck'
 import { createStory } from '../src/application/stories/create-story'
 import { showStory } from '../src/application/stories/show-story'
@@ -83,6 +84,10 @@ const change = (deckId: string, id: string, text: { front?: string; back?: strin
 const removeCard = (deckId: string, id: string) => {
   const { revision } = cardOf(deckId, id)
   return vaults.run((deps) => deleteCard(deps, { id, revision }))
+}
+const move = (from: string, id: string, deckId: string) => {
+  const { revision } = cardOf(from, id)
+  return vaults.run((deps) => moveCard(deps, { id, revision, deckId }))
 }
 const removeDeck = (id: string, cards: number) => vaults.run((deps) => deleteDeck(deps, { id, cards }))
 const makeAudio = (name: string, content = name) => {
@@ -229,6 +234,71 @@ describe('cards', () => {
     expect(index.scheduleOf(card)).toEqual(schedule)
     await index.rebuild()
     expect(index.scheduleOf(card)).toEqual(schedule)
+  })
+
+  it('RN-62: moving and undoing keep the id, the text, the audio, the history and the schedule', async () => {
+    const [verbs, nouns] = [await addDeck('Verbs'), await addDeck('Nouns')]
+    const card = await addCard(verbs, 'climb', makeAudio('climb.mp3'))
+    await addCard(verbs, 'fall')
+    const event = { id: createId(), type: 'review' as const, card, rating: 3 as const, at: '2026-12-28T10:00:00.000-03:00' }
+    await vaults.run(async ({ history, index }) => {
+      const result = await history.append(event)
+      if (result.status === 'saved') await index.addEvent(result.path, event)
+    })
+    const [details, schedule, text] = [cardOf(verbs, card), index.scheduleOf(card), readFileSync(pathOf(card), 'utf8')]
+    const [origin, reviews] = [pathOf(card), index.reviewsWithin({ start: '2026-12-28', end: '2026-12-28' })]
+    expect(schedule).not.toBeNull()
+    expect(reviews).toHaveLength(1)
+
+    for (const [from, to] of [
+      [verbs, nouns],
+      [nouns, verbs],
+    ] as const) {
+      expect(await move(from, card, to)).toEqual({ status: 'moved' })
+      expect(deckOf(from).cards.map(({ id }) => id)).not.toContain(card)
+      expect(existsSync(origin)).toBe(to === verbs)
+      for (const step of ['updated', 'rebuilt']) {
+        if (step === 'rebuilt') await expectIndexMatchesFiles()
+        expect(cardOf(to, card)).toEqual(details)
+        expect(index.scheduleOf(card)).toEqual(schedule)
+        expect(index.reviewsWithin({ start: '2026-12-28', end: '2026-12-28' })).toEqual(reviews)
+      }
+      expect(readFileSync(pathOf(card), 'utf8')).toBe(text)
+    }
+    expect(deckOf(verbs).cards.map(({ front }) => front)).toEqual(['climb', 'fall'])
+    expect(audios()).toHaveLength(1)
+    expect(readdirSync(trash)).toEqual([])
+  })
+
+  it('RN-62: moves nothing if the card or the deck changed, or if the place is taken', async () => {
+    const [verbs, nouns] = [await addDeck('Verbs'), await addDeck('Nouns')]
+    const card = await addCard(verbs, 'climb')
+    const origin = pathOf(card)
+    const text = readFileSync(origin, 'utf8')
+    const target = join(dirname(pathOf(nouns)), 'cards', `${card}.md`)
+
+    expect(await move(verbs, card, 'missing00000')).toEqual({ status: 'changed-outside' })
+    expect(await move(verbs, card, card)).toEqual({ status: 'changed-outside' })
+    expect(await move(verbs, card, verbs)).toEqual({ status: 'moved' })
+
+    // Ainda não percebido pelo índice.
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, 'taken')
+    expect(await move(verbs, card, nouns)).toEqual({ status: 'changed-outside' })
+    expect(readFileSync(target, 'utf8')).toBe('taken')
+    rmSync(target)
+
+    const deckText = readFileSync(pathOf(nouns), 'utf8')
+    writeFileSync(pathOf(nouns), CONFLICT)
+    expect(await move(verbs, card, nouns)).toMatchObject({ status: 'problem', reason: 'git-conflict' })
+    rmSync(pathOf(nouns))
+    expect(await move(verbs, card, nouns)).toEqual({ status: 'changed-outside' })
+    writeFileSync(pathOf(nouns), deckText)
+
+    writeFileSync(origin, text.replace('climb', 'edited'))
+    expect(await move(verbs, card, nouns)).toEqual({ status: 'changed-outside' })
+    expect(readFileSync(origin, 'utf8')).toContain('edited')
+    expect(existsSync(target)).toBe(false)
   })
 
   it('refuses a card with nothing to show, a front with the marker, and a deck that is gone', async () => {

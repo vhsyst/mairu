@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
-import { press, screenshot } from './window-actions.ts'
+import { choose, press, screenshot } from './window-actions.ts'
 
 /** As janelas de arquivos e a lixeira são do sistema: aqui, a lixeira é uma pasta do teste. */
 async function replaceSystem(app: ElectronApplication, chosen: string, trash: string): Promise<void> {
@@ -111,14 +111,14 @@ test('RF-22, RF-24, RF-25, RN-15, RN-35: manages decks and cards with the keyboa
     await noSidewaysScroll(window)
     await screenshot(window, 'deck-narrow')
 
-    await press(window, 'Excluir card 2')
+    await choose(window, 'Mais ações do card 2', 'Excluir card')
     await expect(window.getByRole('button', { name: 'Cancelar' })).toBeFocused()
     await press(window, 'Excluir')
     await expect(cards).toHaveCount(2)
     await expect(window.getByRole('button', { name: 'Novo card' })).toBeFocused()
     expect(readdirSync(join(vault, 'audio'))).toEqual([])
 
-    await press(window, 'Excluir deck')
+    await choose(window, 'Mais ações do deck', 'Excluir deck')
     await expect(window.getByRole('dialog')).toContainText('2 cards')
     await screenshot(window, 'delete-deck-narrow')
     await press(window, 'Excluir')

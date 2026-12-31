@@ -61,6 +61,25 @@ export async function writeSafely(
 }
 
 /**
+ * Leva o arquivo para outro lugar, com o conteúdo intacto. Só se ele ainda for `expected` e não houver
+ * nada em `to`, porque no Linux e no macOS a troca de nome apagaria o que está lá.
+ */
+export async function moveSafely(from: string, to: string, expected: string): Promise<'moved' | 'changed-outside'> {
+  await mkdir(dirname(to), { recursive: true })
+  const moved = await retryWhileBusy(async () => {
+    const [current, occupant] = [await readIfExists(from), await readIfExists(to)]
+    if (!current || revisionOf(current) !== expected || occupant) return false
+    await rename(from, to)
+    return true
+  })
+  if (!moved) return 'changed-outside'
+  // O destino primeiro: em uma queda de energia, sobra um arquivo repetido, e não nenhum.
+  await syncFolder(dirname(to))
+  await syncFolder(dirname(from))
+  return 'moved'
+}
+
+/**
  * Acrescenta ao fim do arquivo, sem tocar no que já existe, e só termina com os dados no disco. Só a
  * abertura é repetida: repetir a escrita poderia gravar duas vezes.
  */

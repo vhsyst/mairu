@@ -6,6 +6,7 @@ import { deleteDeck } from '../../application/decks/delete-deck'
 import { editCard } from '../../application/decks/edit-card'
 import { editDeck } from '../../application/decks/edit-deck'
 import { listDecks } from '../../application/decks/list-decks'
+import { moveCard } from '../../application/decks/move-card'
 import { showDeck } from '../../application/decks/show-deck'
 import { createId } from '../../infrastructure/vault/create-id'
 import {
@@ -16,6 +17,7 @@ import {
   type DeckSummary,
   type DeleteOutcome,
   IPC_CHANNELS,
+  type MoveOutcome,
   type SaveOutcome,
 } from '../../shared/ipc'
 import type { OpenVault, VaultActionDeps } from '../open-vault'
@@ -24,7 +26,7 @@ import { number, text } from './input'
 import { runItemAction } from './run-item-action'
 
 export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void {
-  const run = <T extends SaveOutcome | DeleteOutcome>(action: (deps: VaultActionDeps) => Promise<T>) =>
+  const run = <T extends SaveOutcome | DeleteOutcome | MoveOutcome>(action: (deps: VaultActionDeps) => Promise<T>) =>
     runItemAction(vaults, action)
 
   const creation = { now: () => new Date(), newId: createId }
@@ -62,6 +64,10 @@ export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void 
       return run<SaveOutcome>((deps) => editCard(deps, card))
     },
   )
+  ipcMain.handle(IPC_CHANNELS.moveCard, (_event, id: unknown, revision: unknown, deckId: unknown) => {
+    const move = { id: text(id), revision: text(revision), deckId: text(deckId) }
+    return run<MoveOutcome>((deps) => moveCard(deps, move))
+  })
   ipcMain.handle(IPC_CHANNELS.deleteCard, (_event, id: unknown, revision: unknown) => {
     const card = { id: text(id), revision: text(revision) }
     return run<DeleteOutcome>((deps) => deleteCard(deps, card))

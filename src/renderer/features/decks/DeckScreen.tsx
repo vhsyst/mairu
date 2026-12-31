@@ -13,10 +13,13 @@ import { AddIcon, BackIcon, DeleteIcon, EditIcon, ShowMoreIcon, StoriesIcon } fr
 import { useTexts } from '../../components/language-store'
 import { LinkPill } from '../../components/LinkPill'
 import { MarkdownText } from '../../components/MarkdownText'
+import { MoreMenu } from '../../components/MoreMenu'
 import { useShortcuts } from '../../components/shortcuts'
 import { CardForm } from './CardForm'
 import { CardItem } from './CardItem'
 import { DeckForm } from './DeckForm'
+import { MoveCardDialog } from './MoveCardDialog'
+import { MovedNotice } from './MovedNotice'
 import { useVaultData } from '../vaults/use-vault-data'
 
 /** Um deck com milhares de cards travaria a tela se todos fossem desenhados de uma vez. */
@@ -26,7 +29,7 @@ type Action =
   | { type: 'edit-deck'; deck: DeckDetails }
   | { type: 'delete-deck' }
   | { type: 'create-card' }
-  | { type: 'edit-card' | 'delete-card'; card: CardDetails }
+  | { type: 'edit-card' | 'move-card' | 'delete-card'; card: CardDetails }
 
 /** Todos os cards do deck, frente e verso (RF-25). */
 export function DeckScreen({
@@ -43,6 +46,7 @@ export function DeckScreen({
   const result = useVaultData(load)
   const deck = result.status === 'ready' ? result.data : null
   const [action, setAction] = useState<Action | null>(null)
+  const [moved, setMoved] = useState<{ card: CardDetails; deckName: string } | null>(null)
   const newCardRef = useRef<HTMLButtonElement>(null)
   const stop = () => setAction(null)
   /** O card em que está o foco, também dentro dele, como em um botão. */
@@ -78,8 +82,13 @@ export function DeckScreen({
                 >
                   {t.cards.new}
                 </Button>
-                <IconButton icon={EditIcon} label={t.decks.edit} onClick={() => setAction({ type: 'edit-deck', deck })} />
-                <IconButton icon={DeleteIcon} label={t.decks.delete} onClick={() => setAction({ type: 'delete-deck' })} />
+                <MoreMenu
+                  label={t.decks.more}
+                  actions={[
+                    { name: t.decks.edit, icon: EditIcon, onSelect: () => setAction({ type: 'edit-deck', deck }) },
+                    { name: t.decks.delete, icon: DeleteIcon, onSelect: () => setAction({ type: 'delete-deck' }) },
+                  ]}
+                />
               </div>
             </>
           )}
@@ -100,6 +109,19 @@ export function DeckScreen({
       {result.status === 'ready' && !deck && <AlertMessage>{t.decks.missing}</AlertMessage>}
       {deck && <CardList cards={deck.cards} onAction={setAction} />}
 
+      {moved && (
+        <MovedNotice
+          key={moved.card.id}
+          card={moved.card}
+          from={id}
+          deckName={moved.deckName}
+          onClose={() => {
+            flushSync(() => setMoved(null))
+            newCardRef.current?.focus({ preventScroll: true })
+          }}
+        />
+      )}
+
       {/* Fora do bloco acima: se o deck sumir por fora, um texto ainda não salvo continua na tela. */}
       {action?.type === 'edit-deck' && (
         <Dialog labelledBy="deck-form-title" onClose={stop}>
@@ -110,6 +132,18 @@ export function DeckScreen({
         <Dialog labelledBy="card-form-title" onClose={stop}>
           <CardForm deckId={id} card={action.type === 'edit-card' ? action.card : null} onClose={stop} />
         </Dialog>
+      )}
+      {action?.type === 'move-card' && (
+        <MoveCardDialog
+          card={action.card}
+          deckId={id}
+          onMoved={(deck) => {
+            // O aviso leva o foco, e com o diálogo ainda aberto ele não o aceitaria.
+            flushSync(stop)
+            setMoved({ card: action.card, deckName: deck.name })
+          }}
+          onCancel={stop}
+        />
       )}
       {action?.type === 'delete-card' && (
         <DeleteConfirmation
@@ -142,6 +176,7 @@ function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action
   const t = useTexts()
   const [limit, setLimit] = useState(PAGE)
   const editCard = useCallback((card: CardDetails) => onAction({ type: 'edit-card', card }), [onAction])
+  const moveCard = useCallback((card: CardDetails) => onAction({ type: 'move-card', card }), [onAction])
   const deleteCard = useCallback((card: CardDetails) => onAction({ type: 'delete-card', card }), [onAction])
 
   if (cards.length === 0) return (
@@ -152,7 +187,14 @@ function CardList({ cards, onAction }: { cards: CardDetails[]; onAction: (action
       <Card className="animate-rise">
         <ol aria-label={t.cards.list} className="-m-3 flex flex-col gap-2 sm:-mx-4">
           {cards.slice(0, limit).map((card, index) => (
-            <CardItem key={card.id} card={card} position={index + 1} onEdit={editCard} onDelete={deleteCard} />
+            <CardItem
+              key={card.id}
+              card={card}
+              position={index + 1}
+              onEdit={editCard}
+              onMove={moveCard}
+              onDelete={deleteCard}
+            />
           ))}
         </ol>
       </Card>

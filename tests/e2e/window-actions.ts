@@ -12,6 +12,19 @@ export async function press(window: Page, name: string, role: 'button' | 'link' 
   throw new Error(`O Tab não chega a “${name}”`)
 }
 
+/** Abre um menu "Mais" e escolhe uma ação, só com o teclado. */
+export async function choose(window: Page, menu: string, action: string): Promise<void> {
+  await press(window, menu)
+  const items = window.getByRole('menu', { name: menu, exact: true }).getByRole('menuitem')
+  await expect(items.first()).toBeFocused()
+  const target = items.filter({ hasText: action })
+  for (let step = 0; step < (await items.count()); step++) {
+    if ((await target.and(window.locator(':focus')).count()) > 0) return window.keyboard.press('Enter')
+    await window.keyboard.press('ArrowDown')
+  }
+  throw new Error(`O menu “${menu}” não tem “${action}”`)
+}
+
 /** Guarda uma imagem da tela, só quando `MAIRU_SCREENSHOTS` aponta uma pasta. */
 export async function screenshot(window: Page, name: string, fullPage = false): Promise<void> {
   const folder = process.env['MAIRU_SCREENSHOTS']

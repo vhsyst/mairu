@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
-import { press, screenshot } from './window-actions.ts'
+import { choose, press, screenshot } from './window-actions.ts'
 
 const CREATED = 'created: 2026-12-01T10:00:00-03:00'
 const KEEPER = 'saaaaaaaaaaa'
@@ -70,7 +70,7 @@ test('RF-03, RF-04, RF-23, RF-26, RN-12: links a deck, continues the story and b
     // RF-23: ligar pelo formulário do deck.
     await press(window, 'Decks')
     await window.getByRole('button', { name: /^Verbs/ }).press('Enter')
-    await press(window, 'Editar deck')
+    await choose(window, 'Mais ações do deck', 'Editar deck')
     const dialog = window.getByRole('dialog')
     await dialog.getByRole('checkbox', { name: 'The Lighthouse Keeper' }).press('Space')
     await dialog.getByRole('checkbox', { name: /^A Very Long/ }).press('Space')

@@ -227,6 +227,9 @@ Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A 
 
 - **Diálogo:** até 480 px de largura, raio 20, espaço interno 28, fundo `rgb(30 8 70 / .55)`. `Esc` fecha e o foco volta para onde estava.
 - **Popup de nota:** 260 px, `inverse`, raio 12, ao lado do trecho grifado e sempre dentro da janela.
+- **Menu "Mais":** botão de ícone com três pontos, no canto do item. Abre um popup `surface` de raio 12, com itens de 44 px, ícone, nome e a tecla do atalho, se houver. As setas andam, `Esc` ou um clique fora fecham. A ação mais usada fica sempre à vista, e o menu junta as outras quando o item teria três ou mais. Nunca use um menu de uma ação só. Está no card do deck (mover, excluir), no topo do deck e no topo da história (editar, excluir).
+- **Mover card:** diálogo com os outros decks, em linhas de 56 px com a quantidade de cards. Um clique já move. Com mais de 6 decks, aparece um campo de busca acima.
+- **Aviso com desfazer:** card `surface` com sombra elevada, preso ao fim da janela, com o texto, "Desfazer" e fechar. Não some sozinho.
 - **Lista:** linhas de pelo menos 56 px, com raio 10 e fundo `soft` no hover. Sem linhas divisórias em todas as bordas.
 - **Barra de seleção:** card `surface` acima do texto selecionado, com "Grifar" (principal) e "Grifar e anotar". Abaixo dele, se não couber. Uma seleção que passa de uma parte não a mostra.
 - **Grifo:** fundo `mark`, texto `on-mark`, com cantos retos, porque a CSS Custom Highlight API não aceita raio. Com a nota aberta, fica `ink` com texto `surface`.

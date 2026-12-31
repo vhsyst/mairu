@@ -99,6 +99,13 @@ export type RemoveResult =
   | { status: 'changed-outside' }
   | { status: 'problem'; problem: VaultProblem }
 
+/** Só `moved` tocou no disco. */
+export type MoveResult =
+  | { status: 'moved'; stored: StoredItem }
+  /** O card ou o deck mudou, ou já existe um arquivo com esse nome no destino. */
+  | { status: 'changed-outside' }
+  | { status: 'problem'; problem: VaultProblem }
+
 /** Os arquivos do vault aberto, sem o histórico. */
 export interface VaultFilesPort {
   /** Itens com id repetido vêm só em `problems`, e por isso não devem ser salvos. */
@@ -110,6 +117,8 @@ export interface VaultFilesPort {
   saveVault(revision: string, vault: Vault): Promise<WriteResult<StoredVault>>
   create(item: NewItem): Promise<WriteResult<StoredItem>>
   save(version: FileVersion, item: VaultItem): Promise<WriteResult<StoredItem>>
+  /** Leva o arquivo do card para a pasta de outro deck, sem regravar o conteúdo. */
+  moveCard(card: FileVersion, deckPath: string): Promise<MoveResult>
   /** Move o arquivo do card para a lixeira do sistema. */
   removeCard(card: FileVersion): Promise<RemoveResult>
   /** Move o arquivo da sessão de MAR para a lixeira do sistema. */
@@ -222,6 +231,8 @@ export interface VaultIndexPort {
   problems(): VaultProblem[]
   /** Um item que `VaultFilesPort` acabou de salvar. */
   saveItem(item: StoredItem): Promise<void>
+  /** Um item que `VaultFilesPort` acabou de tirar de `from`. Ele nunca aparece repetido nem some no meio. */
+  moveItem(from: string, item: StoredItem): Promise<void>
   /** Arquivos que `VaultFilesPort` acabou de excluir. O histórico deles continua guardado. */
   removeItems(paths: readonly string[]): Promise<void>
   /** Um evento que `HistoryPort` acabou de gravar em `path`. Recalcula os cards afetados. */

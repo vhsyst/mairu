@@ -44,6 +44,7 @@ export const IPC_CHANNELS = {
   deleteDeck: 'decks:delete',
   createCard: 'cards:create',
   editCard: 'cards:edit',
+  moveCard: 'cards:move',
   deleteCard: 'cards:delete',
   showReview: 'review:show',
   answerCard: 'review:answer-card',
@@ -211,6 +212,7 @@ export type DeckRefusal =
   | BlockedByFile
 
 export type SaveOutcome = { status: 'saved'; id: string } | DeckRefusal
+export type MoveOutcome = { status: 'moved' } | BlockedByFile
 export type DeleteOutcome = { status: 'deleted' } | BlockedByFile
 
 /** Não iniciada, em andamento ou concluída (RN-02). */
@@ -546,6 +548,8 @@ export interface MairuApi {
   cards: {
     create(deckId: string, text: CardText, chosenAudioId: string | null): Promise<SaveOutcome>
     edit(id: string, revision: string, text: CardText, audio: AudioChange): Promise<SaveOutcome>
+    /** O histórico e o vencimento continuam os mesmos (RN-62). */
+    move(id: string, revision: string, deckId: string): Promise<MoveOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>
   }
   review: {

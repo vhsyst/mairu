@@ -3,9 +3,10 @@ import type { CardDetails } from '../../../shared/ipc'
 import { audioName } from '../../components/audio-change'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { IconButton } from '../../components/IconButton'
-import { DeleteIcon, EditIcon } from '../../components/icons'
+import { DeleteIcon, EditIcon, MoveIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
+import { MoreMenu } from '../../components/MoreMenu'
 
 /** A cada mudança, a lista inteira vem de novo: só o card com outra versão é redesenhado. */
 export const CardItem = memo(
@@ -13,11 +14,13 @@ export const CardItem = memo(
     card,
     position,
     onEdit,
+    onMove,
     onDelete,
   }: {
     card: CardDetails
     position: number
     onEdit: (card: CardDetails) => void
+    onMove: (card: CardDetails) => void
     onDelete: (card: CardDetails) => void
   }) {
     const t = useTexts()
@@ -42,7 +45,14 @@ export const CardItem = memo(
         )}
         <div className="col-start-2 row-start-1 flex gap-1 self-start sm:col-start-3">
           <IconButton icon={EditIcon} label={t.cards.editAt(position)} tone="quiet" shortcut="E" onClick={() => onEdit(card)} />
-          <IconButton icon={DeleteIcon} label={t.cards.deleteAt(position)} tone="quiet" onClick={() => onDelete(card)} />
+          <MoreMenu
+            label={t.cards.moreAt(position)}
+            tone="quiet"
+            actions={[
+              { name: t.cards.move, icon: MoveIcon, onSelect: () => onMove(card) },
+              { name: t.cards.delete, icon: DeleteIcon, onSelect: () => onDelete(card) },
+            ]}
+          />
         </div>
       </li>
     )
@@ -52,6 +62,7 @@ export const CardItem = memo(
     before.card.revision === after.card.revision &&
     before.position === after.position &&
     before.onEdit === after.onEdit &&
+    before.onMove === after.onMove &&
     before.onDelete === after.onDelete,
 )
 

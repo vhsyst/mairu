@@ -123,7 +123,8 @@ test('F-03, RN-35: attaches the audio dropped on a story, a part or a card', asy
     await expect(player.getByRole('alert')).toHaveText('Áudio não encontrado ou inválido.')
 
     // A troca só vale ao salvar.
-    await click('Editar história')
+    await click('Mais ações da história')
+    await window.getByRole('menuitem', { name: 'Editar história' }).click()
     await hover(second, stairs)
     await expect(second).toContainText('Solte para trocar')
     await drop(second, stairs)

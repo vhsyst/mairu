@@ -18,6 +18,7 @@ import {
   SmallerFontIcon,
 } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
+import { MoreMenu } from '../../components/MoreMenu'
 import { useShortcuts } from '../../components/shortcuts'
 import { Tag } from '../../components/Tag'
 import { leaveScreen } from '../../components/unsaved-changes'
@@ -161,9 +162,9 @@ export function StoryScreen({
     setDialog({ type, story })
   }
 
-  const edit = story ? () => leaveScreen(() => onEdit(story)) : undefined
+  const editStory = (story: StoryDetails) => leaveScreen(() => onEdit(story))
   useShortcuts({
-    edit,
+    edit: story ? () => editStory(story) : undefined,
     // Sem uma parte atual, como em uma história não iniciada, vale o áudio geral.
     replay: () => replayAudio((currentPartRef.current ?? storyAudioRef.current)?.querySelector('audio')),
   })
@@ -205,8 +206,13 @@ export function StoryScreen({
                   />
                 )}
               </span>
-              <IconButton icon={EditIcon} label={t.stories.edit} shortcut="E" onClick={edit} />
-              <IconButton icon={DeleteIcon} label={t.stories.delete} onClick={() => openDialog('delete', story)} />
+              <MoreMenu
+                label={t.stories.more}
+                actions={[
+                  { name: t.stories.edit, icon: EditIcon, shortcut: 'E', onSelect: () => editStory(story) },
+                  { name: t.stories.delete, icon: DeleteIcon, onSelect: () => openDialog('delete', story) },
+                ]}
+              />
             </div>
           </>
         )}

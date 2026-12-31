@@ -156,6 +156,11 @@ for (const language of ['pt-BR', 'en', 'es', 'ja'] as const satisfies Language[]
         await window.getByRole('dialog').getByRole('button', { name: t.common.cancel, exact: true }).click()
         await expect(window.getByRole('dialog')).toHaveCount(0)
       }
+      /** Uma ação do menu "Mais". */
+      const choose = async (menu: string, action: string) => {
+        await button(menu).click()
+        await window.getByRole('menuitem', { name: action, exact: true }).click()
+      }
       const check = async (screen: string) => {
         if (language !== 'pt-BR') {
           const texts = (await visibleTexts(window)).filter((text) => !NAMES.includes(text))
@@ -214,7 +219,7 @@ for (const language of ['pt-BR', 'en', 'es', 'ja'] as const satisfies Language[]
       await expect(window.getByText(t.common.position(1, 2))).toBeVisible()
       await check('browse')
       await button(t.browse.back).click()
-      await button(t.stories.edit).click()
+      await choose(t.stories.more, t.stories.edit)
       await expect(window.getByRole('heading', { name: t.stories.edit })).toBeVisible()
       await check('story-editor')
       await button(t.editor.deletePart(1)).click()
@@ -230,14 +235,22 @@ for (const language of ['pt-BR', 'en', 'es', 'ja'] as const satisfies Language[]
       await window.getByRole('button', { name: /Verbs/ }).click()
       await expect(window.getByRole('list', { name: t.cards.list })).toBeVisible()
       await check('deck')
+      await button(t.cards.moreAt(1)).click()
+      await expect(window.getByRole('menuitem', { name: t.cards.move, exact: true })).toBeVisible()
+      await check('card-menu')
+      await window.keyboard.press('Escape')
+      await choose(t.cards.moreAt(1), t.cards.move)
+      await expect(window.getByText(t.cards.noOtherDeck)).toBeVisible()
+      await check('move-card')
+      await cancel()
       await button(t.cards.new).click()
       await check('card-form')
       await cancel()
-      await button(t.decks.edit).click()
+      await choose(t.decks.more, t.decks.edit)
       await expect(window.getByRole('checkbox', { name: 'The Lighthouse Keeper' })).toBeVisible()
       await check('deck-form')
       await cancel()
-      await button(t.decks.delete).click()
+      await choose(t.decks.more, t.decks.delete)
       await check('delete-deck')
       await cancel()
 

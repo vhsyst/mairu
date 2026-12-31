@@ -183,7 +183,7 @@ test('RN-59 to RN-61: works on a deck, on a story and when browsing', async ({},
       await expect(window.getByLabel('Título')).toHaveValue('The Keeper')
       if (leave === 'Salvar') await window.getByLabel('Título').fill('The Remembered Keeper')
       await click(window, leave)
-      await expect(window.getByRole('button', { name: 'Editar história' })).toBeVisible()
+      await expect(window.getByRole('button', { name: 'Mais ações da história' })).toBeVisible()
       await expect.poll(async () => Math.abs((await height()) - before)).toBeLessThan(5)
     }
     // O último áudio usado saiu da tela com a edição: agora vale o da parte atual.

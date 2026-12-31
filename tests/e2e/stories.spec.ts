@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import { launchApp } from './launch-app.ts'
-import { press, screenshot } from './window-actions.ts'
+import { choose, press, screenshot } from './window-actions.ts'
 
 /** As janelas de arquivos e a lixeira são do sistema: aqui, a lixeira é uma pasta do teste. */
 async function replaceSystem(app: ElectronApplication, chosen: string, trash: string): Promise<void> {
@@ -131,13 +131,13 @@ test('RF-06 to RF-10, RN-06, RN-11: manages stories in an empty vault with the k
     expect(storyFolder).toMatch(/^the-lighthouse-keeper-/)
     expect(readStory().match(/<!-- part: /g)).toHaveLength(3)
 
-    await press(window, 'Editar história')
+    await choose(window, 'Mais ações da história', 'Editar história')
     await window.getByLabel('Título').fill('The Keeper')
     await window.keyboard.press('Control+Enter')
     await expect(window.getByRole('heading', { name: 'The Keeper' })).toBeVisible()
     expect(readStory()).toContain('title: The Keeper')
     // Sem mudanças, cancelar não pergunta nada.
-    await press(window, 'Editar história')
+    await choose(window, 'Mais ações da história', 'Editar história')
     await press(window, 'Cancelar')
     await expect(window.getByRole('heading', { name: 'The Keeper' })).toBeVisible()
 
@@ -156,13 +156,13 @@ test('RF-06 to RF-10, RN-06, RN-11: manages stories in an empty vault with the k
     await card.click()
     await expect(parts).toHaveCount(3)
     await noSidewaysScroll(window)
-    await press(window, 'Editar história')
+    await choose(window, 'Mais ações da história', 'Editar história')
     await expect(window.getByLabel('Título')).toBeFocused()
     await noSidewaysScroll(window)
     await screenshot(window, 'story-editor-narrow')
     await press(window, 'Cancelar')
 
-    await press(window, 'Excluir história')
+    await choose(window, 'Mais ações da história', 'Excluir história')
     await expect(window.getByRole('dialog')).toContainText('Os decks ligados a ela continuam existindo.')
     await press(window, 'Excluir')
     await expect(window.getByText('Nenhuma história ainda')).toBeVisible()

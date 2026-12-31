@@ -1,7 +1,8 @@
 import { readFile } from 'node:fs/promises'
-import { dirname, join } from 'node:path'
+import { dirname, join, posix } from 'node:path'
 import type {
   FileVersion,
+  MoveResult,
   NewItem,
   ReadResult,
   RemoveResult,
@@ -19,7 +20,7 @@ import { createId } from './create-id'
 import { formatItem, parseItem } from './item-file'
 import { inParallel } from './in-parallel'
 import { listItemFiles, listItemsIn } from './list-files'
-import { readIfExists, revisionOf, writeSafely } from './safe-write'
+import { moveSafely, readIfExists, revisionOf, writeSafely } from './safe-write'
 import { decodeText } from './text'
 import { toFileError, VaultFileError } from './vault-file-error'
 import { kindOfPath, parentPathOf, pathForNew, VAULT_FILE } from './vault-paths'
@@ -167,6 +168,28 @@ export class VaultFiles implements VaultFilesPort {
       return this.#write(path, formatted.text, revision, (newRevision) =>
         toStored(path, newRevision, formatted.item),
       )
+    })
+  }
+
+  moveCard(card: FileVersion, deckPath: string): Promise<MoveResult> {
+    return this.#inOrder(async () => {
+      if (kindOfPath(card.path) !== 'card') throw new Error(`Not a card: ${card.path}`)
+      if (kindOfPath(deckPath) !== 'deck') throw new Error(`Not a deck: ${deckPath}`)
+      const vault = await this.#loadVault()
+      if (vault.status === 'problem') return vault
+      const current = await this.#loadItem(card.path)
+      if (current.status === 'problem') return current.problem.reason === 'missing' ? CHANGED : current
+      if (current.stored.revision !== card.revision) return CHANGED
+      // Sem isto, um deck apagado por fora voltaria como uma pasta sem deck.md.
+      const deck = await this.#loadItem(deckPath)
+      if (deck.status === 'problem') return deck.problem.reason === 'missing' ? CHANGED : deck
+
+      // O nome do arquivo não muda, mesmo que alguém o tenha trocado por fora.
+      const path = posix.join(posix.dirname(deckPath), 'cards', posix.basename(card.path))
+      const outcome = await moveSafely(join(this.#root, card.path), join(this.#root, path), card.revision)
+      if (outcome !== 'moved') return { status: outcome }
+      const { kind, value } = current.stored
+      return { status: 'moved', stored: toStored(path, card.revision, { kind, value } as VaultItem) }
     })
   }
 

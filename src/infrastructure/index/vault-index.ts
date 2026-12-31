@@ -102,6 +102,16 @@ export class VaultIndex implements VaultIndexPort {
     })
   }
 
+  moveItem(from: string, item: StoredItem): Promise<void> {
+    return this.#inOrder(async () => {
+      const { db } = this.#ready()
+      db.transaction(() => {
+        db.removeFile(from)
+        db.replaceFile(item.path, { size: 0, mtime: null }, { type: 'item', item })
+      })
+    })
+  }
+
   removeItems(paths: readonly string[]): Promise<void> {
     return this.#inOrder(async () => {
       const { db } = this.#ready()
