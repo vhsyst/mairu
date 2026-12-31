@@ -7,6 +7,7 @@ export const IPC_CHANNELS = {
   openVault: 'vaults:open',
   removeRecentVault: 'vaults:remove-recent',
   dismissVaultProblem: 'vaults:dismiss-problem',
+  openBackupsFolder: 'vaults:open-backups-folder',
   getTheme: 'theme:get',
   changeTheme: 'theme:change',
   themeChanged: 'theme:changed',
@@ -60,13 +61,15 @@ export interface VaultSummary {
 }
 
 export interface VaultProgress {
-  phase: 'reading' | 'scheduling'
+  phase: 'copying' | 'reading' | 'scheduling'
   done: number
   total: number
 }
 
 export type VaultOpenFailure =
   | 'folder-missing'
+  /** Fica na pasta das cópias de segurança. */
+  | 'backup-copy'
   | 'not-a-vault'
   | 'git-conflict'
   | 'newer-format'
@@ -80,6 +83,14 @@ export interface VaultOpenProblem extends VaultSummary {
   detail: string | null
 }
 
+/** As cópias de segurança do vault aberto (RN-87). */
+export interface BackupState {
+  /** A mais recente, no relógio desta máquina e sem fuso, como `2026-12-31T08:15:30`. */
+  lastAt: string | null
+  /** Por que a última tentativa falhou. */
+  failure: string | null
+}
+
 export interface VaultsState {
   /** O vault aberto. Só um por vez (RN-46). */
   current: VaultSummary | null
@@ -90,6 +101,8 @@ export interface VaultsState {
   problem: VaultOpenProblem | null
   /** O último usado primeiro. */
   recent: VaultSummary[]
+  /** `null` sem vault aberto. */
+  backup: BackupState | null
   /** Muda sempre que os itens do vault aberto podem ter mudado, no app ou por fora. */
   contentVersion: number
 }
@@ -410,6 +423,8 @@ export interface MairuApi {
     /** Só tira da lista (RN-53). */
     removeRecent(path: string): Promise<void>
     dismissProblem(): Promise<void>
+    /** Mostra as cópias do vault aberto, ou as de todos, no gerenciador de arquivos. `false` se não conseguir. */
+    openBackupsFolder(which: 'current' | 'all'): Promise<boolean>
   }
   audio: {
     /** Pergunta qual áudio usar. `null` se o usuário cancelar. Só é copiado ao salvar o item. */

@@ -2,6 +2,7 @@ import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { runBackupTask } from '../src/infrastructure/backups/copy-vault'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -27,6 +28,8 @@ function launch(): OpenVault {
   const vaults = new OpenVault({
     dataFolder: join(folder, 'data'),
     computer: 'DESKTOP',
+    version: '0.1.0',
+    runBackup: runBackupTask,
     createIndex: (dataFolder, root) => {
       const index = new VaultIndex(root, indexPathOf(dataFolder, root), syncIndex)
       indexes.push(index)
@@ -179,6 +182,8 @@ describe('problems', () => {
     const vaults = new OpenVault({
       dataFolder: join(folder, 'data'),
       computer: 'DESKTOP',
+      version: '0.1.0',
+      runBackup: runBackupTask,
       createIndex: (_data, path) =>
         new VaultIndex(path, join(folder, 'broken.sqlite'), () => Promise.reject(new Error('disk full'))),
       moveToTrash: () => Promise.reject(new Error('unexpected')),

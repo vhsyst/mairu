@@ -3,6 +3,7 @@ import darkPreview from '../../assets/theme-dark.svg'
 import lightPreview from '../../assets/theme-light.svg'
 import systemPreview from '../../assets/theme-system.svg'
 import { Card } from '../../components/Card'
+import { BackupCard } from './BackupCard'
 import { ThemeAlert } from './ThemeAlert'
 import { chooseTheme, useTheme } from './theme-store'
 
@@ -56,6 +57,7 @@ export function SettingsScreen() {
         </fieldset>
         <ThemeAlert />
       </Card>
+      <BackupCard />
     </>
   )
 }

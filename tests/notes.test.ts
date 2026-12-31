@@ -11,6 +11,7 @@ import { listStickies } from '../src/application/notes/list-stickies'
 import { createStory } from '../src/application/stories/create-story'
 import { editStory } from '../src/application/stories/edit-story'
 import { showStory, type StoryDetails } from '../src/application/stories/show-story'
+import { runBackupTask } from '../src/infrastructure/backups/copy-vault'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -42,6 +43,8 @@ beforeEach(async () => {
   vaults = new OpenVault({
     dataFolder: join(folder, 'data'),
     computer: 'DESKTOP',
+    version: '0.1.0',
+    runBackup: runBackupTask,
     createIndex: (dataFolder, path) => (index = new VaultIndex(path, indexPathOf(dataFolder, path), syncIndex)),
     moveToTrash: async (path) => {
       if (trashFails) throw new Error('No trash')

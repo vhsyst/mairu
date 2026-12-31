@@ -25,6 +25,8 @@ export interface OpenVaultDeps {
   recentVaults: RecentVaultsPort
   /** Fecha o vault aberto, se houver: só um fica aberto por vez (RN-46). */
   closeCurrent: () => Promise<void>
+  /** A cópia de segurança que vem antes de uma versão nova ler o vault (RN-87). Uma falha nela não é lançada. */
+  beforeReading: (vault: Vault) => Promise<void>
 }
 
 /** Abre um vault e o põe no topo dos recentes. O atual só é fechado se o novo puder ser lido. */
@@ -36,6 +38,7 @@ export async function openVault(
   if (checked.status === 'problem') return explain(deps.folder, checked.problem)
 
   await deps.closeCurrent()
+  await deps.beforeReading(checked.vault.value)
   const result = await refreshVault(deps, input.onProgress)
   if (result.status === 'ready') await deps.recentVaults.add({ path: input.path, name: result.vault.name })
   return result

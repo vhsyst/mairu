@@ -1,18 +1,21 @@
 import { basename } from 'node:path'
-import type { AudioFilesPort, HistoryPort, RecentVaultsPort, VaultFilesPort, VaultIndexPort } from '../application/ports'
+import { isDeepStrictEqual } from 'node:util'
+import type { AudioFilesPort, BackupProgress, BackupsPort, HistoryPort, RecentVaultsPort, VaultFilesPort, VaultIndexPort } from '../application/ports'
+import { type BackupInput, backUpVault, checkBackup } from '../application/backups/back-up-vault'
 import type { ReviewLimits } from '../application/review/show-review'
 import { createVault } from '../application/vaults/create-vault'
 import { openVault, type OpenVaultResult, refreshVault } from '../application/vaults/open-vault'
 import { loadInstallationId } from '../infrastructure/app-data/installation-id'
 import { RecentVaultsFile } from '../infrastructure/app-data/recent-vaults-file'
 import { AudioFiles } from '../infrastructure/audio/audio-files'
+import { backupsFolderOf, isInsideBackups, type RunBackupTask, VaultBackups } from '../infrastructure/backups/vault-backups'
 import { pathKeyOf } from '../infrastructure/index/index-path'
 import { createId } from '../infrastructure/vault/create-id'
 import { HistoryFiles } from '../infrastructure/vault/history-files'
 import { type MoveToTrash, VaultFiles } from '../infrastructure/vault/vault-files'
 import { VaultFolder } from '../infrastructure/vault/vault-folder'
 import { createWriteQueue } from '../infrastructure/vault/write-queue'
-import type { CreateVaultOutcome, VaultOpenFailure, VaultsState } from '../shared/ipc'
+import type { BackupState, CreateVaultOutcome, VaultOpenFailure, VaultsState } from '../shared/ipc'
 
 /** As peças do vault aberto, para as ações das telas. */
 export interface OpenVaultParts {
@@ -34,10 +37,18 @@ export interface OpenVaultOptions {
   dataFolder: string
   /** Nome desta máquina, que identifica a instalação. */
   computer: string
+  /** A versão do app. */
+  version: string
   createIndex: (dataFolder: string, root: string) => VaultIndexPort
+  /** Copia e apaga as cópias de segurança. */
+  runBackup: RunBackupTask
   /** A lixeira do sistema. */
   moveToTrash: MoveToTrash
   onChange: (state: VaultsState) => void
+  /** Só para os testes: quanto a cópia espera antes de ir para o disco. */
+  backupSettleMs?: number
+  /** O relógio, que os testes trocam. */
+  now?: () => Date
 }
 
 /** Guarda qual vault está aberto e o que a tela precisa saber sobre os vaults. */
@@ -46,7 +57,10 @@ export class OpenVault {
   readonly #recentVaults: RecentVaultsPort
   /** Abrir, trocar e atualizar nunca acontecem juntos. */
   readonly #inOrder = createWriteQueue()
+  /** As cópias em andamento, por vault. Uma segunda do mesmo vault apagaria a primeira, ainda incompleta. */
+  readonly #runningBackups = new Map<string, RunningBackup>()
   #parts: OpenVaultParts | null = null
+  #backups: VaultBackups | null = null
   #refreshWaiting = false
   #state: VaultsState = {
     current: null,
@@ -54,6 +68,7 @@ export class OpenVault {
     progress: null,
     problem: null,
     recent: [],
+    backup: null,
     contentVersion: 0,
   }
 
@@ -96,10 +111,17 @@ export class OpenVault {
         return this.#refresh()
       }
       this.#change({ opening })
-      const { dataFolder, computer, createIndex, moveToTrash } = this.#options
+      if (await isInsideBackups(this.#options.dataFolder, path)) {
+        // O app gravaria na cópia, e a limpeza a apagaria depois.
+        this.#change({ opening: null, problem: { ...opening, reason: 'backup-copy', detail: null } })
+        return
+      }
+      const { dataFolder, computer, createIndex, runBackup, backupSettleMs, moveToTrash } = this.#options
       const index = createIndex(dataFolder, path)
       const files = new VaultFiles(path, createId, moveToTrash)
       const audio = new AudioFiles(path, moveToTrash)
+      let backups: VaultBackups | null = null
+      let backup: BackupState | null = null
       const result = await settle(async () => {
         const history = new HistoryFiles(path, await loadInstallationId(dataFolder, computer))
         const deps = {
@@ -108,18 +130,25 @@ export class OpenVault {
           index,
           recentVaults: this.#recentVaults,
           closeCurrent: () => this.#close(),
+          beforeReading: async (vault: OpenedVault) => {
+            backups = new VaultBackups(dataFolder, path, vault, runBackup, backupSettleMs)
+            backup = await this.#backUpBeforeReading(path, backups, vault.review.dayStart)
+            this.#change({ progress: null })
+          },
         }
         const opened = await openVault(deps, { path, onProgress: (progress) => this.#change({ progress }) })
         if (opened.status === 'ready') {
           const recent = await this.#recentVaults.list()
           this.#parts = { root: path, files, history, index, audio, reviewLimits: opened.vault.review }
-          this.#change({ recent })
+          this.#backups = backups
+          this.#change({ recent, backup })
         }
         return opened
       })
 
       if (result.status === 'ready') {
         this.#change({ current: { path, name: result.vault.name }, opening: null, progress: null })
+        void this.#backUpInBackground()
       } else {
         await index.close()
         this.#change({ opening: null, progress: null, problem: { ...opening, ...describe(result) } })
@@ -162,6 +191,12 @@ export class OpenVault {
     this.#change({ recent: await this.#recentVaults.list() })
   }
 
+  /** Onde ficam as cópias do vault aberto, ou as de todos. A pasta pode ainda não existir. */
+  async backupsFolder(which: 'current' | 'all'): Promise<string> {
+    if (which === 'current' && this.#backups) return this.#backups.folder()
+    return backupsFolderOf(this.#options.dataFolder)
+  }
+
   dismissProblem(): void {
     this.#change({ problem: null })
   }
@@ -188,12 +223,74 @@ export class OpenVault {
     }
     if (this.#state.progress) this.#change({ progress: null })
     if (result.changedFiles > 0 || limitsChanged) this.#contentChanged()
+    void this.#backUpInBackground()
+  }
+
+  /** Só a cópia que não pode esperar: a de antes de esta versão ler o vault (RN-87). Nunca lança um erro. */
+  async #backUpBeforeReading(root: string, backups: BackupsPort, dayStart: string): Promise<BackupState> {
+    let lastAt: string | null = null
+    try {
+      const check = await checkBackup(backups, this.#backupInput(dayStart))
+      lastAt = check.lastAt
+      if (check.plan !== 'before-opening') return { lastAt, failure: null }
+      const { copied } = this.#backUp(root, backups, dayStart, (progress) => {
+        // Se a cópia de antes continua, o aviso só vale enquanto este vault está abrindo.
+        if (this.#state.opening) this.#change({ progress: { phase: 'copying', ...progress } })
+      })
+      await copied
+      return { lastAt, failure: null }
+    } catch (error) {
+      return { lastAt, failure: describeBackupFailure(error) }
+    }
+  }
+
+  /** A cópia do dia, sem atrasar a abertura nem as ações. Também vale para um app que fica aberto por dias. */
+  async #backUpInBackground(): Promise<void> {
+    const [parts, backups] = [this.#parts, this.#backups]
+    // Depois de uma falha, tentar a cada volta à janela repetiria um trabalho pesado.
+    if (!parts || !backups || this.#state.backup?.failure) return
+    let backup: BackupState
+    try {
+      backup = { lastAt: await this.#backUp(parts.root, backups, parts.reviewLimits.dayStart).done, failure: null }
+    } catch (error) {
+      backup = { lastAt: this.#state.backup?.lastAt ?? null, failure: describeBackupFailure(error) }
+    }
+    // Outro vault pode ter sido aberto enquanto isso.
+    if (this.#parts === parts && !isDeepStrictEqual(backup, this.#state.backup)) this.#change({ backup })
+  }
+
+  /** A cópia que falta, ou a que já está em andamento para este vault. */
+  #backUp(
+    root: string,
+    backups: BackupsPort,
+    dayStart: string,
+    onProgress?: (progress: BackupProgress) => void,
+  ): RunningBackup {
+    const key = pathKeyOf(root)
+    const running = this.#runningBackups.get(key)
+    if (running) return running
+
+    const copied = Promise.withResolvers<void>()
+    const done = backUpVault(backups, this.#backupInput(dayStart), { onProgress, onCopied: copied.resolve }).finally(
+      () => this.#runningBackups.delete(key),
+    )
+    done.then(() => copied.resolve(), copied.reject)
+    // Quem espera só uma das duas não pode deixar a falha da outra sem tratamento.
+    copied.promise.catch(() => undefined)
+    const backup = { copied: copied.promise, done }
+    this.#runningBackups.set(key, backup)
+    return backup
+  }
+
+  #backupInput(dayStart: string): BackupInput {
+    return { now: (this.#options.now ?? (() => new Date()))(), version: this.#options.version, dayStart }
   }
 
   async #close(): Promise<void> {
     const parts = this.#parts
     this.#parts = null
-    this.#change({ current: null })
+    this.#backups = null
+    this.#change({ current: null, backup: null })
     await parts?.index.close()
   }
 
@@ -205,6 +302,20 @@ export class OpenVault {
     this.#state = { ...this.#state, ...change }
     this.#options.onChange(this.#state)
   }
+}
+
+interface RunningBackup {
+  /** O vault já pode ser lido. */
+  copied: Promise<void>
+  /** A cópia está completa no disco. Devolve a data dela. */
+  done: Promise<string>
+}
+
+type OpenedVault = Extract<OpenVaultResult, { status: 'ready' }>['vault']
+
+function describeBackupFailure(error: unknown): string {
+  console.error('Falha na cópia de segurança:', error)
+  return error instanceof Error ? error.message : String(error)
 }
 
 type Failure = { status: 'unexpected'; detail: string }

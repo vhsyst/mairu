@@ -10,6 +10,7 @@ import { listSessions } from '../src/application/listening/list-sessions'
 import type { SessionInput } from '../src/application/listening/session-input'
 import { showSummary } from '../src/application/listening/show-summary'
 import type { HistoryEvent } from '../src/domain/history/history-event'
+import { runBackupTask } from '../src/infrastructure/backups/copy-vault'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -47,6 +48,8 @@ beforeEach(async () => {
   vaults = new OpenVault({
     dataFolder: join(folder, 'data'),
     computer: 'DESKTOP',
+    version: '0.1.0',
+    runBackup: runBackupTask,
     createIndex: (dataFolder, path) => (index = new VaultIndex(path, indexPathOf(dataFolder, path), syncIndex)),
     moveToTrash: async (path) => {
       if (trashFails) throw new Error('no trash')

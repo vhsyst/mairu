@@ -4,8 +4,8 @@ import { dirname } from 'node:path'
 import { setTimeout as wait } from 'node:timers/promises'
 
 // O antivírus do Windows pode prender o arquivo por um instante.
-const BUSY_CODES = ['EPERM', 'EACCES', 'EBUSY']
-const RETRY_DELAYS = [10, 30, 60, 100, 200, 400]
+export const BUSY_CODES = ['EPERM', 'EACCES', 'EBUSY']
+export const RETRY_DELAYS = [10, 30, 60, 100, 200, 400]
 
 export const errorCode = (error: unknown) => (error as NodeJS.ErrnoException).code ?? 'UNKNOWN'
 
@@ -77,7 +77,7 @@ export async function appendSafely(path: string, bytes: Uint8Array): Promise<voi
   await syncFolder(folder)
 }
 
-async function retryWhileBusy<T>(action: () => Promise<T>): Promise<T> {
+export async function retryWhileBusy<T>(action: () => Promise<T>): Promise<T> {
   for (const delay of RETRY_DELAYS) {
     try {
       return await action()
@@ -90,7 +90,7 @@ async function retryWhileBusy<T>(action: () => Promise<T>): Promise<T> {
 }
 
 /** No Linux e no macOS, a troca de nome só é garantida depois de gravar a pasta. O Windows não aceita. */
-async function syncFolder(folder: string): Promise<void> {
+export async function syncFolder(folder: string): Promise<void> {
   if (process.platform === 'win32') return
   const handle = await open(folder, 'r')
   try {

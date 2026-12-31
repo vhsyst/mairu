@@ -1,9 +1,15 @@
 import { CircleAlert } from 'lucide-react'
+import { useState } from 'react'
 import type { VaultOpenProblem } from '../../../shared/ipc'
+import { AlertMessage } from '../../components/AlertMessage'
 import { Button } from '../../components/Button'
-import { describeProblem } from './messages'
+import { BACKUPS_FOLDER_ERROR, describeProblem } from './messages'
 
 export function VaultProblemNotice({ problem }: { problem: VaultOpenProblem }) {
+  const [failed, setFailed] = useState(false)
+  // Com o vault fechado, não se chega a Ajustes, e é agora que uma cópia pode fazer falta.
+  const openBackups = async () => setFailed(!(await window.mairu.vaults.openBackupsFolder('all')))
+
   return (
     <section role="alert" className="flex flex-col gap-5 rounded-note border-2 border-ink bg-surface p-5">
       <div>
@@ -16,8 +22,10 @@ export function VaultProblemNotice({ problem }: { problem: VaultOpenProblem }) {
       </div>
       <div className="flex flex-wrap gap-3">
         <Button onClick={() => window.mairu.vaults.open(problem.path)}>Tentar de novo</Button>
+        <Button onClick={() => void openBackups()}>Abrir pasta das cópias</Button>
         <Button onClick={() => window.mairu.vaults.dismissProblem()}>Fechar aviso</Button>
       </div>
+      <AlertMessage>{failed && BACKUPS_FOLDER_ERROR}</AlertMessage>
     </section>
   )
 }

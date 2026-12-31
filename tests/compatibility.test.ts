@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { describeVault } from '../scripts/compat/describe-vault'
 import type { ItemKind, StoredItem, VaultItem } from '../src/application/ports'
+import { runBackupTask } from '../src/infrastructure/backups/copy-vault'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -59,6 +60,8 @@ describe.each(readdirSync(VERSIONS))('vault from version %s', (version) => {
     const vaults = new OpenVault({
       dataFolder: join(folder, 'data'),
       computer: 'DESKTOP',
+      version: '0.1.0',
+      runBackup: runBackupTask,
       createIndex: (dataFolder, path) => {
         const index = new VaultIndex(path, indexPathOf(dataFolder, path), syncIndex)
         indexes.push(index)

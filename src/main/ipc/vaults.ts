@@ -1,4 +1,5 @@
-import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, type OpenDialogOptions } from 'electron'
+import { mkdir } from 'node:fs/promises'
+import { BrowserWindow, dialog, ipcMain, type IpcMainInvokeEvent, type OpenDialogOptions, shell } from 'electron'
 import { IPC_CHANNELS } from '../../shared/ipc'
 import type { OpenVault } from '../open-vault'
 
@@ -34,6 +35,19 @@ export function registerVaultsIpc(vaults: OpenVault, started: Promise<void>): vo
     vaults.removeRecent(knownPath(vaults, path)),
   )
   ipcMain.handle(IPC_CHANNELS.dismissVaultProblem, () => vaults.dismissProblem())
+  ipcMain.handle(IPC_CHANNELS.openBackupsFolder, async (_event, which: unknown): Promise<boolean> => {
+    if (which !== 'current' && which !== 'all') throw new Error('Pasta desconhecida')
+    try {
+      const folder = await vaults.backupsFolder(which)
+      await mkdir(folder, { recursive: true })
+      const failure = await shell.openPath(folder)
+      if (failure) console.error('Falha ao abrir a pasta das cópias:', failure)
+      return failure === ''
+    } catch (error) {
+      console.error('Falha ao abrir a pasta das cópias:', error)
+      return false
+    }
+  })
 }
 
 function knownPath(vaults: OpenVault, path: unknown): string {

@@ -15,6 +15,7 @@ import { handleMediaRequests, registerMediaScheme } from './media-protocol'
 import { OpenVault } from './open-vault'
 import { denyPermissions } from './permissions'
 import { startTheme } from './theme'
+import { runBackupInWorker } from './vault-backups'
 import { createVaultIndex } from './vault-index'
 import { createMainWindow } from './window'
 
@@ -40,7 +41,9 @@ async function start(): Promise<void> {
   const vaults = new OpenVault({
     dataFolder: app.getPath('userData'),
     computer: hostname(),
+    version: app.getVersion(),
     createIndex: createVaultIndex,
+    runBackup: runBackupInWorker,
     moveToTrash: (path) => shell.trashItem(path),
     onChange: (state) => {
       for (const window of BrowserWindow.getAllWindows())

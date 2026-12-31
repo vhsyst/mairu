@@ -309,7 +309,7 @@ Prioridade: **P1** forma a primeira versão utilizável, **P2** completa o seu p
 | Código | Requisito | Prioridade |
 |---|---|---|
 | RF-39 | Exportar o vault inteiro em um `.zip` e importá-lo em outra máquina | P2 |
-| RF-40 | Fazer uma cópia automática diária dos textos e do histórico, fora do vault, guardando as 7 últimas **(sugestão)** | P2 |
+| RF-40 | Fazer uma cópia automática diária dos textos e do histórico, fora do vault, guardando as 7 últimas, com a data da última em Ajustes | P2 |
 | RF-41 | Ajustar, por vault, cards novos por dia e retenção-alvo **(sugestão)** | P2 |
 | RF-42 | Alternar entre tema claro, escuro ou igual ao do sistema | P3 |
 

@@ -1,3 +1,4 @@
+import type { Backup } from '../domain/backups/backup'
 import type { Card } from '../domain/decks/card'
 import type { Deck } from '../domain/decks/deck'
 import type { HistoryEvent, ReviewEvent, StoryHistoryEvent } from '../domain/history/history-event'
@@ -236,6 +237,22 @@ export type VaultFolderState = 'missing' | 'free' | 'vault' | 'occupied'
 /** A pasta escolhida para um vault, que ainda pode não ser um. */
 export interface VaultFolderPort {
   state(): Promise<VaultFolderState>
+}
+
+export interface BackupProgress {
+  done: number
+  total: number
+}
+
+/** As cópias de um vault, guardadas nesta máquina e fora dele (RN-87). */
+export interface BackupsPort {
+  /** Só as completas. */
+  list(): Promise<Backup[]>
+  /** Copia os textos e o histórico. Só conta como cópia depois de `complete`. */
+  copy(backup: Backup, onProgress?: (progress: BackupProgress) => void): Promise<void>
+  /** Garante que o que `copy` fez está no disco. Demora de propósito: não faça ninguém esperar por isto. */
+  complete(backup: Backup): Promise<void>
+  remove(backup: Backup): Promise<void>
 }
 
 /** Os vaults recentes, guardados nesta máquina e fora dos vaults. O primeiro é o último usado. */

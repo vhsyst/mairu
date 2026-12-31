@@ -9,6 +9,7 @@ import { loadListening } from '../listening/load-listening'
 import { LOAD_ERROR } from '../listening/messages'
 import { SessionForm } from '../listening/SessionForm'
 import { ReviewEntry } from '../review/ReviewEntry'
+import { BackupAlert } from '../settings/BackupAlert'
 import { ThemeAlert } from '../settings/ThemeAlert'
 import { ThemeToggle } from '../settings/ThemeToggle'
 import { LOAD_ERROR as STORIES_ERROR } from '../stories/messages'
@@ -56,6 +57,7 @@ export function DashboardScreen({
         </div>
       </header>
       <ThemeAlert />
+      <BackupAlert />
       <div className="grid gap-5 lg:grid-cols-12">
         <ReviewEntry onStart={onReview} />
         {stories.status === 'failed' ? (

@@ -29,6 +29,22 @@ Pastas, campos e valores são em inglês, iguais aos nomes no código. O conteú
 
 O git não guarda pastas vazias. O app trata pasta ausente como vazia e a cria quando precisar.
 
+## Cópias de segurança
+
+Ficam na pasta de dados do app, fora do vault (RN-87):
+
+```text
+<dados do app>/backups/<slug do nome>-<id do vault>-<hash8 do caminho>/
+├── 2026-12-30 08h15m30 v0.2.0/
+└── 2026-12-31 09h02m11 v0.2.0/
+```
+
+- Cada pasta é um vault completo, sem os áudios: `mairu.json`, `.gitattributes`, `.gitignore`, `stories`, `decks`, `listening` e `history`, byte a byte. Arquivos com problema ou desconhecidos também entram. Áudios, `.tmp`, nomes que começam com ponto e links simbólicos ficam de fora.
+- A data é a do relógio da máquina. O nome da pasta é o único registro de quando a cópia foi feita e por qual versão.
+- A cópia é montada em uma pasta que começa com `tmp-` e renomeada no fim, cerca de 40 s depois, quando tudo está garantido no disco. O vault não espera por isso, só pela cópia dos arquivos. Se o app fechar antes, a cópia é refeita na próxima abertura. Uma pasta `tmp-` nunca conta, e a próxima cópia a apaga.
+- O dia é o de estudo. Antes da primeira abertura por outra versão, a cópia vem antes da leitura do vault. Nos outros dias, roda depois, em segundo plano.
+- O app não abre um vault de dentro de `backups/`: gravaria na cópia. Para restaurar, copie a pasta para outro lugar, junte a pasta `audio` do vault antigo e abra a nova.
+
 ## Regras gerais
 
 - **Codificação:** UTF-8 sem BOM, quebras de linha LF. Um arquivo com CRLF ou BOM é lido normalmente e só é convertido quando for editado no app.
@@ -66,7 +82,9 @@ Tema, tamanho da fonte, vaults recentes e id da instalação são da máquina, n
 - `reading.json`: o tamanho do texto das histórias, em px, no campo `fontSize`, e se a coluna de notas aparece na janela larga, em `notesVisible`. Sem esse campo, ela aparece.
 - `preferences.json`: o tema, no campo `theme`: `light`, `dark` ou `system`. Sem o arquivo, ou com outro valor, vale `system`, o tema do computador. Os campos que o app não conhece são mantidos.
 
-Se um deles estiver danificado, o app o guarda com o fim `.damaged` e começa outro.
+- `backups/`: as cópias de segurança, descritas abaixo.
+
+Se um dos arquivos estiver danificado, o app o guarda com o fim `.damaged` e começa outro.
 
 ## História
 

@@ -18,6 +18,7 @@ const api: MairuApi = {
     open: (path) => ipcRenderer.invoke(IPC_CHANNELS.openVault, path),
     removeRecent: (path) => ipcRenderer.invoke(IPC_CHANNELS.removeRecentVault, path),
     dismissProblem: () => ipcRenderer.invoke(IPC_CHANNELS.dismissVaultProblem),
+    openBackupsFolder: (which) => ipcRenderer.invoke(IPC_CHANNELS.openBackupsFolder, which),
   },
   audio: {
     choose: () => ipcRenderer.invoke(IPC_CHANNELS.chooseAudio),
