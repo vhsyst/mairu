@@ -29,7 +29,6 @@ let folder: string
 let data: string
 let root: string
 let clock: Date
-let settleMs: number | undefined
 let states: VaultsState[]
 let indexes: VaultIndex[]
 /** O que cada tarefa faz antes de rodar, como falhar. */
@@ -41,7 +40,6 @@ beforeEach(() => {
   root = join(folder, 'vault')
   cpSync(join(SAMPLE, 'vault'), root, { recursive: true })
   clock = new Date('2026-12-10T09:00:00')
-  settleMs = 0
   states = []
   indexes = []
   beforeTask = () => {}
@@ -69,7 +67,7 @@ function launch(version = '0.2.0'): OpenVault {
     moveToTrash: () => Promise.reject(new Error('unexpected')),
     onChange: (state) => states.push(state),
     now: () => clock,
-    backupSettleMs: settleMs,
+    backupSettleMs: 0,
   })
 }
 
@@ -191,16 +189,20 @@ describe('the copy', () => {
   it('keeps the copies of two clones apart, and the folder when the vault is renamed', async () => {
     const clone = join(folder, 'clone')
     cpSync(root, clone, { recursive: true })
-    settleMs = 300
+    let release = () => {}
+    const released = new Promise<void>((resolve) => (release = resolve))
+    // Nenhuma cópia fica completa antes de `release`, por mais lento que o computador esteja.
+    beforeTask = ({ type }) => (type === 'flush' ? released : undefined)
     const vaults = launch()
     await vaults.open(root)
     await vaults.open(clone)
     // De volta ao primeiro, com a cópia dele ainda em andamento.
     await vaults.open(root)
+    await expect.poll(() => vaultFolders().length).toBe(2)
     expect(backupNames().every((name) => name.startsWith('tmp-'))).toBe(true)
+    release()
     await expect.poll(backupNames).toEqual(Array(2).fill('2026-12-10 09h00m00 v0.2.0'))
     expect(vaultFolders()).toHaveLength(2)
-    settleMs = 0
 
     const settings = join(clone, 'mairu.json')
     writeFileSync(settings, JSON.stringify({ ...JSON.parse(readFileSync(settings, 'utf8')), name: 'Outro nome' }))
