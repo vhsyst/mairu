@@ -6,8 +6,8 @@ Atualizado em: 2026-12-31
 
 - **Etapa:** 4, uso diário (0.2.0)
 - **Tarefa em construção:** nenhuma
-- **Próxima tarefa:** T-31, cópia diária dos textos e do histórico
-- **Como continuar:** leia a T-31 e as regras do início da etapa 4 em `docs/tarefas.md`, mostre o plano e espere o ok antes de escrever código. A 0.1.0 está publicada no GitHub para Windows e Linux.
+- **Próxima tarefa:** T-32, lista de problemas
+- **Como continuar:** leia a T-32 e as regras do início da etapa 4 em `docs/tarefas.md`, mostre o plano e espere o ok antes de escrever código. A 0.1.0 está publicada no GitHub para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas
@@ -22,7 +22,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 **Etapa 4: uso diário (0.2.0)**
 
 - [x] T-30 Base segura: teste com vault da 0.1.0, eventos desconhecidos e permissões
-- [ ] T-31 Cópia diária dos textos e do histórico
+- [x] T-31 Cópia diária dos textos e do histórico
 - [ ] T-32 Lista de problemas
 - [ ] T-33 Idiomas da interface: português, inglês, espanhol e japonês
 - [ ] T-34 Ícones e cantos mais retos
@@ -80,6 +80,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-29: T-29, no plano aprovado pelo usuário: o tema fica em `preferences.json`, e não em `reading.json`, que é descartado inteiro se a fonte for inválida. O padrão é igual ao sistema. `nativeTheme.themeSource` comanda o CSS (`prefers-color-scheme`), então a tela não guarda o tema: `theme-store` só reflete o que o `main` avisa. `launchApp`, dos testes, começa no claro, para não depender do computador, e usa `colorScheme: null`, porque o Playwright fixaria o claro. Nos testes, `select` confere a seleção antes de soltar o mouse: com várias janelas abertas, o Chromium às vezes para de estendê-la.
 - 2026-12-31: roadmap aprovado pelo usuário, em `docs/roadmap.md`: proteção dos dados antes das features, nenhuma mudança que quebre o vault sem plano e aprovação antes, quatro idiomas, MIT para o código com a arte à parte, e vaquinha que cresce ou se anima sem data. Dicionários próprios no lugar do `i18next` são proposta, a confirmar no plano da T-33.
 - 2026-12-31: T-30, no plano aprovado pelo usuário: `tests/vaults/<versão>/` guarda o vault gravado por cada versão publicada e o `expected.json` com o que ela entendia dele. `tests/compatibility.test.ts` percorre todas as pastas, que nunca são refeitas. `npm run compat:vault` gera a da versão atual, na skill `release`. Um campo, arquivo ou evento novo entra em `scripts/compat/create-vault.ts`. Um tipo novo de evento também exige aumentar `INDEX_VERSION`, porque a versão anterior o ignorou. `main/permissions.ts` nega toda permissão, e a T-44 abrirá só o microfone.
+- 2026-12-31: T-31, no plano aprovado pelo usuário: `backUpVault` (`application/backups`) copia, avisa que o vault já pode ser lido e só cerca de 40 s depois completa a cópia, porque forçar o `fsync` de 23 mil arquivos levava até 54 s e, depois que o sistema grava sozinho, leva 0,1 s. O nome da pasta é o único registro de data e versão. `OpenVault` guarda as cópias em andamento por vault. Depois de uma falha, só tenta de novo ao reabrir o vault. O app recusa abrir um vault de dentro de `backups/`. Nos testes, `runBackup: runBackupTask` copia sem worker, e `backupSettleMs: 0` tira a espera.
 - 2026-12-29: a versão continua 0.1.0, decidido pelo usuário, porque ela nunca foi publicada. A próxima função nova sobe a versão, com a skill `release`, que publica sem subir o número quando a versão atual não tem tag.
 
 ## Problemas conhecidos
@@ -95,11 +96,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-31: T-31 concluída no CachyOS, com as telas aprovadas: cópia diária, card em Ajustes, avisos e testes. `validate` (527 testes) e os 22 de `test:e2e` passam, em tela virtual. Do `perf`, só a operação nova, `backup`, foi medida. Pendente: `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-30 concluída no CachyOS: vault de teste da 0.1.0, eventos desconhecidos ignorados e permissões negadas. `validate` e os 21 testes de `test:e2e` passam, em tela virtual, e o `perf` está na meta. Um campo obrigatório novo, criado só para conferir, fez o teste do vault antigo falhar. Pendente: `test:package`, na próxima vez que o app for empacotado.
 - 2026-12-31: AppImage da 0.1.0 gerado da tag `v0.1.0` no CachyOS e anexado à versão no GitHub, com as notas atualizadas. `validate` e os 20 testes de `test:e2e` e de `test:package` passam, em tela virtual. O hook `commit-msg` agora é executável, porque o git o ignorava no Linux. `perf` medido no CachyOS: tudo na meta, mas o índice e a lista de histórias passaram dela em uma primeira medição, com os números em `docs/performance.md`. T-26 concluída. Escritos o roadmap e as tarefas T-30 a T-46. Pendente: nada.
 - 2026-12-30: AppImage da 0.1.0 gerado de um clone limpo do commit `d61356f` e instalado no CachyOS, com atalho e ícones. `validate` e os 20 testes de `test:e2e` e de `test:package` passam, em tela virtual. O app instalado abre pelo atalho no Hyprland. Pendente: `perf` e anexar o AppImage à versão no GitHub.
 - 2026-12-29: T-29 concluída no Windows, com as telas aprovadas: modo escuro, tela Ajustes, botão no painel, testes do tema e fotos do README. `validate` e os 20 testes de `test:e2e` passam. O claro foi comparado por pixel com o de antes, em 1360, 900 e 480 px: só mudaram o item Ajustes e o botão. Criada a skill `release` e gerada a 0.1.0. Pendente: trocar o tema do Windows com o app aberto em "Igual ao sistema", `perf` e Linux.
-- 2026-12-28: T-27 e T-28 concluídas no Windows, com as telas aprovadas: arte oficial, ícones, layouts e fotos do README. `validate` e os 18 testes de `test:e2e` passam, e as telas foram comparadas com o design em 1360, 1100, 900 e 480 px. Pendente: `perf`, `test:package` e Linux.
 
 ---
 

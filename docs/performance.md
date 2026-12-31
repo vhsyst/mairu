@@ -21,12 +21,13 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 
 ## Como medir
 
-`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`, `stories`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
+`npm run perf` compila o app e mede tudo em pouco mais de um minuto. Para uma só operação: `npm run perf -- open` (ou `rebuild`, `pull`, `create`, `answer`, `listening`, `stories`, `backup`). Para registrar o tempo de refazer o índice, use `npm run perf -- rebuild --full`, que faz 10 execuções em vez de 3.
 
 - O vault gerado fica em `mairu-perf`, na pasta temporária do sistema, e é reaproveitado. Pode ser apagado.
 - "Abrir o app" vai do início do processo até o painel ser desenhado, com o deck do dia e o MAR. Até a T-15, ia só até a janela carregar e o vault ser lido.
 - No Linux, se `/tmp` for `tmpfs`, use `TMPDIR` em uma pasta pessoal: na memória, o disco não é medido. Deixe a janela do app visível até o fim, e meça o índice de novo se o vault acabou de ser gerado.
 - O cache de disco do Windows não é limpo. A primeira abertura depois de ligar o computador pode ser mais lenta.
+- `backup` mede a abertura que espera a cópia, como em uma versão nova, e a que faz a cópia do dia em segundo plano. Nas outras medições, a cópia de hoje já está feita.
 - "Abrir uma história" vai do clique na lista até o texto e os grifos serem desenhados.
 - O resumo de MAR é medido com um mês cheio: a medição copia para o mês atual as revisões do último mês gerado e as apaga no fim.
 - Com 10 execuções, o p95 é a mais lenta delas.
@@ -100,3 +101,5 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir o resumo de MAR (50 vezes) | 141 ms | 152 ms | sim |  |
 | 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir a lista de histórias (50 vezes) | 215 ms | 246 ms | sim |  |
 | 2026-12-31 | T-30 | a mesma, no CachyOS | Abrir uma história (50 vezes) | 65 ms | 90 ms | sim |  |
+| 2026-12-31 | T-31 | a mesma, no CachyOS | Abrir o app até o painel, copiando o vault antes (3 vezes) | 2.818 ms | 3.222 ms | sem meta | Vault em btrfs. Só na primeira abertura de cada versão. Com `fsync` em cada arquivo, eram 53.987 ms |
+| 2026-12-31 | T-31 | a mesma, no CachyOS | Abrir o app até o painel, com a cópia do dia em segundo plano (10 vezes) | 1.890 ms | 2.443 ms | sim | Antes de separar a gravação garantida, o p95 chegou a 3.288 ms |

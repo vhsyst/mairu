@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { cpus, release, tmpdir, type } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -18,10 +18,10 @@ import type { AnswerResult, CreateResult, LaunchRequest, LaunchResult, StoriesRe
 import { median, percentile } from './stats.ts'
 
 // Uso: npm run perf                      todas as operações, em cerca de um minuto e meio
-//      npm run perf -- open              só uma: rebuild, open, pull, create, answer, listening ou stories
+//      npm run perf -- open              só uma: rebuild, open, pull, create, answer, listening, stories ou backup
 //      npm run perf -- rebuild --full    refaz o índice 10 vezes em vez de 3 (cerca de 2,5 min)
 
-const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening', 'stories']
+const OPERATIONS = ['rebuild', 'open', 'pull', 'create', 'answer', 'listening', 'stories', 'backup']
 const RUNS = 10
 const QUICK_REBUILD_RUNS = 3
 const CHANGED_CARDS = 200
@@ -29,6 +29,7 @@ const CREATED_CARDS = 50
 const ANSWERED_CARDS = 50
 const LISTENING_RUNS = 50
 const STORY_RUNS = 50
+const BACKUP_RUNS = 3
 
 const args = process.argv.slice(2)
 const full = args.includes('--full')
@@ -45,6 +46,9 @@ const output = join(folder, 'result.json')
 const marker = join(folder, 'vault-ready.json')
 const signature = JSON.stringify({ version: GENERATOR_VERSION, ...FULL_SIZE })
 const electron = createRequire(import.meta.url)('electron') as unknown as string
+
+/** Se a pasta de dados das telas já tem a cópia de segurança de hoje. */
+let backedUp = false
 
 type Launch = LaunchResult & { startedAt: number }
 
@@ -128,6 +132,7 @@ if (shouldRun('create')) measureCreate()
 if (shouldRun('answer')) measureAnswer()
 if (shouldRun('listening')) measureListening()
 if (shouldRun('stories')) measureStories()
+if (shouldRun('backup')) measureBackup()
 
 function measureRebuild(): void {
   const rebuilds = measure(full ? RUNS : QUICK_REBUILD_RUNS, removeIndex)
@@ -192,7 +197,43 @@ function prepareUserData(): string {
   const userData = join(folder, 'user-data-create')
   mkdirSync(userData, { recursive: true })
   writeFileSync(join(userData, 'recent-vaults.json'), JSON.stringify([{ path: vault, name: 'Vault de teste' }]))
+  if (!backedUp) {
+    // Com a cópia de hoje já feita, ela não roda junto com as outras medições.
+    runApp<number>({ userData, showDashboard: true, waitForBackup: true })
+    backedUp = true
+  }
   return userData
+}
+
+function measureBackup(): void {
+  const userData = prepareUserData()
+  const backups = join(userData, 'backups')
+  const open = (waitForBackup: boolean) => {
+    const startedAt = Date.now()
+    const shownAt = runApp<number>({ userData, showDashboard: true, waitForBackup })
+    process.stdout.write('.')
+    return shownAt - startedAt
+  }
+
+  const first = Array.from({ length: BACKUP_RUNS }, () => {
+    rmSync(backups, { recursive: true, force: true })
+    return open(false)
+  })
+  report('Abrir o app copiando o vault antes, como em uma versão nova', null, first)
+
+  // A abertura diária precisa de uma cópia completa, de outro dia.
+  open(true)
+  const daily = Array.from({ length: RUNS }, () => {
+    // A cópia de hoje vira a de um dia antigo, e a abertura faz outra.
+    const [name = ''] = readdirSync(backups)
+    for (const [index, copy] of readdirSync(join(backups, name)).entries()) {
+      const path = join(backups, name, copy)
+      if (index > 0 || copy.startsWith('tmp-')) rmSync(path, { recursive: true, force: true })
+      else renameSync(path, join(backups, name, copy.replace(/^\S+/, '2020-01-01')))
+    }
+    return open(false)
+  })
+  report('Abrir o app até o painel, com a cópia do dia em segundo plano', 3_000, daily)
 }
 
 function measureAnswer(): void {

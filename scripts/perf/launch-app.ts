@@ -23,6 +23,8 @@ export interface LaunchRequest {
   openStories?: number
   /** Espera o painel ser desenhado, em vez de medir só o vault. Vale o mesmo do `createCards`. */
   showDashboard?: boolean
+  /** Depois do painel, espera também a cópia de segurança de hoje. */
+  waitForBackup?: boolean
 }
 
 export interface AnswerResult {
@@ -225,6 +227,20 @@ async function showDashboard(): Promise<number> {
   throw new Error('O painel não apareceu')
 }
 
+/** Roda dentro da página. A cópia do dia continua depois de o painel aparecer. */
+async function waitForBackup(): Promise<void> {
+  const { mairu } = globalThis as unknown as { mairu: MairuApi }
+  const startedAt = Date.now()
+  while (Date.now() - startedAt < 120_000) {
+    const { backup } = await mairu.vaults.getState()
+    if (backup?.failure) throw new Error(`A cópia falhou: ${backup.failure}`)
+    // Uma cópia feita há menos de um dia já conta como a de hoje.
+    if (backup?.lastAt && startedAt - Date.parse(backup.lastAt) < 20 * 3_600_000) return
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error('A cópia de segurança não terminou')
+}
+
 /** Roda dentro da página e usa os botões de verdade. */
 async function answerCards(count: number): Promise<AnswerResult> {
   // Os scripts são compilados sem os tipos do navegador.
@@ -294,7 +310,9 @@ app.once('browser-window-created', (_event, window) => {
       }
       if (request.showDashboard) {
         const script = `(${showDashboard.toString()})()`
-        writeFileSync(request.output, JSON.stringify(await window.webContents.executeJavaScript(script)))
+        const shownAt: unknown = await window.webContents.executeJavaScript(script)
+        if (request.waitForBackup) await window.webContents.executeJavaScript(`(${waitForBackup.toString()})()`)
+        writeFileSync(request.output, JSON.stringify(shownAt))
         return app.exit(0)
       }
       const vault = await openVault()
