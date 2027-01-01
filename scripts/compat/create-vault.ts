@@ -67,10 +67,10 @@ function expectSaved(result: { status: string }): void {
 function createItems(audio: string): NewItem[] {
   const created = '2026-11-02T10:00:00-03:00'
   const note = { kind: 'note', parentPath: STORY_PATH } as const
-  const card = (name: string, minute: string, front: string, back: string, cardAudio: string | null): NewItem => ({
+  const card = (name: string, minute: string, front: string, back: string, cardAudio: string | null, clip: string | null = null): NewItem => ({
     kind: 'card',
     parentPath: DECK_PATH,
-    value: { id: id(name), audio: cardAudio, created: `2026-11-02T11:${minute}:00-03:00`, front, back },
+    value: { id: id(name), audio: cardAudio, clip, created: `2026-11-02T11:${minute}:00-03:00`, front, back },
   })
   return [
     {
@@ -138,7 +138,7 @@ function createItems(audio: string): NewItem[] {
     card('card1', '01', 'He climbed the stairs.', 'Ele subiu as escadas.', audio),
     card('card2', '02', 'already', 'já', null),
     card('card3', '03', 'by the time', '', null),
-    card('card4', '04', '', 'Só o áudio na frente.', audio),
+    card('card4', '04', '', 'Só o áudio na frente.', audio, `0-0.1 ${audio}`),
     card('card5', '05', 'never reviewed', 'nunca revisado', null),
     {
       kind: 'listening',

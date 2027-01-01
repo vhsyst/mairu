@@ -25,7 +25,7 @@ const CARD_PATH = 'decks/farol-a81c9d8e7f6g/cards/c5d6e7f8g9h0.md'
 const DECK_TEXT = `---\nid: a81c9d8e7f6g\nname: Farol\ncreated: ${CREATED}\n---\n`
 const CARD_TEXT = `---\nid: c5d6e7f8g9h0\ncreated: ${CREATED}\n---\n\nFront\n\n<!-- back -->\n\nBack\n`
 const CONFLICT = CARD_TEXT.replace('Front', '<<<<<<< HEAD\nFront\n=======\nOther\n>>>>>>> main')
-const NEW_CARD: Card = { id: 'newcard00000', audio: null, created: CREATED, front: 'F', back: 'B' }
+const NEW_CARD: Card = { id: 'newcard00000', audio: null, clip: null, created: CREATED, front: 'F', back: 'B' }
 
 let root: string
 let vault: VaultFiles

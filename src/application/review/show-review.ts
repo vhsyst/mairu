@@ -1,5 +1,6 @@
 import { buildDailyQueue } from '../../domain/review/daily-queue'
 import type { ReviewSettings } from '../../domain/vaults/vault'
+import { type CardContent, cardContentOf } from '../decks/card-audio'
 import { findItem } from '../vaults/find-item'
 import type { VaultIndexPort } from '../ports'
 import { currentStudyDay } from './current-study-day'
@@ -9,15 +10,12 @@ export type ReviewDeck = 'today' | 'again'
 
 export type ReviewLimits = Pick<ReviewSettings, 'newPerDay' | 'dayStart'>
 
-export interface ReviewCard {
+export interface ReviewCard extends CardContent {
   id: string
   /** Devolvido ao editar, para não gravar por cima de uma mudança feita por fora. */
   revision: string
   /** Devolvido ao responder, para a resposta valer só para o que a tela mostrou. */
   lastReviewAt: string | null
-  front: string
-  back: string
-  audio: string | null
 }
 
 export interface ReviewState {
@@ -40,7 +38,6 @@ export function showReview(
   const stored = next && findItem(deps.index, 'card', next.id)
   const remaining = { today: queue.due.length + queue.new.length, again: queue.reviewAgain.length }
   if (!next || !stored) return { remaining, card: null }
-  const { id, front, back, audio } = stored.value
   const lastReviewAt = next.schedule?.lastReviewAt ?? null
-  return { remaining, card: { id, revision: stored.revision, lastReviewAt, front, back, audio } }
+  return { remaining, card: { id: next.id, revision: stored.revision, lastReviewAt, ...cardContentOf(stored.value) } }
 }

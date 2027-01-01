@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { type ElectronApplication, expect, type Page, test } from '@playwright/test'
 import type { Language } from '../../src/shared/ipc.ts'
 import { type Texts, textsOf } from '../../src/shared/locales/index.ts'
+import { createWav } from './create-wav.ts'
 import { launchApp } from './launch-app.ts'
 import { takePhotos } from './window-actions.ts'
 
@@ -20,7 +21,10 @@ function createVault(root: string): void {
   mkdirSync(join(root, 'listening', '2026'), { recursive: true })
   const review = { newPerDay: 10, retention: 0.9, dayStart: '04:00', fsrs: 'FSRS-7', weights: null }
   writeFileSync(join(root, 'mairu.json'), JSON.stringify({ format: 1, id: 'vvvvvvvvvvvv', name: 'Study', review }))
-  const parts = [1, 2].map((part) => `<!-- part: paaaaaaaaaa${part} -->\n\nThe keeper climbs the tower ${part}.\n`)
+  mkdirSync(join(root, 'audio'))
+  writeFileSync(join(root, 'audio', 'part.wav'), createWav(2))
+  const audios = [' audio="audio/part.wav"', '']
+  const parts = [1, 2].map((part) => `<!-- part: paaaaaaaaaa${part}${audios[part - 1]} -->\n\nThe keeper climbs the tower ${part}.\n`)
   writeFileSync(
     join(story, 'story.md'),
     `---\nid: ssssssssssss\ntitle: The Lighthouse Keeper\n${CREATED}\n---\n\n${parts.join('\n')}`,
@@ -245,6 +249,12 @@ for (const language of ['pt-BR', 'en', 'es', 'ja'] as const satisfies Language[]
       await cancel()
       await button(t.cards.new).click()
       await check('card-form')
+      await button(t.clip.use).click()
+      await window.getByLabel(t.clip.source).selectOption('audio/part.wav')
+      await button(t.clip.startLater).click()
+      await expect(button(t.clip.listen)).toBeEnabled()
+      expect(await window.evaluate("(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth)(document.querySelector('dialog'))")).toBe(0)
+      await check('clip-form')
       await cancel()
       await choose(t.decks.more, t.decks.edit)
       await expect(window.getByRole('checkbox', { name: 'The Lighthouse Keeper' })).toBeVisible()

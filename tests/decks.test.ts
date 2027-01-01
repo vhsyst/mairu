@@ -2,17 +2,19 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSy
 import { tmpdir } from 'node:os'
 import { basename, dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { AudioChange } from '../src/application/audio/item-audio'
+import type { CardAudioChange } from '../src/application/decks/card-audio'
 import { createCard } from '../src/application/decks/create-card'
 import { createDeck } from '../src/application/decks/create-deck'
 import { deleteCard } from '../src/application/decks/delete-card'
 import { deleteDeck } from '../src/application/decks/delete-deck'
 import { editCard } from '../src/application/decks/edit-card'
 import { editDeck } from '../src/application/decks/edit-deck'
+import { showClipSources } from '../src/application/decks/list-clip-sources'
 import { listDecks } from '../src/application/decks/list-decks'
 import { moveCard } from '../src/application/decks/move-card'
 import { type DeckDetails, showDeck } from '../src/application/decks/show-deck'
 import { createStory } from '../src/application/stories/create-story'
+import { deleteStory } from '../src/application/stories/delete-story'
 import { showStory } from '../src/application/stories/show-story'
 import { runBackupTask } from '../src/infrastructure/backups/copy-vault'
 import { indexPathOf } from '../src/infrastructure/index/index-path'
@@ -66,7 +68,14 @@ const addDeck = async (name = 'Verbs', stories: string[] = []) => {
   return result.id
 }
 const tryCard = (deckId: string, front: string, audioSource: string | null = null, back = 'verso') =>
-  vaults.run((deps) => createCard({ ...deps, ...creation }, { deckId, front, back, audioSource }))
+  vaults.run((deps) =>
+    createCard({ ...deps, ...creation }, {
+      deckId,
+      front,
+      back,
+      audio: audioSource === null ? { type: 'keep' } : { type: 'replace', source: audioSource },
+    }),
+  )
 const addCard = async (...args: Parameters<typeof tryCard>) => {
   const result = await tryCard(...args)
   if (result.status !== 'saved') throw new Error(result.status)
@@ -75,7 +84,7 @@ const addCard = async (...args: Parameters<typeof tryCard>) => {
 const deckOf = (id: string) => showDeck(index, id) as DeckDetails
 const cardOf = (deckId: string, id: string) => deckOf(deckId).cards.find((card) => card.id === id)!
 const pathOf = (id: string) => join(root, index.item(id)!.path)
-const change = (deckId: string, id: string, text: { front?: string; back?: string }, audio: AudioChange = { type: 'keep' }) => {
+const change = (deckId: string, id: string, text: { front?: string; back?: string }, audio: CardAudioChange = { type: 'keep' }) => {
   const card = cardOf(deckId, id)
   return vaults.run((deps) =>
     editCard(deps, { id, revision: card.revision, front: card.front, back: card.back, ...text, audio }),
@@ -402,5 +411,110 @@ describe('audio', () => {
     writeFileSync(path, good)
     expect(await removeDeck(deck, 1)).toEqual({ status: 'deleted' })
     expect(audios()).toEqual([expect.stringMatching(/^climb-/)])
+  })
+})
+
+describe('clips', () => {
+  const clip = { start: 12.4, end: 15.9 }
+  const addStory = async (general: string | null, part: string) => {
+    const replace = (source: string | null) =>
+      source === null ? { type: 'keep' as const } : { type: 'replace' as const, source: makeAudio(source) }
+    const input = {
+      title: 'The Lighthouse',
+      audio: replace(general),
+      parts: [{ id: null, text: 'One.', audio: replace(part), translation: '' }],
+    }
+    const result = await vaults.run((deps) => createStory({ ...deps, ...creation }, input))
+    if (result.status !== 'saved') throw new Error(result.status)
+    return result.id
+  }
+  const createWith = async (deckId: string, audio: CardAudioChange) => {
+    const input = { deckId, front: 'climbed', back: '', audio }
+    return vaults.run((deps) => createCard({ ...deps, ...creation }, input))
+  }
+
+  it('RN-68: offers the audio of the linked stories and saves only the file and the two times', async () => {
+    const story = await addStory('general.mp3', 'part.mp3')
+    await addStory(null, 'other.mp3')
+    const deck = await addDeck('Verbs', [story])
+    const sources = showClipSources(index, { type: 'deck', id: deck })
+    expect(sources).toEqual([
+      { path: expect.stringMatching(/^audio\/general-/), storyTitle: 'The Lighthouse', part: null },
+      { path: expect.stringMatching(/^audio\/part-/), storyTitle: 'The Lighthouse', part: 0 },
+    ])
+
+    const { path } = sources[1]!
+    const before = audios()
+    const result = await createWith(deck, { type: 'use', path, clip })
+    if (result.status !== 'saved') throw new Error(result.status)
+    expect(readFileSync(pathOf(result.id), 'utf8')).toContain(`\naudio: ${path}\nclip: 12.4-15.9 ${path}\n`)
+    expect(cardOf(deck, result.id)).toMatchObject({ audio: path, clip, clipIgnored: false })
+    expect(audios()).toEqual(before)
+    expect(showClipSources(index, { type: 'card', id: result.id })).toEqual(sources)
+    await expectIndexMatchesFiles()
+  })
+
+  it('RN-68: editing the text keeps the clip, and changing or removing the audio drops it', async () => {
+    const deck = await addDeck('Verbs', [await addStory(null, 'part.mp3')])
+    const { path } = showClipSources(index, { type: 'deck', id: deck })[0]!
+    const card = await addCard(deck, 'climb', makeAudio('own.mp3'))
+    const own = cardOf(deck, card).audio!
+    // O áudio do próprio card também serve, sem ser de uma história.
+    expect(await change(deck, card, {}, { type: 'use', path: own, clip })).toMatchObject({ status: 'saved' })
+    await change(deck, card, { back: 'subir' })
+    expect(cardOf(deck, card)).toMatchObject({ audio: own, clip, back: 'subir' })
+
+    await change(deck, card, {}, { type: 'use', path: own, clip: null })
+    expect(cardOf(deck, card)).toMatchObject({ audio: own, clip: null, clipIgnored: false })
+    expect(readdirSync(trash)).toEqual([])
+
+    await change(deck, card, {}, { type: 'use', path, clip })
+    expect(readdirSync(trash)).toEqual([expect.stringMatching(/^own-/)])
+    await change(deck, card, {}, { type: 'replace', source: makeAudio('new.mp3') })
+    expect(cardOf(deck, card)).toMatchObject({ clip: null, clipIgnored: false })
+    await change(deck, card, {}, { type: 'use', path, clip })
+    await change(deck, card, {}, { type: 'remove' })
+    expect(readFileSync(pathOf(card), 'utf8')).not.toContain('clip')
+  })
+
+  it('RN-69: deleting the story keeps the audio that a card still uses', async () => {
+    const story = await addStory('general.mp3', 'part.mp3')
+    const deck = await addDeck('Verbs', [story])
+    const { path } = showClipSources(index, { type: 'deck', id: deck })[1]!
+    const result = await createWith(deck, { type: 'use', path, clip })
+    if (result.status !== 'saved') throw new Error(result.status)
+
+    const { revision } = index.item(story)!
+    const seen = { id: story, revision, translationRevision: null, notes: 0 }
+    expect(await vaults.run((deps) => deleteStory(deps, seen))).toEqual({ status: 'deleted' })
+    expect(audios()).toEqual([basename(path)])
+    expect(cardOf(deck, result.id)).toMatchObject({ audio: path, clip })
+  })
+
+  it('RN-70: shows a clip that is not valid as ignored, without a problem and without touching it', async () => {
+    const deck = await addDeck()
+    const card = await addCard(deck, 'climb', makeAudio('own.mp3'))
+    const good = readFileSync(pathOf(card), 'utf8')
+    for (const line of ['clip: 1-2 audio/other.mp3', `clip: 3-2 ${cardOf(deck, card).audio}`, 'clip: soon', 'clip: [1, 2]']) {
+      writeFileSync(pathOf(card), good.replace('created:', `${line}\ncreated:`))
+      await vaults.refresh()
+      expect(index.problems()).toEqual([])
+      expect(cardOf(deck, card), line).toMatchObject({ clip: null, clipIgnored: true })
+      await change(deck, card, { back: line })
+      expect(readFileSync(pathOf(card), 'utf8')).toContain(`\n${line}\n`)
+    }
+  })
+
+  it('RN-70: refuses an audio that is not offered and a clip that ends before it starts', async () => {
+    await addStory(null, 'part.mp3')
+    const deck = await addDeck()
+    const card = await addCard(deck, 'climb', makeAudio('own.mp3'))
+    const path = cardOf(deck, card).audio!
+    const [unlinked] = audios().filter((name) => name.startsWith('part-'))
+    const outside = { type: 'use' as const, path: `audio/${unlinked}`, clip }
+    expect(await change(deck, card, {}, outside)).toMatchObject({ status: 'refused', reason: 'audio-missing' })
+    expect(await createWith(deck, outside)).toMatchObject({ status: 'refused', reason: 'audio-missing' })
+    const inverted = { type: 'use' as const, path, clip: { start: 3, end: 2 } }
+    expect(await change(deck, card, {}, inverted)).toMatchObject({ status: 'refused', reason: 'invalid-clip' })
   })
 })

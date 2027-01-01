@@ -1,5 +1,14 @@
 import { expect, it, vi } from 'vitest'
-import { audioUrl, claimPlayback, formatPlaybackTime, pausePlayback, registerPlayer, replayAudio } from './audio-playback'
+import {
+  audioUrl,
+  claimPlayback,
+  formatPlaybackTime,
+  formatPreciseTime,
+  pausePlayback,
+  playableRange,
+  registerPlayer,
+  replayAudio,
+} from './audio-playback'
 
 it('RN-36: pauses the previous audio when another one starts', () => {
   const [first, second] = [{ pause: vi.fn() }, { pause: vi.fn() }]
@@ -54,4 +63,17 @@ it('formats the time', () => {
     '1:00:00',
     '1:02:05',
   ])
+})
+
+it('formats the time with tenths of a second', () => {
+  expect([0, 12.4, 59.96, 75.84].map((time) => formatPreciseTime(time, ','))).toEqual(['0:00,0', '0:12,4', '1:00,0', '1:15,8'])
+})
+
+it('RN-70: plays the whole audio if the clip goes past its end', () => {
+  expect(playableRange({ start: 2, end: 5.5 }, 20)).toEqual({ start: 2, end: 5.5 })
+  // A duração real quase nunca cai em um décimo exato.
+  expect(playableRange({ start: 2, end: 20 }, 19.96)).toEqual({ start: 2, end: 19.96 })
+  expect(playableRange({ start: 2, end: 20.2 }, 20)).toEqual({ start: 0, end: 20 })
+  expect(playableRange({ start: 20, end: 20.1 }, 20)).toEqual({ start: 0, end: 20 })
+  expect(playableRange(null, 20)).toEqual({ start: 0, end: 20 })
 })

@@ -82,7 +82,7 @@ export function BrowseScreen({ deckId, onClose }: { deckId: string; onClose: () 
           />
           {card.audio && (
             <div ref={audioRef}>
-              <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />
+              <AudioPlayer key={`${card.id} ${card.audio}`} path={card.audio} clip={card.clip} label={t.audio.ofCard} />
             </div>
           )}
           <div className="flex justify-between gap-3">

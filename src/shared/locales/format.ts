@@ -6,6 +6,8 @@ export interface PluralForms {
 
 export interface Format {
   number(value: number): string
+  /** O que separa os décimos: vírgula ou ponto. */
+  decimalMark: string
   /** A forma certa para a quantidade, sem o número. */
   plural(count: number, forms: PluralForms): string
   /** O número e a forma certa, como `1.234 cards`. */
@@ -29,6 +31,7 @@ export function createFormat(locale: string, dayOptions: Intl.DateTimeFormatOpti
 
   return {
     number: (value) => numbers.format(value),
+    decimalMark: numbers.formatToParts(0.1).find(({ type }) => type === 'decimal')?.value ?? '.',
     plural,
     count: (count, forms) => `${numbers.format(count)} ${plural(count, forms)}`,
     day: (day) => days.format(new Date(`${day}T00:00:00Z`)),

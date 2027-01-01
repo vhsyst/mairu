@@ -54,7 +54,7 @@ async function addCards(...fronts: string[]): Promise<string[]> {
   if (deck.status !== 'saved') throw new Error(deck.status)
   const ids: string[] = []
   for (const front of fronts) {
-    const card = { deckId: deck.id, front, back: `${front} (verso)`, audioSource: null }
+    const card = { deckId: deck.id, front, back: `${front} (verso)`, audio: { type: 'keep' as const } }
     const result = await vaults.run((deps) => createCard({ ...deps, ...creation }, card))
     if (result.status !== 'saved') throw new Error(result.status)
     ids.push(result.id)
@@ -98,7 +98,7 @@ describe('reviewing', () => {
     const [climb, fall] = await addCards('climb', 'fall')
     expect(show('today')).toEqual({
       remaining: { today: 2, again: 0 },
-      card: { id: climb, revision: expect.any(String), lastReviewAt: null, front: 'climb', back: 'climb (verso)', audio: null },
+      card: { id: climb, revision: expect.any(String), lastReviewAt: null, front: 'climb', back: 'climb (verso)', audio: null, clip: null, clipIgnored: false },
     })
     await answerNext('today', 3)
     expect(show('today')).toMatchObject({ remaining: { today: 1 }, card: { id: fall } })

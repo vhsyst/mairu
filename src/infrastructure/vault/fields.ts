@@ -57,6 +57,15 @@ export function readAudio(fields: Fields): string | null {
   return value === null || isAudioPath(value) ? value : invalid('audio')
 }
 
+/**
+ * O trecho de um áudio, sem conferir. Um inválido não é um problema do arquivo: o card toca o áudio
+ * inteiro (RN-70). O que nem é texto vira `''`, para o app saber que há algo ali.
+ */
+export function readClipText(fields: Fields): string | null {
+  const value = fields['clip'] ?? null
+  return value === null || typeof value === 'string' ? value : ''
+}
+
 export function readDateTime(fields: Fields, name: string): string {
   const value = fields[name]
   if (typeof value !== 'string') return invalid(name)

@@ -37,7 +37,7 @@ const VAULT: Vault = {
 const newCard = (name: string, created: string): NewItem => ({
   kind: 'card',
   parentPath: DECK_PATH,
-  value: { id: id(name), audio: null, created, front: `Front of ${name}`, back: `Back of ${name}` },
+  value: { id: id(name), audio: null, clip: null, created, front: `Front of ${name}`, back: `Back of ${name}` },
 })
 const review = (event: string, card: string, rating: Rating, when: string): ReviewEvent => ({
   id: id(event),

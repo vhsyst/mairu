@@ -99,9 +99,9 @@ const api: MairuApi = {
     delete: (id, cards) => ipcRenderer.invoke(IPC_CHANNELS.deleteDeck, id, cards),
   },
   cards: {
-    create: (deckId, text, chosenAudioId) =>
-      ipcRenderer.invoke(IPC_CHANNELS.createCard, deckId, text, chosenAudioId),
+    create: (deckId, text, audio) => ipcRenderer.invoke(IPC_CHANNELS.createCard, deckId, text, audio),
     edit: (id, revision, text, audio) => ipcRenderer.invoke(IPC_CHANNELS.editCard, id, revision, text, audio),
+    listClipSources: (owner) => ipcRenderer.invoke(IPC_CHANNELS.listClipSources, owner),
     move: (id, revision, deckId) => ipcRenderer.invoke(IPC_CHANNELS.moveCard, id, revision, deckId),
     delete: (id, revision) => ipcRenderer.invoke(IPC_CHANNELS.deleteCard, id, revision),
   },

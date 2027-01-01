@@ -35,6 +35,7 @@ export {
   ListMagnifyingGlassIcon as InspectIcon,
   MagnifyingGlassMinusIcon as SmallerFontIcon,
   MagnifyingGlassPlusIcon as LargerFontIcon,
+  MinusIcon as LessIcon,
   MoonIcon as DarkThemeIcon,
   NoteIcon as NotesIcon,
   NotePencilIcon as AnnotateIcon,

@@ -1,13 +1,11 @@
 import type { VaultIndexPort } from '../ports'
 import { findItem } from '../vaults/find-item'
+import { type CardContent, cardContentOf } from './card-audio'
 
-export interface CardDetails {
+export interface CardDetails extends CardContent {
   id: string
   /** Enviada de volta ao salvar, para não gravar por cima de uma mudança feita por fora. */
   revision: string
-  front: string
-  back: string
-  audio: string | null
 }
 
 export interface DeckDetails {
@@ -29,7 +27,7 @@ export function showDeck(index: Pick<VaultIndexPort, 'item' | 'cardsOf'>, id: st
   const cards = index
     .cardsOf(deck.path)
     .sort((a, b) => Date.parse(a.value.created) - Date.parse(b.value.created))
-    .map(({ revision, value: { id, front, back, audio } }) => ({ id, revision, front, back, audio }))
+    .map(({ revision, value }) => ({ id: value.id, revision, ...cardContentOf(value) }))
   const { name, description, stories: storyIds } = deck.value
   const stories = storyIds.flatMap((storyId) => {
     const story = findItem(index, 'story', storyId)

@@ -6,6 +6,7 @@ import {
   isAudioPath,
   isId,
   readAudio,
+  readClipText,
   readDate,
   readDateTime,
   readId,
@@ -131,13 +132,14 @@ export const ITEM_FORMATS: { [K in ItemKind]: ItemFormat<ItemByKind[K]> } = {
       return {
         id: readId(fields, 'id'),
         audio: readAudio(fields),
+        clip: readClipText(fields),
         created: readDateTime(fields, 'created'),
         front: trimText(marker ? body.slice(0, marker.index) : body),
         back: marker ? trimText(body.slice(marker.index + marker[0].length)) : '',
       }
     },
     prepare: (card) => ({ ...card, front: trimText(card.front), back: trimText(card.back) }),
-    fields: ({ id, audio, created }) => ({ id, audio, created }),
+    fields: ({ id, audio, clip, created }) => ({ id, audio, clip, created }),
     body: ({ front, back }) => joinBlocks(front, '<!-- back -->', back),
   },
 

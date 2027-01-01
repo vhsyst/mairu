@@ -185,6 +185,9 @@ Ele subiu as escadas.
 ```
 
 - O deck de um card é a pasta em que ele está.
+- `clip` é opcional e existe desde a 0.3.0: o trecho do `audio` que o card toca, como `clip: 12.4-15.9 audio/part-1-9f8e7d6c.mp3`. Traz o início e o fim, em segundos com uma casa decimal, e repete o arquivo. As versões anteriores o mantêm e tocam o áudio inteiro.
+- O trecho só vale se o arquivo for o mesmo de `audio`, se o fim vier depois do início e se ele não passar da duração, com 0,1 s de tolerância. Se não valer, o card toca o áudio inteiro, o formulário avisa e o arquivo fica como está: não é um problema do vault (RN-70).
+- Trocar ou remover o áudio no app tira o `clip`. Um áudio que só aparece em um `clip` que não vale não conta como usado.
 - Um card precisa de frente ou de áudio para ser salvo pelo app. O verso pode ficar vazio.
 - Ids em `stories` que não existem mais são ignorados.
 - O primeiro `<!-- back -->` sozinho em uma linha separa frente e verso. Sem ele, o card é válido e tem o verso vazio.

@@ -44,6 +44,7 @@ export const IPC_CHANNELS = {
   deleteDeck: 'decks:delete',
   createCard: 'cards:create',
   editCard: 'cards:edit',
+  listClipSources: 'cards:list-clip-sources',
   moveCard: 'cards:move',
   deleteCard: 'cards:delete',
   showReview: 'review:show',
@@ -153,14 +154,27 @@ export interface DeckSummary {
   stories: { id: string; title: string }[]
 }
 
-export interface CardDetails {
-  id: string
-  /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
-  revision: string
+/** Um pedaço de um áudio, em segundos. */
+export interface Clip {
+  start: number
+  end: number
+}
+
+export interface CardContent {
   front: string
   back: string
   /** Caminho dentro do vault. */
   audio: string | null
+  /** O trecho que o card toca. `null` toca o áudio inteiro. */
+  clip: Clip | null
+  /** O arquivo tem um trecho que não vale para o áudio (RN-70). */
+  clipIgnored: boolean
+}
+
+export interface CardDetails extends CardContent {
+  id: string
+  /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
+  revision: string
 }
 
 export interface DeckDetails {
@@ -188,6 +202,17 @@ export type DropAudioOutcome =
 
 export type AudioChange = { type: 'keep' } | { type: 'remove' } | { type: 'replace'; chosenId: string }
 
+/** `use` aponta para um áudio que já está no vault. Sem `clip`, o card toca o áudio inteiro. */
+export type CardAudioChange = AudioChange | { type: 'use'; path: string; clip: Clip | null }
+
+/** Um áudio de uma história ligada ao deck, de onde um card pode tirar um trecho. */
+export interface ClipSource {
+  path: string
+  storyTitle: string
+  /** A posição da parte, ou `null` se o áudio é o da história inteira. */
+  part: number | null
+}
+
 export interface DeckInput {
   name: string
   description: string
@@ -209,7 +234,7 @@ export type BlockedByFile =
 export type DeckRefusal =
   | {
       status: 'refused'
-      reason: 'empty-name' | 'empty-card' | 'marker-in-text' | 'audio-missing' | 'audio-unsupported'
+      reason: 'empty-name' | 'empty-card' | 'marker-in-text' | 'audio-missing' | 'audio-unsupported' | 'invalid-clip'
     }
   | BlockedByFile
 
@@ -579,8 +604,10 @@ export interface MairuApi {
     delete(id: string, cards: number): Promise<DeleteOutcome>
   }
   cards: {
-    create(deckId: string, text: CardText, chosenAudioId: string | null): Promise<SaveOutcome>
-    edit(id: string, revision: string, text: CardText, audio: AudioChange): Promise<SaveOutcome>
+    create(deckId: string, text: CardText, audio: CardAudioChange): Promise<SaveOutcome>
+    edit(id: string, revision: string, text: CardText, audio: CardAudioChange): Promise<SaveOutcome>
+    /** Os áudios das histórias ligadas ao deck de um card, ou ao que vai receber um novo. */
+    listClipSources(owner: { type: 'card' | 'deck'; id: string }): Promise<ClipSource[]>
     /** O histórico e o vencimento continuam os mesmos (RN-62). */
     move(id: string, revision: string, deckId: string): Promise<MoveOutcome>
     delete(id: string, revision: string): Promise<DeleteOutcome>

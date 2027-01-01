@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import type { Clip } from '../../shared/ipc'
 
 export const PLAYBACK_RATES = [0.5, 0.75, 1, 1.25, 1.5, 1.75, 2]
 
@@ -46,4 +47,24 @@ export function formatPlaybackTime(seconds: number): string {
   const minutes = Math.floor(whole / 60) % 60
   const rest = String(whole % 60).padStart(2, '0')
   return hours > 0 ? `${hours}:${String(minutes).padStart(2, '0')}:${rest}` : `${minutes}:${rest}`
+}
+
+/** `75.84` vira `1:15,8`, para marcar um trecho. */
+export function formatPreciseTime(seconds: number, decimalMark: string): string {
+  const tenths = Math.round(seconds * 10)
+  return `${formatPlaybackTime(Math.floor(tenths / 10))}${decimalMark}${tenths % 10}`
+}
+
+/** A duração informada pelo arquivo e os décimos gravados no card são arredondados. */
+const DURATION_TOLERANCE = 0.1
+
+/** Se o trecho não passa do fim do áudio (RN-70). */
+export function isClipWithin(clip: Clip, duration: number): boolean {
+  return clip.start < duration && clip.end <= duration + DURATION_TOLERANCE
+}
+
+/** O que o player toca: o trecho, se ele valer, ou o áudio inteiro. `duration` é zero até ser conhecida. */
+export function playableRange(clip: Clip | null, duration: number): Clip {
+  if (!clip || !isClipWithin(clip, duration)) return { start: 0, end: duration }
+  return { start: clip.start, end: Math.min(clip.end, duration) }
 }

@@ -117,7 +117,7 @@ async function createCards(count: number): Promise<CreateResult> {
   // O primeiro é descartado, como nas outras operações.
   for (let run = 0; run <= count; run++) {
     const start = performance.now()
-    const created = await mairu.cards.create(deck.id, { front: `Card ${run}`, back: 'Verso' }, null)
+    const created = await mairu.cards.create(deck.id, { front: `Card ${run}`, back: 'Verso' }, { type: 'keep' })
     if (created.status !== 'saved') throw new Error(`O card não foi criado: ${created.status}`)
     const shown = await mairu.decks.show(deck.id)
     if (!shown?.cards.some(({ id }) => id === created.id)) throw new Error('O card não apareceu no deck')

@@ -5,13 +5,16 @@ import { deleteCard } from '../../application/decks/delete-card'
 import { deleteDeck } from '../../application/decks/delete-deck'
 import { editCard } from '../../application/decks/edit-card'
 import { editDeck } from '../../application/decks/edit-deck'
+import type { CardAudioChange as FileCardAudioChange } from '../../application/decks/card-audio'
+import { showClipSources } from '../../application/decks/list-clip-sources'
 import { listDecks } from '../../application/decks/list-decks'
 import { moveCard } from '../../application/decks/move-card'
 import { showDeck } from '../../application/decks/show-deck'
 import { createId } from '../../infrastructure/vault/create-id'
 import {
-  type AudioChange,
+  type CardAudioChange,
   type CardText,
+  type ClipSource,
   type DeckDetails,
   type DeckInput,
   type DeckSummary,
@@ -28,6 +31,12 @@ import { runItemAction } from './run-item-action'
 export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void {
   const run = <T extends SaveOutcome | DeleteOutcome | MoveOutcome>(action: (deps: VaultActionDeps) => Promise<T>) =>
     runItemAction(vaults, action)
+
+  const cardAudio = (change: CardAudioChange): FileCardAudioChange => {
+    if (change.type !== 'use') return audios.toFileChange(change)
+    const { path, clip } = change
+    return { type: 'use', path: text(path), clip: clip && { start: number(clip.start), end: number(clip.end) } }
+  }
 
   const creation = { now: () => new Date(), newId: createId }
 
@@ -51,19 +60,24 @@ export function registerDecksIpc(vaults: OpenVault, audios: ChosenAudios): void 
     const deck = { id: text(id), cards: number(cards) }
     return run<DeleteOutcome>((deps) => deleteDeck(deps, deck))
   })
-  ipcMain.handle(IPC_CHANNELS.createCard, (_event, deckId: unknown, input: unknown, chosenId: unknown) => {
-    const audioSource = chosenId === null ? null : audios.sourceOf(chosenId)
-    const card = { deckId: text(deckId), ...cardText(input), audioSource }
+  ipcMain.handle(IPC_CHANNELS.createCard, (_event, deckId: unknown, input: unknown, change: CardAudioChange) => {
+    const card = { deckId: text(deckId), ...cardText(input), audio: cardAudio(change) }
     return run<SaveOutcome>((deps) => createCard({ ...deps, ...creation }, card))
   })
   ipcMain.handle(
     IPC_CHANNELS.editCard,
-    (_event, id: unknown, revision: unknown, input: unknown, change: AudioChange) => {
-      const audio = audios.toFileChange(change)
+    (_event, id: unknown, revision: unknown, input: unknown, change: CardAudioChange) => {
+      const audio = cardAudio(change)
       const card = { id: text(id), revision: text(revision), ...cardText(input), audio }
       return run<SaveOutcome>((deps) => editCard(deps, card))
     },
   )
+  ipcMain.handle(IPC_CHANNELS.listClipSources, (_event, owner: unknown): ClipSource[] => {
+    const { type, id } = owner as { type: unknown; id: unknown }
+    if (type !== 'card' && type !== 'deck') throw new Error('Dono inválido')
+    const { parts } = vaults
+    return parts ? showClipSources(parts.index, { type, id: text(id) }) : []
+  })
   ipcMain.handle(IPC_CHANNELS.moveCard, (_event, id: unknown, revision: unknown, deckId: unknown) => {
     const move = { id: text(id), revision: text(revision), deckId: text(deckId) }
     return run<MoveOutcome>((deps) => moveCard(deps, move))

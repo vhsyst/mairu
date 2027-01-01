@@ -222,7 +222,9 @@ Só cards clicáveis sobem 4 px no hover. Não coloque card dentro de card: use 
 
 ### Player
 
-Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A trilha tem 8 px e o marcador, 20 px. O player da história inteira usa `inverse`. Os de cada parte usam `soft`. Ao tocar, o ícone vira pausa e a barra avança sem saltos.
+Pílula com botão redondo de 44, tempo atual, barra, duração e velocidade. A trilha tem 8 px e o marcador, 20 px. O player da história inteira usa `inverse`. Os de cada parte usam `soft`. Ao tocar, o ícone vira pausa e a barra avança sem saltos. Em um card com trecho, tempo, duração e barra contam só o trecho.
+
+**Trecho de um áudio:** no formulário do card, "Usar trecho de um áudio" fica depois da área de áudio e abre um quadro `soft` no próprio diálogo. Ele traz a escolha do áudio, o player inteiro em `surface` e uma linha para cada ponta: o tempo com décimos, − e + de 0,1 s e "Marcar". As duas linhas ficam alinhadas em colunas. No fim, "Ouvir trecho" e "Remover trecho". Na lista do deck, os tempos vêm depois do nome do arquivo.
 
 ### Diálogo, popup e listas
 

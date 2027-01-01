@@ -10,7 +10,6 @@ import { text } from './input'
 
 /** Os áudios que saíram da janela do sistema ou foram soltos no app. A tela só conhece o id deles, e nunca o caminho. */
 export interface ChosenAudios {
-  sourceOf(id: unknown): string
   /** Troca o id que veio da tela pelo arquivo escolhido. */
   toFileChange(change: AudioChange): FileAudioChange
 }
@@ -40,7 +39,6 @@ export function registerAudioIpc(): ChosenAudios {
   })
 
   return {
-    sourceOf,
     toFileChange(change) {
       switch (change.type) {
         case 'keep':

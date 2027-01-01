@@ -121,3 +121,6 @@ As metas marcadas como "proposta" são um ponto de partida. Revistas na T-04: ne
 | 2026-12-31 | T-39 | a mesma, no CachyOS | Refazer o índice do zero (3 vezes) | 9.975 ms | 10.238 ms | sim | Vault em `tmpfs`. Com o texto de cada item no índice, que foi de 79 para 88 MB. Acontece uma vez ao atualizar |
 | 2026-12-31 | T-39 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.220 ms | 1.298 ms | sim |  |
 | 2026-12-31 | T-39 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 496 ms | 507 ms | sim |  |
+| 2026-12-31 | T-42 | a mesma, no CachyOS | Refazer o índice do zero (3 vezes) | 9.681 ms | 10.102 ms | sim | Acontece uma vez ao atualizar, com o índice na versão 7 |
+| 2026-12-31 | T-42 | a mesma, no CachyOS | Abrir o app até o painel, com índice pronto (10 vezes) | 1.227 ms | 1.262 ms | sim |  |
+| 2026-12-31 | T-42 | a mesma, no CachyOS | Só o vault, com índice pronto (10 vezes) | 489 ms | 499 ms | sim |  |

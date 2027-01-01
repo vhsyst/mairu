@@ -1,6 +1,7 @@
 import { memo } from 'react'
 import type { CardDetails } from '../../../shared/ipc'
 import { audioName } from '../../components/audio-change'
+import { formatPreciseTime } from '../../components/audio-playback'
 import { AudioPlayer } from '../../components/AudioPlayer'
 import { IconButton } from '../../components/IconButton'
 import { DeleteIcon, EditIcon, MoveIcon } from '../../components/icons'
@@ -24,6 +25,7 @@ export const CardItem = memo(
     onDelete: (card: CardDetails) => void
   }) {
     const t = useTexts()
+    const precise = (seconds: number) => formatPreciseTime(seconds, t.format.decimalMark)
     return (
       // Um clique seleciona o card, para o `E` e o `R`. Pelo teclado, basta o foco em um botão dele.
       <li
@@ -39,8 +41,11 @@ export const CardItem = memo(
         </div>
         {card.audio && (
           <div className="col-span-full flex flex-col gap-1">
-            <AudioPlayer key={card.audio} path={card.audio} label={t.audio.ofCardAt(position)} />
-            <p className="text-caption break-all text-ink-2">{t.audio.current(audioName(card.audio))}</p>
+            <AudioPlayer key={card.audio} path={card.audio} clip={card.clip} label={t.audio.ofCardAt(position)} />
+            <p className="text-caption break-all text-ink-2">
+              {t.audio.current(audioName(card.audio))}
+              {card.clip && ` (${t.clip.range(precise(card.clip.start), precise(card.clip.end))})`}
+            </p>
           </div>
         )}
         <div className="col-start-2 row-start-1 flex gap-1 self-start sm:col-start-3">

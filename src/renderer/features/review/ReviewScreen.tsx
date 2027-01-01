@@ -181,7 +181,7 @@ export function ReviewScreen({
             {/* Fora do card, para o som continuar enquanto ele gira. */}
             {card.audio && (
               <div ref={audioRef}>
-                <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} label={t.audio.ofCard} />
+                <AudioPlayer key={`${turn} ${card.audio}`} path={card.audio} clip={card.clip} label={t.audio.ofCard} />
               </div>
             )}
             <RatingButtons flipped={flipped} onAnswer={answer} />

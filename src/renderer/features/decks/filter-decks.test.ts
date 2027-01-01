@@ -22,7 +22,7 @@ it('offers each story that has a deck once, by title', () => {
 })
 
 it('RN-63: filters the cards by front and back, and keeps their positions', () => {
-  const card = (front: string, back: string) => ({ id: front, revision: '', front, back, audio: null })
+  const card = (front: string, back: string) => ({ id: front, revision: '', front, back, audio: null, clip: null, clipIgnored: false })
   const cards = [card('climb', 'subir'), card('lesson', 'Lição'), card('fall', 'cair')]
   const positions = (search: string) => filterCards(cards, search).map(({ position }) => position)
   expect(positions('')).toEqual([1, 2, 3])
