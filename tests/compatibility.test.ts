@@ -40,6 +40,8 @@ function edit(item: StoredItem): VaultItem {
   switch (item.kind) {
     case 'story':
       return { kind: item.kind, value: { ...item.value, title: 'Editado' } }
+    case 'translation':
+      return { kind: item.kind, value: { ...item.value, parts: item.value.parts.map((part) => ({ ...part, text: 'Editado' })) } }
     case 'note':
       return { kind: item.kind, value: { ...item.value, text: 'Editado' } }
     case 'deck':
@@ -102,6 +104,8 @@ describe.each(readdirSync(VERSIONS))('vault from version %s', (version) => {
       expect(text, path).toContain('Editado')
       kinds.add(kind)
     }
+    // A tradução existe desde a 0.3.0.
+    kinds.delete('translation')
     expect([...kinds].sort()).toEqual(['card', 'deck', 'listening', 'note', 'story'])
   })
 

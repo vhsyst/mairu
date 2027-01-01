@@ -41,11 +41,12 @@ export const es: Texts = {
     title: 'Buscar en el vault',
     field: 'Palabra o frase',
     results: 'Resultados',
-    hint: 'Busca en historias, tarjetas, mazos y notas.',
+    hint: 'Busca en historias, traducciones, tarjetas, mazos y notas.',
     nothing: (search) => `No se encontró nada con “${search}”.`,
     error: 'No se pudo buscar. Cierra la aplicación y vuelve a abrirla.',
     note: 'Nota',
-    groups: { open: 'En esta historia', story: 'Historias', card: 'Tarjetas', deck: 'Mazos', note: 'Notas' },
+    groups: { open: 'En esta historia', story: 'Historias', translation: 'Traducciones', card: 'Tarjetas', deck: 'Mazos', note: 'Notas' },
+    translationOf: (position) => `Traducción de la parte ${position}`,
   },
 
   files: {
@@ -96,6 +97,7 @@ export const es: Texts = {
       rate: 'Responder',
       browse: 'Tarjeta anterior y siguiente',
       fontSize: 'Reducir y aumentar la letra',
+      translation: 'Mostrar u ocultar la traducción',
       resetFont: 'Restablecer el tamaño de la letra',
     },
   },
@@ -421,6 +423,8 @@ export const es: Texts = {
       'empty-title': 'Escribe un título para la historia.',
       'no-parts': 'La historia necesita al menos una parte.',
       'empty-part': 'Cada parte necesita texto o audio. Rellena o elimina la que está vacía.',
+      'translation-not-saved':
+        'La historia se guardó, pero la traducción no. Copia la traducción, cancela y vuelve a abrir la historia.',
       'marker-in-text':
         'Un texto tiene una línea que empieza por <!-- part:, que la aplicación usa para separar las partes. Quita esa línea.',
       'audio-missing': 'Uno de los audios elegidos ya no existe. Elige otro.',
@@ -455,6 +459,13 @@ export const es: Texts = {
     markAsRead: 'Marcar como leída',
     partRead: (position) => `Parte ${position}: Leída`,
     markPartAsRead: (position) => `Parte ${position}: Marcar como leída`,
+    showTranslation: 'Mostrar traducción',
+    hideTranslation: 'Ocultar traducción',
+    showAllTranslations: 'Mostrar todas las traducciones',
+    hideAllTranslations: 'Ocultar todas las traducciones',
+    showTranslationOf: (position) => `Mostrar traducción de la parte ${position}`,
+    hideTranslationOf: (position) => `Ocultar traducción de la parte ${position}`,
+    translationOf: (position) => `Traducción de la parte ${position}`,
   },
 
   editor: {
@@ -487,6 +498,27 @@ export const es: Texts = {
     splitHint: 'Cada línea en blanco empieza una parte nueva.',
     splitResult: (total) => `Se convertirá en ${parts(total)}.`,
     splitConfirm: 'Añadir al final',
+    translation: (position) => `Traducción de la parte ${position} (opcional)`,
+    addTranslation: (position) => `Añadir traducción a la parte ${position} (opcional)`,
+    editTranslation: (position) => `Editar traducción de la parte ${position}`,
+    addTranslationShort: 'Traducción (opcional)',
+    editTranslationShort: 'Editar traducción',
+    lostTranslation: 'Su traducción también sale.',
+    pasteTranslation: 'Pegar la traducción',
+    wholeTranslation: 'Traducción completa',
+    pasteHint: 'Cada línea en blanco empieza la traducción de la parte siguiente.',
+    pastePreview: 'Vista previa',
+    noPart: 'Sin parte',
+    noMatch: 'Sin traducción aquí',
+    pasteResult: (translations, total) => `${number(translations)} de ${parts(total)} con traducción en este texto.`,
+    pasteTooMany: (translations, total) => 
+      `Hay ${number(translations)} traducciones para ${parts(total)}. Une o quita fragmentos hasta que quede como máximo una para cada parte.`,
+    pasteReplaces: (translations) =>
+      plural(translations, {
+        one: 'Se reemplazará 1 traducción que ya existe.',
+        other: `Se reemplazarán ${number(translations)} traducciones que ya existen.`,
+      }),
+    pasteConfirm: 'Aplicar a las partes',
   },
 
   notes: {

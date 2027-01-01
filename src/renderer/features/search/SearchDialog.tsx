@@ -2,12 +2,13 @@ import { type KeyboardEvent, useEffect, useRef, useState } from 'react'
 import type { Excerpt, SearchGroup, SearchResult } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { Dialog } from '../../components/Dialog'
-import { DecksIcon, type Icon, NotesIcon, ReviewIcon, StoriesIcon } from '../../components/icons'
+import { DecksIcon, type Icon, NotesIcon, ReviewIcon, StoriesIcon, TranslationIcon } from '../../components/icons'
 import { type Texts, useTexts } from '../../components/language-store'
 import { TextField } from '../../components/TextField'
 
 const ICONS: Record<SearchResult['type'], Icon> = {
   story: StoriesIcon,
+  translation: TranslationIcon,
   card: ReviewIcon,
   deck: DecksIcon,
   note: NotesIcon,
@@ -22,7 +23,7 @@ interface Found {
 const NOTHING: Found = { search: '', groups: [] }
 
 const keyOf = (result: SearchResult) =>
-  `${result.type}-${result.id}${result.type === 'story' ? `-${result.part ?? 'title'}` : ''}`
+  `${result.type}-${result.id}${'part' in result ? `-${result.part ?? 'title'}` : ''}`
 
 /** A busca no vault inteiro. O foco fica sempre no campo, e as setas andam pelos resultados. */
 export function SearchDialog({
@@ -212,6 +213,8 @@ function placeOf(t: Texts, result: SearchResult, inOpenStory: boolean): string |
   switch (result.type) {
     case 'story':
       return result.part === null ? null : t.reading.part(result.part + 1)
+    case 'translation':
+      return inOpenStory ? t.search.translationOf(result.part + 1) : t.reading.part(result.part + 1)
     case 'card':
       return result.deckName
     case 'deck':

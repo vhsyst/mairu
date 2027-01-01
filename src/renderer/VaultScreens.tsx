@@ -32,6 +32,11 @@ function placeOf(result: SearchResult): { screen: Screen; selector: string | nul
         screen: { type: 'stories', view: { type: 'story', id: result.id } },
         selector: result.part === null ? 'main header h1' : `[data-part-text="${result.part}"]`,
       }
+    case 'translation':
+      return {
+        screen: { type: 'stories', view: { type: 'story', id: result.id, translatedPart: result.part } },
+        selector: `[data-part-translation="${result.part}"]`,
+      }
     case 'card':
       return {
         screen: { type: 'decks', deckId: result.deckId, cardId: result.id },

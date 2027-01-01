@@ -15,6 +15,7 @@ export const isHistoryPath = (path: string) => HISTORY_PATH.test(path)
 const PATTERNS: [ItemKind, RegExp][] = [
   ['card', /^decks\/[^/]+\/cards\/[^/]+\.md$/],
   ['note', /^stories\/[^/]+\/notes\/[^/]+\.md$/],
+  ['translation', /^stories\/[^/]+\/translation\.md$/],
   ['story', /^stories\/[^/]+\/story\.md$/],
   ['deck', /^decks\/[^/]+\/deck\.md$/],
   ['listening', /^listening\/[^/]+\/[^/]+\.md$/],
@@ -28,6 +29,7 @@ export function kindOfPath(path: string): ItemKind | null {
 
 export function parentPathOf(path: string): string | null {
   const [root, folder, group] = path.split('/')
+  if (kindOfPath(path) === 'translation') return `${root}/${folder}/story.md`
   if (group === 'cards') return `${root}/${folder}/deck.md`
   if (group === 'notes') return `${root}/${folder}/story.md`
   return null
@@ -42,6 +44,8 @@ export function pathForNew(item: NewItem): string {
       return `decks/${folderName(value.name, value.id)}/deck.md`
     case 'listening':
       return `listening/${value.date.slice(0, 4)}/${value.date}-${value.id}.md`
+    case 'translation':
+      return item.parentPath.replace(/story\.md$/, 'translation.md')
     case 'note':
       return `${item.parentPath.replace(/story\.md$/, 'notes')}/${value.id}.md`
     case 'card':

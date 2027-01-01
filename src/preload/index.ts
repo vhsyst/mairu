@@ -1,8 +1,21 @@
 import { contextBridge, ipcRenderer, type IpcRendererEvent, webUtils } from 'electron'
-import { IPC_CHANNELS, type LanguageState, type MairuApi, type SeenStory, type ThemeState, type VaultsState } from '../shared/ipc'
+import {
+  IPC_CHANNELS,
+  type LanguageState,
+  type MairuApi,
+  type SeenStory,
+  type StoryVersions,
+  type ThemeState,
+  type VaultsState,
+} from '../shared/ipc'
 
 /** A tela passa a história inteira, e o texto dela não precisa ir junto. */
 const seen = ({ id, revision, progressVersion }: SeenStory): SeenStory => ({ id, revision, progressVersion })
+const versions = ({ id, revision, translationRevision }: StoryVersions): StoryVersions => ({
+  id,
+  revision,
+  translationRevision,
+})
 
 const api: MairuApi = {
   vaults: {
@@ -39,8 +52,8 @@ const api: MairuApi = {
     today: () => ipcRenderer.invoke(IPC_CHANNELS.showTodayStories),
     show: (id) => ipcRenderer.invoke(IPC_CHANNELS.showStory, id),
     create: (input) => ipcRenderer.invoke(IPC_CHANNELS.createStory, input),
-    edit: (id, revision, input, texts) => ipcRenderer.invoke(IPC_CHANNELS.editStory, id, revision, input, texts),
-    delete: (id, revision, notes) => ipcRenderer.invoke(IPC_CHANNELS.deleteStory, id, revision, notes),
+    edit: (story, input, texts) => ipcRenderer.invoke(IPC_CHANNELS.editStory, versions(story), input, texts),
+    delete: (story, notes) => ipcRenderer.invoke(IPC_CHANNELS.deleteStory, versions(story), notes),
     markPart: (story, position, read) => ipcRenderer.invoke(IPC_CHANNELS.markPart, seen(story), position, read),
     changeStatus: (story, change) => ipcRenderer.invoke(IPC_CHANNELS.changeStoryStatus, seen(story), change),
   },

@@ -129,6 +129,10 @@ export class VaultFiles implements VaultFilesPort {
     })
   }
 
+  canStore(item: VaultItem): boolean {
+    return !('status' in attempt(null, () => formatItem(item, null, this.#newId)))
+  }
+
   create(newItem: NewItem): Promise<WriteResult<StoredItem>> {
     return this.#inOrder(async () => {
       const vault = await this.#loadVault()
@@ -207,6 +211,13 @@ export class VaultFiles implements VaultFilesPort {
     })
   }
 
+  removeTranslation(translation: FileVersion): Promise<RemoveResult> {
+    return this.#inOrder(async () => {
+      if (kindOfPath(translation.path) !== 'translation') throw new Error(`Not a translation: ${translation.path}`)
+      return (await this.#findChange([translation])) ?? this.#remove(translation.path)
+    })
+  }
+
   removeNote(note: FileVersion): Promise<RemoveResult> {
     return this.#inOrder(async () => {
       if (kindOfPath(note.path) !== 'note') throw new Error(`Not a note: ${note.path}`)
@@ -219,9 +230,9 @@ export class VaultFiles implements VaultFilesPort {
     return this.#removeFolder(deck, cards)
   }
 
-  removeStory(story: FileVersion, notes: readonly FileVersion[]): Promise<RemoveResult> {
+  removeStory(story: FileVersion, others: readonly FileVersion[]): Promise<RemoveResult> {
     if (kindOfPath(story.path) !== 'story') throw new Error(`Not a story: ${story.path}`)
-    return this.#removeFolder(story, notes)
+    return this.#removeFolder(story, others)
   }
 
   /** A pasta de `item`, que só pode ter ele e `children`. */

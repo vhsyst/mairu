@@ -48,6 +48,7 @@ export {
   SignOutIcon as LeaveIcon,
   StackIcon as ReviewIcon,
   SunIcon as LightThemeIcon,
+  TranslateIcon as TranslationIcon,
   TrashIcon as DeleteIcon,
   UploadSimpleIcon as UploadIcon,
   WarningCircleIcon as AlertIcon,

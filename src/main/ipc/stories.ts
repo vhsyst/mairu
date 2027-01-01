@@ -18,6 +18,7 @@ import {
   type StoryInput,
   type StoryStatusChange,
   type StorySummary,
+  type StoryVersions,
   type StudyStoryOutcome,
   type TodayStories,
 } from '../../shared/ipc'
@@ -40,6 +41,7 @@ export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): voi
         id: part.id === null ? null : text(part.id),
         text: text(part.text),
         audio: audios.toFileChange(part.audio),
+        translation: text(part.translation),
       })),
     }
   }
@@ -61,12 +63,12 @@ export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): voi
     const story = storyInput(input)
     return runItemAction<SaveStoryOutcome>(vaults, (deps) => createStory({ ...deps, ...creation }, story))
   })
-  ipcMain.handle(IPC_CHANNELS.editStory, (_event, id: unknown, revision: unknown, input: unknown, texts: unknown) => {
-    const story = { id: text(id), revision: text(revision), ...storyInput(input), texts: renderedParts(texts) }
-    return runItemAction<SaveStoryOutcome>(vaults, (deps) => editStory(deps, story))
+  ipcMain.handle(IPC_CHANNELS.editStory, (_event, versions: unknown, input: unknown, texts: unknown) => {
+    const story = { ...storyVersions(versions), ...storyInput(input), texts: renderedParts(texts) }
+    return runItemAction<SaveStoryOutcome>(vaults, (deps) => editStory({ ...deps, ...creation }, story))
   })
-  ipcMain.handle(IPC_CHANNELS.deleteStory, (_event, id: unknown, revision: unknown, notes: unknown) => {
-    const story = { id: text(id), revision: text(revision), notes: number(notes) }
+  ipcMain.handle(IPC_CHANNELS.deleteStory, (_event, versions: unknown, notes: unknown) => {
+    const story = { ...storyVersions(versions), notes: number(notes) }
     return runItemAction<DeleteOutcome>(vaults, (deps) => deleteStory(deps, story))
   })
   ipcMain.handle(IPC_CHANNELS.markPart, (_event, story: unknown, position: unknown, read: unknown) => {
@@ -77,6 +79,15 @@ export function registerStoriesIpc(vaults: OpenVault, audios: ChosenAudios): voi
     const input = { ...seenStory(story), change: statusChange(change) }
     return runItemAction<StudyStoryOutcome>(vaults, (deps) => changeStoryStatus({ ...deps, ...creation }, input))
   })
+}
+
+function storyVersions(value: unknown): StoryVersions {
+  const { id, revision, translationRevision } = value as StoryVersions
+  return {
+    id: text(id),
+    revision: text(revision),
+    translationRevision: translationRevision === null ? null : text(translationRevision),
+  }
 }
 
 function seenStory(value: unknown): SeenStory {

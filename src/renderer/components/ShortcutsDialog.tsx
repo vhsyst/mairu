@@ -41,6 +41,7 @@ export function ShortcutsDialog() {
     {
       name: t.shortcuts.story,
       items: [
+        [actions.translation, 'T'],
         [actions.fontSize, 'Ctrl −', 'Ctrl +'],
         [actions.resetFont, 'Ctrl 0'],
       ],

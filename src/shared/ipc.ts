@@ -239,12 +239,14 @@ export interface Excerpt {
 export type SearchResult =
   /** `part` é a posição da parte com o texto, ou `null` se ele está no título. */
   | { type: 'story'; id: string; title: Excerpt; text: Excerpt | null; part: number | null }
+  /** `id` é o da história, e `part`, a posição da parte traduzida. */
+  | { type: 'translation'; id: string; title: Excerpt; text: Excerpt; part: number }
   | { type: 'card'; id: string; title: Excerpt; text: Excerpt | null; deckId: string; deckName: string }
   | { type: 'deck'; id: string; title: Excerpt; text: Excerpt | null }
   | { type: 'note'; id: string; title: Excerpt; text: null; storyId: string; storyTitle: string; sticky: boolean }
 
 export interface SearchGroup {
-  /** `open` traz as partes e as notas da história aberta. */
+  /** `open` traz as partes, as traduções e as notas da história aberta. */
   type: 'open' | SearchResult['type']
   /** Quantos existem, também os que passaram do limite. */
   total: number
@@ -264,6 +266,8 @@ export interface StoryPart {
   text: string
   /** Caminho dentro do vault. */
   audio: string | null
+  /** `null` se a parte não tem (RN-64). */
+  translation: string | null
 }
 
 /** Quantos grifos uma parte tem, com e sem nota. */
@@ -275,6 +279,8 @@ export interface PartHighlights {
 export interface StoryDetails extends StorySummary {
   /** Devolva ao salvar, para não gravar por cima de uma mudança feita por fora. */
   revision: string
+  /** Devolva ao salvar ou excluir. `null` se a história não tem o arquivo das traduções. */
+  translationRevision: string | null
   /** Devolva ao marcar uma parte ou mudar o estado, para não gravar um evento a mais. */
   progressVersion: string
   audio: string | null
@@ -291,7 +297,7 @@ export interface StoryInput {
   title: string
   audio: AudioChange
   /** Na ordem de leitura. O `id` é `null` nas partes novas. */
-  parts: { id: string | null; text: string; audio: AudioChange }[]
+  parts: { id: string | null; text: string; audio: AudioChange; translation: string }[]
 }
 
 export type StoryRefusal =
@@ -304,11 +310,15 @@ export type StoryRefusal =
         | 'marker-in-text'
         | 'audio-missing'
         | 'audio-unsupported'
+        /** A história foi gravada, e a tradução não. */
+        | 'translation-not-saved'
     }
   | BlockedByFile
 
 export type SaveStoryOutcome = { status: 'saved'; id: string } | StoryRefusal
 
+/** Os arquivos da história como a tela os recebeu, para salvar ou excluir. */
+export type StoryVersions = Pick<StoryDetails, 'id' | 'revision' | 'translationRevision'>
 /** A história como a tela a recebeu. */
 export type SeenStory = Pick<StoryDetails, 'id' | 'revision' | 'progressVersion'>
 /** Começar, concluir, reabrir e reler (RN-03 a RN-05). */
@@ -517,9 +527,9 @@ export interface MairuApi {
     show(id: string): Promise<StoryDetails | null>
     create(input: StoryInput): Promise<SaveStoryOutcome>
     /** `texts` traz todas as partes que já têm id, para reencontrar os grifos (RN-32). */
-    edit(id: string, revision: string, input: StoryInput, texts: RenderedPart[]): Promise<SaveStoryOutcome>
-    /** Exclui também as notas. `notes` é a quantidade mostrada na confirmação (RN-06). */
-    delete(id: string, revision: string, notes: number): Promise<DeleteOutcome>
+    edit(story: StoryVersions, input: StoryInput, texts: RenderedPart[]): Promise<SaveStoryOutcome>
+    /** Exclui também a tradução e as notas. `notes` é a quantidade mostrada na confirmação (RN-06). */
+    delete(story: StoryVersions, notes: number): Promise<DeleteOutcome>
     /** Marca ou desmarca como lida a parte que está em `position`. */
     markPart(story: SeenStory, position: number, read: boolean): Promise<StudyStoryOutcome>
     changeStatus(story: SeenStory, change: StoryStatusChange): Promise<StudyStoryOutcome>

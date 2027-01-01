@@ -16,6 +16,7 @@ import {
   ReopenIcon,
   RereadIcon,
   SmallerFontIcon,
+  TranslationIcon,
 } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MoreMenu } from '../../components/MoreMenu'
@@ -44,6 +45,7 @@ export function StoryScreen({
   id,
   initialScroll,
   initialNoteId = null,
+  initialTranslatedPart,
   onClose,
   onEdit,
   onOpenDeck,
@@ -54,6 +56,8 @@ export function StoryScreen({
   initialScroll?: number | undefined
   /** Uma nota achada na busca. A coluna de notas já começa à vista. */
   initialNoteId?: string | null | undefined
+  /** A posição de uma tradução achada na busca. Ela já começa à vista. */
+  initialTranslatedPart?: number | undefined
   onClose: () => void
   onEdit: (story: StoryDetails) => void
   onOpenDeck: (id: string) => void
@@ -66,6 +70,8 @@ export function StoryScreen({
   const story = result.status === 'ready' ? result.data : null
   const { fontSize, failed: fontFailed, change: changeFont } = useFontSize()
   const notes = useNotesVisibility(initialNoteId !== null)
+  /** As partes com a tradução à vista, pelo id. Toda história abre sem nenhuma (RN-65). */
+  const [translated, setTranslated] = useState<ReadonlySet<string> | null>(null)
   const [stickyDraft, setStickyDraft] = useState(false)
   const [dialog, setDialog] = useState<{ type: 'delete' | 'finish'; story: StoryDetails } | null>(null)
   const [failure, setFailure] = useState<{ place: Place; message: string } | null>(null)
@@ -166,8 +172,27 @@ export function StoryScreen({
   }
 
   const editStory = (story: StoryDetails) => leaveScreen(() => onEdit(story))
+  const translatedIds = story?.parts.flatMap(({ id, translation }) => (id !== null && translation ? [id] : [])) ?? []
+  const initialId = initialTranslatedPart === undefined ? null : story?.parts[initialTranslatedPart]?.id
+  const shownTranslations = translated ?? new Set(initialId ? [initialId] : [])
+  const allTranslated = translatedIds.every((id) => shownTranslations.has(id))
+
+  function toggleTranslation(id: string) {
+    const next = new Set(shownTranslations)
+    if (!next.delete(id)) next.add(id)
+    setTranslated(next)
+  }
+  const toggleAllTranslations = () => setTranslated(new Set(allTranslated ? [] : translatedIds))
+
+  function toggleCurrentTranslation() {
+    if (!story || story.status !== 'reading' || story.currentPart === null) return toggleAllTranslations()
+    const part = story.parts[story.currentPart]
+    if (part?.id && part.translation) toggleTranslation(part.id)
+  }
+
   useShortcuts({
     edit: story ? () => editStory(story) : undefined,
+    translation: translatedIds.length > 0 ? toggleCurrentTranslation : undefined,
     // Sem uma parte atual, como em uma história não iniciada, vale o áudio geral.
     replay: () => replayAudio((currentPartRef.current ?? storyAudioRef.current)?.querySelector('audio')),
   })
@@ -196,6 +221,14 @@ export function StoryScreen({
                 disabled={fontSize?.canIncrease === false}
                 onClick={() => changeFont('increase')}
               />
+              {translatedIds.length > 0 && (
+                <IconButton
+                  icon={TranslationIcon}
+                  label={allTranslated ? t.reading.hideAllTranslations : t.reading.showAllTranslations}
+                  aria-pressed={allTranslated}
+                  onClick={toggleAllTranslations}
+                />
+              )}
               <span className="relative inline-flex">
                 <IconButton
                   icon={NotesIcon}
@@ -276,6 +309,8 @@ export function StoryScreen({
                       current={current}
                       fontSize={fontSize.size}
                       failure={failureAt(index)}
+                      translated={part.id !== null && shownTranslations.has(part.id)}
+                      onToggleTranslation={() => part.id !== null && toggleTranslation(part.id)}
                       onMark={(read) => markPart(story, index, read)}
                     />
                   </li>
@@ -323,7 +358,7 @@ export function StoryScreen({
         <DeleteConfirmation
           title={t.stories.deleteTitle(dialog.story.title)}
           description={t.stories.deleteDescription(dialog.story.notes)}
-          onConfirm={() => window.mairu.stories.delete(id, dialog.story.revision, dialog.story.notes)}
+          onConfirm={() => window.mairu.stories.delete(dialog.story, dialog.story.notes)}
           onDeleted={onClose}
           onCancel={() => setDialog(null)}
         />

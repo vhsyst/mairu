@@ -71,7 +71,7 @@ test('RN-61, RN-63: finds a word anywhere with Ctrl+F and opens it in its place'
     // Um post-it: a coluna de notas aparece.
     await window.keyboard.press('Control+f')
     await expect(field).toBeFocused()
-    await expect(dialog).toContainText('Procure em histórias, cards, decks e notas.')
+    await expect(dialog).toContainText('Procure em histórias, traduções, cards, decks e notas.')
     await window.keyboard.type('xyz')
     await expect(dialog).toContainText('Nada encontrado com “xyz”.')
     await field.fill('farol')

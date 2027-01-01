@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { NewItem } from '../../src/application/ports'
 import type { HistoryEvent } from '../../src/domain/history/history-event'
+import { translationIdOf } from '../../src/domain/stories/translation'
 import { AudioFiles } from '../../src/infrastructure/audio/audio-files'
 import { syncIndex } from '../../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../../src/infrastructure/index/vault-index'
@@ -120,6 +121,15 @@ function createItems(audio: string): NewItem[] {
       },
     },
     { ...note, value: { id: id('note3'), type: 'sticky', created, text: 'Reler em voz alta.' } },
+    {
+      kind: 'translation',
+      parentPath: STORY_PATH,
+      value: {
+        id: translationIdOf(STORY),
+        story: STORY,
+        parts: [{ part: PART_1, text: 'O velho **subiu** as escadas.' }],
+      },
+    },
     {
       kind: 'deck',
       value: { id: id('deck1'), name: 'The Lighthouse', stories: [STORY], created, description: 'Palavras do farol.' },

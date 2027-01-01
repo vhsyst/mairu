@@ -20,7 +20,7 @@ import { HISTORY_FOLDER } from '../vault/vault-paths'
  * Aumente ao mudar as tabelas ou o que é guardado nelas: o índice antigo é refeito. Vale também para um
  * tipo novo de evento, porque a versão anterior o ignorou e não leria de novo um arquivo que não mudou.
  */
-const INDEX_VERSION = 5
+const INDEX_VERSION = 6
 
 /** A partir daqui, juntar todo o histórico de uma vez é mais rápido do que buscar card por card. */
 const MANY_CARDS = 1000
@@ -225,6 +225,10 @@ export class IndexDatabase {
     return this.#childrenOf(storyPath, 'note')
   }
 
+  translationOf(storyPath: string): StoredItem | null {
+    return this.#childrenOf(storyPath, 'translation')[0] ?? null
+  }
+
   cardCounts(): Map<string, number> {
     const rows = this.#all<{ parent: string; count: number }>(
       `SELECT parent, COUNT(*) AS count FROM items WHERE kind = 'card' AND ${IS_UNIQUE} GROUP BY parent`,
@@ -281,6 +285,7 @@ export class IndexDatabase {
   search(query: SearchQuery, { limit, except }: { limit: number; except: string | null }): SearchMatches {
     const found: SearchMatches = {
       story: { total: 0, matches: [] },
+      translation: { total: 0, matches: [] },
       card: { total: 0, matches: [] },
       deck: { total: 0, matches: [] },
       note: { total: 0, matches: [] },

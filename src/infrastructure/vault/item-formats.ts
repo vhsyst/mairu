@@ -1,5 +1,6 @@
 import type { ItemByKind, ItemKind } from '../../application/ports'
 import type { StoryPart } from '../../domain/stories/story'
+import { translationIdOf } from '../../domain/stories/translation'
 import {
   type Fields,
   isAudioPath,
@@ -46,6 +47,28 @@ export const ITEM_FORMATS: { [K in ItemKind]: ItemFormat<ItemByKind[K]> } = {
     }),
     fields: ({ id, title, audio, created }) => ({ id, title, audio, created }),
     body: ({ parts }) => parts.map(formatPart).join('\n\n'),
+  },
+
+  translation: {
+    read(fields, body) {
+      const story = readId(fields, 'story')
+      const parts = readParts(body).flatMap(({ id, audio, text }) => {
+        // Sem um marcador antes, não dá para saber de que parte é o texto.
+        if (id === null) {
+          if (text !== '') throw new VaultFileError('ambiguous-text')
+          return []
+        }
+        if (audio !== null) throw new VaultFileError('invalid-marker', `part: ${id}`)
+        return [{ part: id, text }]
+      })
+      return { id: translationIdOf(story), story, parts }
+    },
+    prepare: (translation) => ({
+      ...translation,
+      parts: translation.parts.map(({ part, text }) => ({ part, text: trimText(text) })),
+    }),
+    fields: ({ story }) => ({ story }),
+    body: ({ parts }) => parts.map(({ part, text }) => formatPart({ id: part, audio: null, text })).join('\n\n'),
   },
 
   note: {

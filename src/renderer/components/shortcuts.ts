@@ -8,6 +8,7 @@ export type ShortcutId =
   | 'next'
   | 'replay'
   | 'edit'
+  | 'translation'
   | 'help'
   | 'search'
   | 'smallerFont'
@@ -43,6 +44,7 @@ const SHORTCUTS: Record<ShortcutId, Shortcut> = {
   next: { keys: ['arrowright'], noShift: true, repeats: true, usedBy: ['input'] },
   replay: { keys: ['r'] },
   edit: { keys: ['e'] },
+  translation: { keys: ['t'] },
   help: { keys: ['?'] },
   search: { keys: ['f'], ctrl: true, noShift: true, whileTyping: true },
   smallerFont: { keys: ['-'], ctrl: true, anywhere: true, repeats: true },

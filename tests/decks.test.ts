@@ -126,7 +126,7 @@ describe('decks', () => {
   })
 
   it('RF-23, RN-11: links a deck to stories, ignores the ones that are gone and keeps their ids', async () => {
-    const storyInput = { audio: { type: 'keep' as const }, parts: [{ id: null, text: 'One.', audio: { type: 'keep' as const } }] }
+    const storyInput = { audio: { type: 'keep' as const }, parts: [{ id: null, text: 'One.', audio: { type: 'keep' as const }, translation: '' }] }
     const addStory = async (title: string) => {
       const result = await vaults.run((deps) => createStory({ ...deps, ...creation }, { title, ...storyInput }))
       if (result.status !== 'saved') throw new Error(result.status)

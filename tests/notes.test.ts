@@ -53,7 +53,7 @@ beforeEach(async () => {
     onChange: () => {},
   })
   await vaults.create(root, 'Inglês')
-  const parts = [TEXT, SECOND].map((text) => ({ id: null, text, audio: { type: 'keep' } as const }))
+  const parts = [TEXT, SECOND].map((text) => ({ id: null, text, audio: { type: 'keep' } as const, translation: '' }))
   const created = await vaults.run((deps) =>
     createStory({ ...deps, ...creation }, { title: 'Tale', audio: { type: 'keep' }, parts }),
   )
@@ -150,10 +150,13 @@ describe('highlights', () => {
 describe('editing the story', () => {
   /** Salva a história só com estas partes. O texto é simples, igual ao renderizado. */
   const save = (parts: { id: string; text: string }[], texts = parts.map(({ id, text }) => ({ partId: id, text }))) => {
-    const { revision, title } = storyOf()
-    const input = parts.map((part) => ({ ...part, audio: { type: 'keep' } as const }))
+    const { revision, translationRevision, title } = storyOf()
+    const input = parts.map((part) => ({ ...part, audio: { type: 'keep' } as const, translation: '' }))
     return vaults.run((deps) =>
-      editStory(deps, { id: story, revision, title, audio: { type: 'keep' }, parts: input, texts }),
+      editStory(
+        { ...deps, ...creation },
+        { id: story, revision, translationRevision, title, audio: { type: 'keep' }, parts: input, texts },
+      ),
     )
   }
   const partsNow = () => storyOf().parts.map(({ id, text }) => ({ id: id!, text }))

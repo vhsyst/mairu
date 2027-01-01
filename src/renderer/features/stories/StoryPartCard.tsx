@@ -2,8 +2,10 @@ import type { Ref } from 'react'
 import type { StoryPart } from '../../../shared/ipc'
 import { AlertMessage } from '../../components/AlertMessage'
 import { AudioPlayer } from '../../components/AudioPlayer'
+import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Checkbox } from '../../components/Checkbox'
+import { TranslationIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { Tag } from '../../components/Tag'
@@ -17,6 +19,8 @@ export function StoryPartCard({
   current,
   fontSize,
   failure,
+  translated,
+  onToggleTranslation,
   onMark,
   ref,
 }: {
@@ -28,6 +32,9 @@ export function StoryPartCard({
   /** Em px. */
   fontSize: number
   failure: string | null
+  /** Se a tradução está à vista. */
+  translated: boolean
+  onToggleTranslation: () => void
   onMark: (read: boolean) => void
   ref?: Ref<HTMLElement>
 }) {
@@ -60,6 +67,33 @@ export function StoryPartCard({
       {part.text && (
         <div {...{ [PART_TEXT]: position - 1 }} className="leading-[1.75]" style={{ fontSize }}>
           <MarkdownText>{part.text}</MarkdownText>
+        </div>
+      )}
+      {part.translation && translated && (
+        <div
+          id={`part-${position}-translation`}
+          role="group"
+          aria-label={t.reading.translationOf(position)}
+          {...{ 'data-part-translation': position - 1 }}
+          className="leading-[1.75] text-ink-2"
+          style={{ fontSize }}
+        >
+          <MarkdownText>{part.translation}</MarkdownText>
+        </div>
+      )}
+      {part.translation && (
+        <div className="-my-2 -ml-6">
+          <Button
+            variant="quiet"
+            icon={TranslationIcon}
+            aria-label={translated ? t.reading.hideTranslationOf(position) : t.reading.showTranslationOf(position)}
+            title={current ? `${translated ? t.reading.hideTranslation : t.reading.showTranslation} (T)` : undefined}
+            aria-expanded={translated}
+            aria-controls={translated ? `part-${position}-translation` : undefined}
+            onClick={onToggleTranslation}
+          >
+            {translated ? t.reading.hideTranslation : t.reading.showTranslation}
+          </Button>
         </div>
       )}
       {part.audio && (

@@ -40,11 +40,12 @@ export const ja: Texts = {
     title: 'vault内を検索',
     field: '単語またはフレーズ',
     results: '検索結果',
-    hint: 'ストーリー、カード、デッキ、メモを検索します。',
+    hint: 'ストーリー、翻訳、カード、デッキ、メモを検索します。',
     nothing: (search) => `「${search}」に一致するものはありません。`,
     error: '検索できませんでした。アプリを閉じて、もう一度開いてください。',
     note: 'メモ',
-    groups: { open: 'このストーリー', story: 'ストーリー', card: 'カード', deck: 'デッキ', note: 'メモ' },
+    groups: { open: 'このストーリー', story: 'ストーリー', translation: '翻訳', card: 'カード', deck: 'デッキ', note: 'メモ' },
+    translationOf: (position) => `パート${position}の翻訳`,
   },
 
   files: {
@@ -96,6 +97,7 @@ export const ja: Texts = {
       rate: '回答する',
       browse: '前のカードと次のカード',
       fontSize: '文字を小さく・大きく',
+      translation: '翻訳の表示を切り替え',
       resetFont: '文字の大きさを元に戻す',
     },
   },
@@ -421,6 +423,8 @@ export const ja: Texts = {
       'empty-title': 'ストーリーのタイトルを入力してください。',
       'no-parts': 'ストーリーには少なくとも1つのパートが必要です。',
       'empty-part': 'どのパートにも文章か音声が必要です。空のパートに入力するか、削除してください。',
+      'translation-not-saved':
+        'ストーリーは保存されましたが、翻訳は保存されませんでした。翻訳をコピーし、キャンセルしてからストーリーを開き直してください。',
       'marker-in-text':
         '文章に <!-- part: で始まる行があります。アプリがパートの区切りに使う行なので、削除してください。',
       'audio-missing': '選択した音声の1つがもう存在しません。別の音声を選択してください。',
@@ -456,6 +460,13 @@ export const ja: Texts = {
     markAsRead: '読んだことにする',
     partRead: (position) => `パート${position}：読んだ`,
     markPartAsRead: (position) => `パート${position}：読んだことにする`,
+    showTranslation: '翻訳を表示',
+    hideTranslation: '翻訳を隠す',
+    showAllTranslations: 'すべての翻訳を表示',
+    hideAllTranslations: 'すべての翻訳を隠す',
+    showTranslationOf: (position) => `パート${position}の翻訳を表示`,
+    hideTranslationOf: (position) => `パート${position}の翻訳を隠す`,
+    translationOf: (position) => `パート${position}の翻訳`,
   },
 
   editor: {
@@ -480,6 +491,24 @@ export const ja: Texts = {
     splitHint: '空の行ごとに新しいパートになります。',
     splitResult: (total) => `${parts(total)}になります。`,
     splitConfirm: '最後に追加',
+    translation: (position) => `パート${position}の翻訳（任意）`,
+    addTranslation: (position) => `パート${position}に翻訳を追加（任意）`,
+    editTranslation: (position) => `パート${position}の翻訳を編集`,
+    addTranslationShort: '翻訳（任意）',
+    editTranslationShort: '翻訳を編集',
+    lostTranslation: 'このパートの翻訳も削除されます。',
+    pasteTranslation: '翻訳を貼り付け',
+    wholeTranslation: '翻訳の全文',
+    pasteHint: '空の行ごとに、次のパートの翻訳になります。',
+    pastePreview: 'プレビュー',
+    noPart: 'パートなし',
+    noMatch: 'ここには翻訳がありません',
+    pasteResult: (translations, total) => `この文章には${parts(total)}中${number(translations)}パート分の翻訳があります。`,
+    pasteTooMany: (translations, total) => 
+      `${parts(total)}に対して翻訳が${number(translations)}件あります。1パートにつき1件以下になるように、まとめるか削除してください。`,
+    pasteReplaces: (translations) =>
+      `既存の翻訳${number(translations)}件が置き換えられます。`,
+    pasteConfirm: 'パートに適用',
   },
 
   notes: {

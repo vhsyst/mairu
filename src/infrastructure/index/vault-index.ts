@@ -65,6 +65,10 @@ export class VaultIndex implements VaultIndexPort {
     return this.#ready().db.notesOf(storyPath) as StoredItemOf<'note'>[]
   }
 
+  translationOf(storyPath: string): StoredItemOf<'translation'> | null {
+    return this.#ready().db.translationOf(storyPath) as StoredItemOf<'translation'> | null
+  }
+
   cardCounts(): Map<string, number> {
     return this.#ready().db.cardCounts()
   }

@@ -10,13 +10,20 @@ export interface PartHighlights {
   withoutNote: number
 }
 
+export interface StoryPartDetails extends StoryPart {
+  /** `null` se a parte não tem (RN-64). */
+  translation: string | null
+}
+
 export interface StoryDetails extends StorySummary {
   /** Enviada de volta ao salvar, para não gravar por cima de uma mudança feita por fora. */
   revision: string
+  /** Enviada de volta ao salvar ou excluir. `null` se a história não tem o arquivo das traduções. */
+  translationRevision: string | null
   /** Enviada de volta ao marcar uma parte ou mudar o estado, para não gravar um evento a mais. */
   progressVersion: string
   audio: string | null
-  parts: StoryPart[]
+  parts: StoryPartDetails[]
   /** Quantos grifos e post-its ela tem. */
   notes: number
   /** Os grifos de cada parte, na ordem de `parts`. */
@@ -27,7 +34,7 @@ export interface StoryDetails extends StorySummary {
 
 /** `null` se a história não existe mais. */
 export function showStory(
-  index: Pick<VaultIndexPort, 'cardCounts' | 'item' | 'items' | 'notesOf' | 'storyEvents'>,
+  index: Pick<VaultIndexPort, 'cardCounts' | 'item' | 'items' | 'notesOf' | 'storyEvents' | 'translationOf'>,
   id: string,
 ): StoryDetails | null {
   const story = findItem(index, 'story', id)
@@ -36,13 +43,16 @@ export function showStory(
   const events = index.storyEvents(id)
   const { status, read, currentPart } = progressOf(parts, events)
   const notes = index.notesOf(story.path)
+  const translation = index.translationOf(story.path)
+  const translations = new Map(translation?.value.parts.map(({ part, text }) => [part, text]))
   return {
     id,
     revision: story.revision,
+    translationRevision: translation?.revision ?? null,
     progressVersion: progressVersionOf(events),
     title,
     audio,
-    parts,
+    parts: parts.map((part) => ({ ...part, translation: (part.id !== null && translations.get(part.id)) || null })),
     notes: notes.length,
     partHighlights: parts.map((part) => countHighlights(notes, part.id)),
     status,

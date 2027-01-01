@@ -5,9 +5,9 @@ Atualizado em: 2026-12-31
 ## Agora
 
 - **Etapa:** 5, história bilíngue (0.3.0)
-- **Tarefa em construção:** nenhuma. A T-40 está concluída
-- **Próxima tarefa:** T-41, tradução opcional na história
-- **Como continuar:** a T-41 ainda não tem código. Mostre o plano ao usuário e espere o ok, com base em `docs/tarefas.md` e `docs/roadmap.md` (F-09). A 0.2.0 está publicada no GitHub para Linux, e a 0.1.0, para Windows e Linux.
+- **Tarefa em construção:** nenhuma. A T-41 está concluída
+- **Próxima tarefa:** T-42, trecho de áudio no card
+- **Como continuar:** a T-42 ainda não tem código; comece pelo plano, em `docs/tarefas.md` e `docs/roadmap.md` (F-10). O README só ganha a tradução e o atalho `T` ao publicar a 0.3.0. A 0.2.0 está publicada no GitHub para Linux, e a 0.1.0, para Windows e Linux.
 - **Ambiente:** em um clone novo, rode `npm install` e `git config core.hooksPath .githooks`. Para atualizar o app instalado, use a skill `build` e abra o instalador novo por cima. No Linux, feche o app e copie o AppImage novo sobre `~/.local/bin/mairu`; o atalho fica em `~/.local/share/applications/mairu.desktop`.
 
 ## Tarefas
@@ -35,7 +35,7 @@ Legenda: `[ ]` a fazer, `[~]` em construção, `[x]` concluída
 
 **Etapa 5: história bilíngue (0.3.0)**
 
-- [ ] T-41 Tradução opcional na história
+- [x] T-41 Tradução opcional na história
 - [ ] T-42 Trecho de áudio no card
 - [ ] T-43 Grifo vira card
 - [ ] T-44 Gravar pelo microfone
@@ -88,7 +88,7 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 - 2026-12-31: T-37, no plano aprovado pelo usuário: `VaultFiles.moveCard` só renomeia o arquivo, e `moveItem`, no índice, troca o caminho em uma transação. "Desfazer" é a mesma ação, de volta. A pedido do usuário, `MoreMenu` (`renderer/components`) junta as ações menos usadas do card, do deck e da história, e o conteúdo vai até 1152 px, com a lateral de até 280. MAR, post-its e partes do editor seguem com os botões à vista: têm duas ações ou usam as setas várias vezes seguidas. `matchesSearch` (`renderer/components/search-text.ts`) é a busca sem acentos, que a T-38 pode usar. Nos testes, `choose` escolhe uma ação do menu.
 - 2026-12-31: T-38, no plano aprovado pelo usuário: `ListFilters` e `useFilter` (`renderer/components`) servem às três listas. A lista usa o filtro com `useDeferredValue` e precisa ser um `memo`, para não atrasar a digitação. Os filtros de Histórias e Decks ficam em `VaultScreens` e valem até trocar de vault; o do deck, só com ele aberto. "Ver todas", no painel, limpa o de Histórias, e criar um card limpa o do deck. `decks.list` traz id e título das histórias ligadas. Nos testes, um card e um deck com o mesmo id somem das listas.
 - 2026-12-31: T-39, no plano aprovado pelo usuário: a tabela `texts` (FTS5) tem o mesmo `rowid` de `items` e guarda o texto já por `foldText` (`domain/search`), a mesma regra que acha as palavras no trecho e na tela. O índice agora termina em `-2.sqlite`, e o antigo é apagado: a 0.1.0 não consegue refazer um índice com tabela FTS5, e quem voltasse para ela não abriria o vault. `VaultScreens` abre o resultado, e `FoundText` (`features/search`) espera o texto aparecer, rola até ele e o pinta. A nota de um grifo abre no popup dela. Um item novo que a busca deva ler entra em `searchableTextOf`, com `INDEX_VERSION` maior.
-- 2026-12-31: a 0.2.0 saiu com a T-40 pela metade, decidido pelo usuário: a licença entrou, e o README novo vem depois. Conferir o README em um clone novo foi dispensado.
+- 2026-12-31: T-41, no plano aprovado pelo usuário: `translation.md` é um item do índice (`translation`), filho da história, com id derivado do dela. `editStory` confere os dois arquivos antes de gravar (`readSeenTranslation`), e `canStore` recusa antes um texto que não seria lido de volta. `updateTranslations` (`domain/stories`) exclui a tradução da parte excluída no app e mantém a de uma parte que sumiu por fora. `T` vale para a parte atual ou, sem uma, para todas, e as traduções têm um grupo próprio na busca, aprovados pelo usuário.
 
 ## Problemas conhecidos
 
@@ -103,11 +103,11 @@ Só o que não está em `docs/`. Formato: data, decisão e motivo.
 
 As 5 mais recentes, a mais nova primeiro. Formato: data, o que foi feito e o que ficou pendente.
 
+- 2026-12-31: T-41 concluída no CachyOS, com as telas aprovadas: tradução opcional por parte, colar a tradução inteira, atalho `T` e busca nas traduções. `validate` (622 testes) e os 36 de `test:e2e` passam, com `--ozone-platform=headless`. Do `perf`, `open`, `search`, `stories` e `rebuild` foram medidos, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-40 concluída no CachyOS: `README.md` em inglês e `README.pt-BR.md`, com fotos novas em `docs/imagens/en` e `docs/imagens/pt-BR`, tiradas do app compilado com vaults fictícios. `validate` (607 testes) passa; `test:e2e` não rodou, porque nenhum código mudou. Pendente: ao anexar à release o instalador da 0.2.0 para Windows, tirar dos dois READMEs o parágrafo que diz que ele ainda não saiu.
 - 2026-12-31: versão 0.2.0 gerada no CachyOS e publicada no GitHub, com o AppImage. `validate` (604 testes) e os 35 de ponta a ponta passam, no app compilado e no empacotado, com `--ozone-platform=headless`. O usuário decidiu publicar antes do README da T-40. Pendente: gerar o instalador no Windows, a partir da tag, e anexá-lo à release (skill `release`, última seção), e a leitura do espanhol e do japonês.
 - 2026-12-31: T-39 concluída no CachyOS, com as telas aprovadas: busca no vault inteiro com `Ctrl+F`. `validate` (604 testes) e os 35 de `test:e2e` passam, com `--ozone-platform=headless`. Do `perf`, `search`, `open` e `rebuild` foram medidos, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 - 2026-12-31: T-38 concluída no CachyOS, com as telas aprovadas: filtro em Histórias, Decks e nos cards de um deck. `validate` (583 testes) e os 34 de `test:e2e` passam, com `--ozone-platform=headless`. Do `perf`, `open` e `stories` foram medidos, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
-- 2026-12-31: T-37 concluída no CachyOS, com as telas aprovadas: mover card com "Desfazer", menu "Mais" e conteúdo e lateral mais largos. `validate` (579 testes) e os 33 de `test:e2e` passam, em tela virtual. Do `perf`, só `open` foi medido, na meta. Pendente: leitura dos textos novos em espanhol e japonês, `test:package`, na próxima vez que o app for empacotado, e Windows.
 
 ---
 

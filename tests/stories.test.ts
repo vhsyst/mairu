@@ -55,7 +55,12 @@ afterEach(async () => {
   rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 })
 })
 
-const part = (text: string, audio: AudioChange = KEEP, id: string | null = null): PartInput => ({ id, text, audio })
+const part = (text: string, audio: AudioChange = KEEP, id: string | null = null, translation = ''): PartInput => ({
+  id,
+  text,
+  audio,
+  translation,
+})
 const tryStory = (input: Partial<StoryInput>) =>
   vaults.run((deps) =>
     createStory({ ...deps, ...creation }, { title: 'The Lighthouse', audio: KEEP, parts: [part('One.')], ...input }),
@@ -70,17 +75,21 @@ const storyOf = (id: string) => showStory(index, id) as StoryDetails
 const unchanged = ({ title, parts }: StoryDetails): StoryInput => ({
   title,
   audio: KEEP,
-  parts: parts.map(({ id, text }) => ({ id, text, audio: KEEP })),
+  parts: parts.map(({ id, text, translation }) => ({ id, text, audio: KEEP, translation: translation ?? '' })),
 })
-const change = (id: string, input: (story: StoryInput) => Partial<StoryInput>, revision = storyOf(id).revision) => {
+const change = (
+  id: string,
+  input: (story: StoryInput) => Partial<StoryInput>,
+  { revision, translationRevision }: Pick<StoryDetails, 'revision' | 'translationRevision'> = storyOf(id),
+) => {
   const current = unchanged(storyOf(id))
   const story = { ...current, ...input(current) }
   const texts = story.parts.flatMap((part) => (part.id === null ? [] : [{ partId: part.id, text: part.text }]))
-  return vaults.run((deps) => editStory(deps, { id, revision, ...story, texts }))
+  return vaults.run((deps) => editStory({ ...deps, ...creation }, { id, revision, translationRevision, ...story, texts }))
 }
 const remove = (id: string, notes = 0) => {
-  const { revision } = storyOf(id)
-  return vaults.run((deps) => deleteStory(deps, { id, revision, notes }))
+  const { revision, translationRevision } = storyOf(id)
+  return vaults.run((deps) => deleteStory(deps, { id, revision, translationRevision, notes }))
 }
 const pathOf = (id: string) => join(root, index.item(id)!.path)
 const useAudio = (name: string): AudioChange => {
@@ -206,21 +215,21 @@ describe('edit', () => {
 
   it('never overwrites a story changed outside the app', async () => {
     const id = await addStory()
-    const { revision } = storyOf(id)
+    const seen = storyOf(id)
     const text = readFileSync(pathOf(id), 'utf8').replace('One.', 'Outside.')
     writeFileSync(pathOf(id), text)
-    expect(await change(id, () => ({ title: 'Mine' }), revision)).toEqual({ status: 'changed-outside' })
+    expect(await change(id, () => ({ title: 'Mine' }), seen)).toEqual({ status: 'changed-outside' })
     await vaults.refresh()
-    expect(await change(id, () => ({ title: 'Mine' }), revision)).toEqual({ status: 'changed-outside' })
+    expect(await change(id, () => ({ title: 'Mine' }), seen)).toEqual({ status: 'changed-outside' })
     expect(readFileSync(pathOf(id), 'utf8')).toBe(text)
   })
 
   it('gives an id to a part written by hand, without a marker', async () => {
     await writeByHand()
-    expect(storyOf('k3f9a1b2c3d4').parts).toEqual([{ id: null, audio: null, text: 'By hand.' }])
+    expect(storyOf('k3f9a1b2c3d4').parts).toEqual([{ id: null, audio: null, text: 'By hand.', translation: null }])
     await change('k3f9a1b2c3d4', () => ({ title: 'The Tale' }))
     expect(storyOf('k3f9a1b2c3d4').parts).toEqual([
-      { id: expect.stringMatching(/^[a-z0-9]{12}$/), audio: null, text: 'By hand.' },
+      { id: expect.stringMatching(/^[a-z0-9]{12}$/), audio: null, text: 'By hand.', translation: null },
     ])
   })
 })
@@ -369,5 +378,125 @@ describe('read', () => {
     expect(await mark(storyOf(id), 0)).toMatchObject({ status: 'problem', reason: 'git-conflict' })
     expect(storyOf(id).read).toEqual([false, false])
     expect(readFileSync(historyFile(), 'utf8')).toBe(conflict)
+  })
+})
+
+describe('translation', () => {
+  const fileOf = (id: string) => join(dirname(pathOf(id)), 'translation.md')
+  const translations = (id: string) => storyOf(id).parts.map(({ translation }) => translation)
+  const translate = (id: string, ...texts: string[]) =>
+    change(id, ({ parts }) => ({ parts: parts.map((part, index) => ({ ...part, translation: texts[index] ?? '' })) }))
+  const twoParts = { parts: [part('One.'), part('Two.')] }
+
+  it('RN-64: translates only some parts, in a file beside the story, which does not change', async () => {
+    const id = await addStory(twoParts)
+    const story = readFileSync(pathOf(id), 'utf8')
+    expect(storyOf(id).translationRevision).toBeNull()
+    expect(existsSync(fileOf(id))).toBe(false)
+
+    expect(await translate(id, '', ' Dois.\n\nFim. ')).toEqual({ status: 'saved', id })
+    expect(translations(id)).toEqual([null, 'Dois.\n\nFim.'])
+    expect(readFileSync(pathOf(id), 'utf8')).toBe(story)
+    expect(readFileSync(fileOf(id), 'utf8')).toBe(
+      `---\nstory: ${id}\n---\n\n<!-- part: ${storyOf(id).parts[1]!.id} -->\n\nDois.\n\nFim.\n`,
+    )
+    await expectIndexMatchesFiles()
+    expect(translations(id)).toEqual([null, 'Dois.\n\nFim.'])
+  })
+
+  it('RN-64: creates a story already translated', async () => {
+    const id = await addStory({ parts: [part('One.', KEEP, null, 'Um.'), part('Two.')] })
+    expect(translations(id)).toEqual(['Um.', null])
+  })
+
+  it('RN-64: gives an id to a part written by hand before translating it', async () => {
+    await writeByHand()
+    expect(await translate('k3f9a1b2c3d4', 'À mão.')).toMatchObject({ status: 'saved' })
+    const [only] = storyOf('k3f9a1b2c3d4').parts
+    expect(only).toMatchObject({ id: expect.stringMatching(/^[a-z0-9]{12}$/), translation: 'À mão.' })
+    expect(readFileSync(pathOf('k3f9a1b2c3d4'), 'utf8')).toContain(`<!-- part: ${only!.id} -->`)
+  })
+
+  it('RN-64: erasing the last translation moves the file to the trash', async () => {
+    const id = await addStory(twoParts)
+    await translate(id, 'Um.')
+    expect(await translate(id)).toEqual({ status: 'saved', id })
+    expect(storyOf(id)).toMatchObject({ translationRevision: null, parts: [{ translation: null }, { translation: null }] })
+    expect(existsSync(fileOf(id))).toBe(false)
+    expect(readdirSync(trash)).toEqual(['translation.md'])
+    await expectIndexMatchesFiles()
+  })
+
+  it('RN-67: moving the parts keeps each translation, and deleting a part deletes its own', async () => {
+    const id = await addStory(twoParts)
+    await translate(id, 'Um.', 'Dois.')
+    await change(id, ({ parts }) => ({ parts: [...parts].reverse() }))
+    expect(storyOf(id).parts).toMatchObject([
+      { text: 'Two.', translation: 'Dois.' },
+      { text: 'One.', translation: 'Um.' },
+    ])
+    await change(id, ({ parts }) => ({ parts: parts.slice(0, 1) }))
+    expect(translations(id)).toEqual(['Dois.'])
+    expect(readFileSync(fileOf(id), 'utf8')).not.toContain('Um.')
+  })
+
+  it('keeps the translation of a part that is gone, without showing it', async () => {
+    const id = await addStory(twoParts)
+    await translate(id, 'Um.', 'Dois.')
+    const orphan = '\n<!-- part: gone00000000 -->\n\nÓrfã.\n'
+    writeFileSync(fileOf(id), readFileSync(fileOf(id), 'utf8') + orphan)
+    await vaults.refresh()
+    expect(translations(id)).toEqual(['Um.', 'Dois.'])
+
+    await translate(id, 'Um!', 'Dois.')
+    expect(readFileSync(fileOf(id), 'utf8')).toContain(orphan)
+    await translate(id)
+    expect(readFileSync(fileOf(id), 'utf8')).toContain(orphan)
+    expect(readFileSync(fileOf(id), 'utf8')).not.toContain('Dois.')
+  })
+
+  it('RN-52: saves nothing when the translation changed outside or has a problem', async () => {
+    const id = await addStory(twoParts)
+    await translate(id, 'Um.')
+    const story = readFileSync(pathOf(id), 'utf8')
+    const rename = () => change(id, () => ({ title: 'Other' }))
+
+    const outside = readFileSync(fileOf(id), 'utf8').replace('Um.', 'Fora.')
+    writeFileSync(fileOf(id), outside)
+    expect(await rename()).toEqual({ status: 'changed-outside' })
+
+    const conflict = `${outside}<<<<<<< HEAD\n`
+    writeFileSync(fileOf(id), conflict)
+    await vaults.refresh()
+    const blocked = { status: 'problem', reason: 'git-conflict' }
+    expect(await rename()).toMatchObject(blocked)
+    expect(await remove(id)).toMatchObject(blocked)
+
+    expect(readFileSync(pathOf(id), 'utf8')).toBe(story)
+    expect(readFileSync(fileOf(id), 'utf8')).toBe(conflict)
+  })
+
+  it('saves nothing when a translation has a part marker, or when its file appeared meanwhile', async () => {
+    const id = await addStory(twoParts)
+    const story = readFileSync(pathOf(id), 'utf8')
+    const marker = `a\n<!-- part: ${'x'.repeat(12)} -->\nb`
+    const refused = { status: 'refused', reason: 'marker-in-text' }
+    expect(await translate(id, marker)).toEqual(refused)
+    expect(await tryStory({ parts: [part('One.', KEEP, null, marker)] })).toEqual(refused)
+    expect(listStories(index)).toHaveLength(1)
+
+    const appeared = `---\nstory: ${id}\n---\n`
+    writeFileSync(fileOf(id), appeared)
+    expect(await translate(id, 'Um.')).toEqual({ status: 'changed-outside' })
+    expect(readFileSync(pathOf(id), 'utf8')).toBe(story)
+    expect(readFileSync(fileOf(id), 'utf8')).toBe(appeared)
+  })
+
+  it('deletes the translation with the story', async () => {
+    const id = await addStory(twoParts)
+    await translate(id, 'Um.')
+    expect(await remove(id)).toEqual({ status: 'deleted' })
+    expect(index.items('translation')).toEqual([])
+    await expectIndexMatchesFiles()
   })
 })

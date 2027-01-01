@@ -5,11 +5,13 @@ import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { NewItem, StoredItemOf } from '../src/application/ports'
 import { listProblems } from '../src/application/vaults/list-problems'
+import { showStory } from '../src/application/stories/show-story'
 import type { Card } from '../src/domain/decks/card'
 import type { Rating, ReviewEvent } from '../src/domain/history/history-event'
 import { buildDailyQueue } from '../src/domain/review/daily-queue'
 import { createScheduler } from '../src/domain/review/schedule'
 import { progressOf } from '../src/domain/stories/progress'
+import { translationIdOf } from '../src/domain/stories/translation'
 import type { Vault } from '../src/domain/vaults/vault'
 import { syncIndex } from '../src/infrastructure/index/sync-index'
 import { VaultIndex } from '../src/infrastructure/index/vault-index'
@@ -140,7 +142,7 @@ class Computer {
   async open() {
     expect(await this.index.sync()).toMatchObject({ status: 'ready' })
     const byPath = (x: { path: string }, y: { path: string }) => (x.path < y.path ? -1 : 1)
-    const kinds = ['story', 'note', 'deck', 'card', 'listening'] as const
+    const kinds = ['story', 'translation', 'note', 'deck', 'card', 'listening'] as const
     const cards = this.index.cards().sort((x, y) => (x.id < y.id ? -1 : 1))
     const queue = buildDailyQueue(cards, { today: TODAY, newPerDay: VAULT.review.newPerDay })
     const ids = (queued: { id: string }[]) => queued.map((card) => card.id)
@@ -312,6 +314,27 @@ it('RNF-15: parts read, notes and different parts edited on both sides come toge
       read: [true, true],
     })
   }
+})
+
+it('RNF-15, RN-64: the original edited on one side and the translation on the other come together', async () => {
+  const translation = (text: string): NewItem => ({
+    kind: 'translation',
+    parentPath: STORY_PATH,
+    value: { id: translationIdOf(id('story')), story: id('story'), parts: [{ part: id('part2'), text }] },
+  })
+  await a.editPart(1, 'The light was off.')
+  a.commit()
+  await b.create(translation('A luz já estava acesa.'))
+  b.commit()
+
+  syncBoth()
+  const shown = await a.open()
+  expect(await b.open()).toEqual(shown)
+  expect(shown.problems).toEqual([])
+  expect(showStory(a.index, id('story'))?.parts).toMatchObject([
+    { text: 'The old man climbed the stairs.', translation: null },
+    { text: 'The light was off.', translation: 'A luz já estava acesa.' },
+  ])
 })
 
 it('RNF-16: the files keep LF after a clone, even with autocrlf', () => {

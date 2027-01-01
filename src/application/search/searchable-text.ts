@@ -17,6 +17,8 @@ function textOf({ kind, value }: VaultItem): SearchableText | null {
   switch (kind) {
     case 'story':
       return { name: value.title, body: value.parts.map(({ text }) => plainText(text)).join('\n') }
+    case 'translation':
+      return { name: '', body: value.parts.map(({ text }) => plainText(text)).join('\n') }
     case 'card':
       return { name: plainText(value.front), body: plainText(value.back) }
     case 'deck':

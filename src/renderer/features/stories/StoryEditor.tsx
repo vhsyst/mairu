@@ -8,7 +8,7 @@ import { Button } from '../../components/Button'
 import { Card } from '../../components/Card'
 import { Dialog } from '../../components/Dialog'
 import { IconButton } from '../../components/IconButton'
-import { AddIcon, DeleteIcon, MoveDownIcon, MoveUpIcon, SaveIcon, SplitIcon } from '../../components/icons'
+import { AddIcon, DeleteIcon, MoveDownIcon, MoveUpIcon, SaveIcon, SplitIcon, TranslationIcon } from '../../components/icons'
 import { useTexts } from '../../components/language-store'
 import { MarkdownText } from '../../components/MarkdownText'
 import { SegmentedControl } from '../../components/SegmentedControl'
@@ -16,6 +16,7 @@ import { TextArea, TextField } from '../../components/TextField'
 import { leaveScreen, useProtectChanges } from '../../components/unsaved-changes'
 import { renderPartTexts } from '../notes/render-part-texts'
 import { describeLostHighlights, describeSaveFailure } from './messages'
+import { PasteTranslationForm } from './PasteTranslationForm'
 import { SplitTextForm } from './SplitTextForm'
 
 interface PartDraft {
@@ -26,13 +27,20 @@ interface PartDraft {
   /** O áudio já gravado. */
   audio: string | null
   audioDraft: AudioDraft
+  /** Vazia se a parte não tem (RN-64). */
+  translation: string
+  /** O campo da tradução começa recolhido. */
+  translationOpen: boolean
 }
 
 type Draft = Pick<StoryInput, 'title'> & { audio: AudioDraft; parts: PartDraft[] }
 
 const MODES = ['write', 'preview'] as const
 
+/** Sem texto nem áudio, a parte não pode ser salva. */
 const isBlank = ({ text, audio, audioDraft }: PartDraft) => text.trim() === '' && !audioNameOf(audioDraft, audio)
+
+const isUnused = (part: PartDraft) => isBlank(part) && part.translation.trim() === ''
 
 const textsOf = (parts: readonly PartDraft[]) =>
   renderPartTexts(parts.flatMap(({ id, text }) => (id === null ? [] : [{ id, text }])))
@@ -54,20 +62,23 @@ export function StoryEditor({
   const [draft, setDraft] = useState<Draft>(() => ({
     title: story?.title ?? '',
     audio: undefined,
-    parts: (story?.parts ?? [{ id: null, text: '', audio: null }]).map((part, key) => ({
+    parts: (story?.parts ?? [{ id: null, text: '', audio: null, translation: null }]).map((part, key) => ({
       ...part,
       key,
       audioDraft: undefined,
+      translation: part.translation ?? '',
+      translationOpen: false,
     })),
   }))
   const [dirty, setDirty] = useState(false)
   const [mode, setMode] = useState<(typeof MODES)[number]>('write')
-  const [dialog, setDialog] = useState<{ type: 'split' } | { type: 'delete-part'; key: number } | null>(null)
+  const [dialog, setDialog] = useState<{ type: 'split' | 'translate' } | { type: 'delete-part'; key: number } | null>(null)
   const [message, setMessage] = useState('')
   const [moved, setMoved] = useState('')
   const [saving, setSaving] = useState(false)
   const formRef = useRef<HTMLFormElement>(null)
   const addRef = useRef<HTMLButtonElement>(null)
+  const translateRef = useRef<HTMLButtonElement>(null)
   useProtectChanges(dirty)
 
   const { title, audio, parts } = draft
@@ -98,6 +109,8 @@ export function StoryEditor({
     text,
     audio: null,
     audioDraft: undefined,
+    translation: '',
+    translationOpen: false,
   })
   const focusIn = (key: number, selector: string) =>
     formRef.current?.querySelector<HTMLElement>(`[data-part="${key}"] ${selector}`)?.focus()
@@ -113,12 +126,37 @@ export function StoryEditor({
 
   function addSplitParts(texts: string[]) {
     // As partes em branco são as que a tela oferece para começar.
-    const kept = parts.filter((part) => !isBlank(part))
+    const kept = parts.filter((part) => !isUnused(part))
     flushSync(() => {
       change({ parts: [...kept, ...texts.map(newPart)] })
       setDialog(null)
     })
     addRef.current?.focus()
+  }
+
+  function openTranslation(key: number) {
+    // Abrir o campo não é uma mudança.
+    flushSync(() =>
+      setDraft((current) => ({
+        ...current,
+        parts: current.parts.map((part) => (part.key === key ? { ...part, translationOpen: true } : part)),
+      })),
+    )
+    focusIn(key, '[data-translation] textarea')
+  }
+
+  function applyTranslations(translations: string[]) {
+    flushSync(() => {
+      setMode('write')
+      change({
+        parts: parts.map((part, index) => {
+          const translation = translations[index]
+          return translation === undefined ? part : { ...part, translation, translationOpen: true }
+        }),
+      })
+      setDialog(null)
+    })
+    translateRef.current?.focus()
   }
 
   function movePart(index: number, step: -1 | 1) {
@@ -153,10 +191,15 @@ export function StoryEditor({
       const input: StoryInput = {
         title,
         audio: audioChangeOf(audio),
-        parts: parts.map(({ id, text, audioDraft }) => ({ id, text, audio: audioChangeOf(audioDraft) })),
+        parts: parts.map(({ id, text, audioDraft, translation }) => ({
+          id,
+          text,
+          audio: audioChangeOf(audioDraft),
+          translation,
+        })),
       }
       const result = original
-        ? await window.mairu.stories.edit(original.id, original.revision, input, textsOf(parts))
+        ? await window.mairu.stories.edit(original, input, textsOf(parts))
         : await window.mairu.stories.create(input)
       if (result.status === 'saved') onSaved(result.id)
       else setMessage(describeSaveFailure(t, result))
@@ -248,7 +291,7 @@ export function StoryEditor({
                         tone="quiet"
                         disabled={parts.length === 1}
                         onClick={() =>
-                          isBlank(part) && !lostHighlightsOf(part)
+                          isUnused(part) && !lostHighlightsOf(part)
                             ? deletePart(part.key)
                             : setDialog({ type: 'delete-part', key: part.key })
                         }
@@ -268,6 +311,33 @@ export function StoryEditor({
                   ) : (
                     <p className="text-ink-2">{t.editor.noText}</p>
                   )}
+                  {mode === 'preview' ? (
+                    part.translation.trim() && (
+                      <div role="group" aria-label={t.reading.translationOf(position)} className="text-ink-2">
+                        <MarkdownText>{part.translation}</MarkdownText>
+                      </div>
+                    )
+                  ) : part.translationOpen ? (
+                    <div data-translation>
+                      <TextArea
+                        label={t.editor.translation(position)}
+                        grow
+                        value={part.translation}
+                        onChange={(event) => changePart(part.key, { translation: event.target.value })}
+                      />
+                    </div>
+                  ) : (
+                    <div className="-my-2 -ml-6">
+                      <Button
+                        variant="quiet"
+                        icon={TranslationIcon}
+                        aria-label={part.translation ? t.editor.editTranslation(position) : t.editor.addTranslation(position)}
+                        onClick={() => openTranslation(part.key)}
+                      >
+                        {part.translation ? t.editor.editTranslationShort : t.editor.addTranslationShort}
+                      </Button>
+                    </div>
+                  )}
                   <AudioField
                     owner={t.audio.partOwner(position)}
                     current={part.audio}
@@ -286,6 +356,9 @@ export function StoryEditor({
           </Button>
           <Button icon={SplitIcon} onClick={() => setDialog({ type: 'split' })}>
             {t.editor.split}
+          </Button>
+          <Button ref={translateRef} icon={TranslationIcon} onClick={() => setDialog({ type: 'translate' })}>
+            {t.editor.pasteTranslation}
           </Button>
         </div>
         <p className="text-caption text-ink-2">{t.editor.markdownHint}</p>
@@ -308,6 +381,11 @@ export function StoryEditor({
           <SplitTextForm onSplit={addSplitParts} onCancel={() => setDialog(null)} />
         </Dialog>
       )}
+      {dialog?.type === 'translate' && (
+        <Dialog labelledBy="paste-translation-title" wide onClose={() => setDialog(null)}>
+          <PasteTranslationForm parts={parts} onApply={applyTranslations} onCancel={() => setDialog(null)} />
+        </Dialog>
+      )}
       {dialog?.type === 'delete-part' && (
         <Dialog labelledBy="delete-part-title" onClose={() => setDialog(null)}>
           <div className="flex flex-col gap-5">
@@ -315,6 +393,7 @@ export function StoryEditor({
               {t.editor.deletePartTitle(parts.findIndex(({ key }) => key === dialog.key) + 1)}
             </h2>
             <p>{t.editor.deletePartDescription}</p>
+            {partToDelete && partToDelete.translation.trim() && <p>{t.editor.lostTranslation}</p>}
             {lostHighlights && <p>{lostHighlights}</p>}
             <div className="flex flex-wrap gap-3">
               <Button autoFocus onClick={() => setDialog(null)}>

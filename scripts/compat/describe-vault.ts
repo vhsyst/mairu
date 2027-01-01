@@ -1,7 +1,7 @@
 import type { ItemKind, VaultIndexPort } from '../../src/application/ports'
 import { progressOf } from '../../src/domain/stories/progress'
 
-const KINDS: ItemKind[] = ['story', 'note', 'deck', 'card', 'listening']
+const KINDS: ItemKind[] = ['story', 'translation', 'note', 'deck', 'card', 'listening']
 
 /** O que o app entende de um vault: itens, vencimentos e progresso. É o conteúdo de `expected.json`. */
 export async function describeVault(index: VaultIndexPort) {

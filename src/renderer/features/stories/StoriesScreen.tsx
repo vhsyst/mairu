@@ -20,7 +20,8 @@ const LAST_DELAYED = 7
 
 export type StoriesView =
   | { type: 'list' }
-  | { type: 'story'; id: string; scroll?: number; noteId?: string }
+  /** `translatedPart` é a posição de uma parte que abre com a tradução à vista. */
+  | { type: 'story'; id: string; scroll?: number; noteId?: string; translatedPart?: number }
   /** `scroll` é a altura em que a leitura estava, para voltar a ela. */
   | { type: 'editor'; story: StoryDetails | null; scroll?: number }
   | { type: 'browse'; storyId: string; deckId: string }
@@ -67,6 +68,7 @@ export function StoriesScreen({
         id={view.id}
         initialScroll={view.scroll}
         initialNoteId={view.noteId}
+        initialTranslatedPart={view.translatedPart}
         onClose={openList}
         onEdit={(story) => setView({ type: 'editor', story, scroll: window.scrollY })}
         onOpenDeck={onOpenDeck}

@@ -8,6 +8,8 @@ export interface PartInput {
   id: string | null
   text: string
   audio: AudioChange
+  /** Vazia se a parte não tem (RN-64). */
+  translation: string
 }
 
 /** O que o usuário escreveu no editor. As partes vêm na ordem de leitura. */
@@ -24,8 +26,13 @@ type Refusal =
   | 'marker-in-text'
   | 'audio-missing'
   | 'audio-unsupported'
+  /** A história foi gravada, e a tradução não. */
+  | 'translation-not-saved'
 
 export type SaveStoryOutcome = SaveOutcomeOf<Refusal>
+
+/** Uma parte gravada e a tradução a gravar. Com tradução, ela sempre tem id. */
+type TranslationDraft = Pick<PartInput, 'id' | 'translation'>
 
 type StoryContent = Pick<Story, 'title' | 'audio' | 'parts'>
 
@@ -35,10 +42,11 @@ type StoryContent = Pick<Story, 'title' | 'audio' | 'parts'>
  */
 export async function writeStory(
   audio: Pick<AudioFilesPort, 'add' | 'discard'>,
+  newId: () => string,
   input: StoryInput,
   current: Story | null,
   write: (content: StoryContent) => Promise<WriteResult<StoredItem>>,
-): Promise<{ status: 'written'; stored: StoredItem } | { status: 'refused'; reason: Refusal } | Blocked> {
+): Promise<{ status: 'written'; stored: StoredItem; parts: TranslationDraft[] } | { status: 'refused'; reason: Refusal } | Blocked> {
   const title = input.title.trim()
   if (title === '') return { status: 'refused', reason: 'empty-title' }
   if (input.parts.length === 0) return { status: 'refused', reason: 'no-parts' }
@@ -63,15 +71,20 @@ export async function writeStory(
     const general = await prepare(input.audio, current?.audio ?? null)
     if (general.status === 'refused') return general
     const parts: StoryPart[] = []
-    for (const { id, text, audio, currentAudio } of drafts) {
+    for (const { id, text, audio, translation, currentAudio } of drafts) {
       const prepared = await prepare(audio, currentAudio)
       if (prepared.status === 'refused') return prepared
-      parts.push({ id, text, audio: prepared.path })
+      // A tradução se refere à parte pelo id, que precisa estar na história.
+      parts.push({ id: id ?? (translation.trim() ? newId() : null), text, audio: prepared.path })
     }
     const result = await write({ title, audio: general.path, parts })
     if (result.status !== 'saved') return explainFailure(result)
     written = true
-    return { status: 'written', stored: result.stored }
+    return {
+      status: 'written',
+      stored: result.stored,
+      parts: parts.map(({ id }, index) => ({ id, translation: input.parts[index]!.translation })),
+    }
   } finally {
     if (!written) for (const path of copies) await audio.discard(path)
   }

@@ -41,11 +41,12 @@ export const en: Texts = {
     title: 'Search the vault',
     field: 'Word or phrase',
     results: 'Results',
-    hint: 'Search stories, cards, decks and notes.',
+    hint: 'Search stories, translations, cards, decks and notes.',
     nothing: (search) => `Nothing found with “${search}”.`,
     error: 'Could not search. Close the app and open it again.',
     note: 'Note',
-    groups: { open: 'In this story', story: 'Stories', card: 'Cards', deck: 'Decks', note: 'Notes' },
+    groups: { open: 'In this story', story: 'Stories', translation: 'Translations', card: 'Cards', deck: 'Decks', note: 'Notes' },
+    translationOf: (position) => `Translation of part ${position}`,
   },
 
   files: {
@@ -93,6 +94,7 @@ export const en: Texts = {
       rate: 'Answer',
       browse: 'Previous and next card',
       fontSize: 'Smaller and larger text',
+      translation: 'Show or hide the translation',
       resetFont: 'Reset the text size',
     },
   },
@@ -409,6 +411,8 @@ export const en: Texts = {
       'empty-title': 'Write a title for the story.',
       'no-parts': 'The story needs at least one part.',
       'empty-part': 'Every part needs text or audio. Fill in or delete the empty one.',
+      'translation-not-saved':
+        'The story was saved, but the translation was not. Copy the translation, cancel and open the story again.',
       'marker-in-text':
         'A text has a line that starts with <!-- part:, which the app uses to separate the parts. Remove that line.',
       'audio-missing': 'One of the chosen audio files no longer exists. Choose another one.',
@@ -443,6 +447,13 @@ export const en: Texts = {
     markAsRead: 'Mark as read',
     partRead: (position) => `Part ${position}: Read`,
     markPartAsRead: (position) => `Part ${position}: Mark as read`,
+    showTranslation: 'Show translation',
+    hideTranslation: 'Hide translation',
+    showAllTranslations: 'Show all translations',
+    hideAllTranslations: 'Hide all translations',
+    showTranslationOf: (position) => `Show translation of part ${position}`,
+    hideTranslationOf: (position) => `Hide translation of part ${position}`,
+    translationOf: (position) => `Translation of part ${position}`,
   },
 
   editor: {
@@ -475,6 +486,27 @@ export const en: Texts = {
     splitHint: 'Each blank line starts a new part.',
     splitResult: (total) => `It will become ${parts(total)}.`,
     splitConfirm: 'Add to the end',
+    translation: (position) => `Translation of part ${position} (optional)`,
+    addTranslation: (position) => `Add translation to part ${position} (optional)`,
+    editTranslation: (position) => `Edit translation of part ${position}`,
+    addTranslationShort: 'Translation (optional)',
+    editTranslationShort: 'Edit translation',
+    lostTranslation: 'Its translation goes too.',
+    pasteTranslation: 'Paste the translation',
+    wholeTranslation: 'Whole translation',
+    pasteHint: 'Each blank line starts the translation of the next part.',
+    pastePreview: 'Preview',
+    noPart: 'No part',
+    noMatch: 'No translation here',
+    pasteResult: (translations, total) => `${number(translations)} of ${parts(total)} translated in this text.`,
+    pasteTooMany: (translations, total) => 
+      `There are ${number(translations)} translations for ${parts(total)}. Join or remove passages until there is at most one for each part.`,
+    pasteReplaces: (translations) =>
+      plural(translations, {
+        one: '1 existing translation will be replaced.',
+        other: `${number(translations)} existing translations will be replaced.`,
+      }),
+    pasteConfirm: 'Apply to the parts',
   },
 
   notes: {

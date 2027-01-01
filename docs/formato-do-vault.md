@@ -19,6 +19,7 @@ Pastas, campos e valores são em inglês, iguais aos nomes no código. O conteú
 ├── .gitattributes
 ├── .gitignore
 ├── stories/<slug>-<id>/story.md
+├── stories/<slug>-<id>/translation.md
 ├── stories/<slug>-<id>/notes/<id>.md
 ├── decks/<slug>-<id>/deck.md
 ├── decks/<slug>-<id>/cards/<id>.md
@@ -108,6 +109,26 @@ The light was already on.
 - A ordem no arquivo é a ordem das partes.
 - Texto antes do primeiro marcador, ou arquivo sem marcadores, é tratado como uma parte. O id é gravado no próximo salvamento, ou antes de a parte ser marcada como lida ou grifada.
 - `audio` é opcional nos dois níveis.
+
+## Tradução
+
+Arquivo opcional ao lado do `story.md`, que não é tocado. Existe desde a 0.3.0. As versões anteriores o ignoram e o mantêm.
+
+```markdown
+---
+story: k3f9a1b2c3d4
+---
+
+<!-- part: p7x2m4k8q1za -->
+
+O velho subiu as escadas.
+```
+
+- A ligação é pelo id da parte, não pela ordem. Uma parte sem id recebe um no `story.md` antes de ter tradução.
+- O marcador não aceita `audio`, e um texto antes do primeiro marcador é um problema: não dá para saber de que parte ele é.
+- Parte sem tradução não aparece no arquivo. Sem nenhuma tradução, o arquivo não existe: apagar a última o manda para a lixeira.
+- A tradução de uma parte que não existe mais, como depois de um `git pull`, continua no arquivo e não aparece na tela. Excluir a parte no app exclui também a tradução (RN-67).
+- Ao salvar no app, a história é gravada primeiro. Antes disso, os dois arquivos são conferidos: se um deles mudou por fora ou tem problema, nada é gravado.
 
 ## Nota: grifo ou post-it
 
@@ -240,7 +261,7 @@ Os caminhos usam `/`, são relativos ao vault e não podem apontar para fora del
 Histórias, notas, cards, decks e sessões de MAR excluídos no app vão para a lixeira do sistema. Se ela falhar, nada é excluído. O histórico de revisão continua no vault e só conta no resumo de MAR.
 
 - Excluir um deck leva a pasta inteira, com os cards. Se a quantidade de cards não for a que foi confirmada, nada é excluído.
-- Excluir uma história leva a pasta inteira, com as notas. Os decks não mudam: o id dela em `stories` passa a ser ignorado (RN-06).
+- Excluir uma história leva a pasta inteira, com a tradução e as notas. Os decks não mudam: o id dela em `stories` passa a ser ignorado (RN-06).
 - Um deck ou uma história com arquivo em problema na pasta não é excluído até o arquivo ser corrigido.
 - Um arquivo alterado por fora depois de lido não é excluído.
 

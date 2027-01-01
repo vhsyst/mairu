@@ -16,19 +16,21 @@ const LIMIT = 20
 export type SearchResult =
   /** `part` é a posição da parte com o texto, ou `null` se ele está no título. */
   | { type: 'story'; id: string; title: Excerpt; text: Excerpt | null; part: number | null }
+  /** `id` é o da história, e `part`, a posição da parte traduzida. */
+  | { type: 'translation'; id: string; title: Excerpt; text: Excerpt; part: number }
   | { type: 'card'; id: string; title: Excerpt; text: Excerpt | null; deckId: string; deckName: string }
   | { type: 'deck'; id: string; title: Excerpt; text: Excerpt | null }
   | { type: 'note'; id: string; title: Excerpt; text: null; storyId: string; storyTitle: string; sticky: boolean }
 
 export interface SearchGroup {
-  /** `open` traz as partes e as notas da história aberta. */
+  /** `open` traz as partes, as traduções e as notas da história aberta. */
   type: 'open' | SearchResult['type']
   /** Quantos existem, também os que passaram do limite. */
   total: number
   results: SearchResult[]
 }
 
-type Index = Pick<VaultIndexPort, 'item' | 'notesOf' | 'search'>
+type Index = Pick<VaultIndexPort, 'item' | 'notesOf' | 'search' | 'translationOf'>
 
 /** Procura no vault inteiro. A história aberta vem primeiro, e só os grupos com resultado aparecem. */
 export function searchVault(index: Index, input: string, openStoryId: string | null): SearchGroup[] {
@@ -37,6 +39,10 @@ export function searchVault(index: Index, input: string, openStoryId: string | n
   const open = openStoryId === null ? null : findItem(index, 'story', openStoryId)
   const found = index.search(query, { limit: LIMIT, except: open?.path ?? null })
   const parents = new Map<string, { id: string; name: string } | null>()
+  const translationOf = (item: StoredItemOf<'translation'>, storyId: string | null) => {
+    const story = storyId === null ? null : findItem(index, 'story', storyId)
+    return story && bestTranslation(story, item, query)
+  }
   /** O deck de um card ou a história de uma nota. `null` se o arquivo dele tem um problema. */
   const parentOf = (id: string) => {
     if (!parents.has(id)) {
@@ -48,10 +54,13 @@ export function searchVault(index: Index, input: string, openStoryId: string | n
   }
 
   const groups: SearchGroup[] = open ? [searchStory(index, open, query)] : []
-  for (const type of ['story', 'card', 'deck', 'note'] as const) {
+  for (const type of ['story', 'translation', 'card', 'deck', 'note'] as const) {
     const { total, matches } = found[type]
     const results = matches.flatMap(({ item, parentId }) => {
-      const result = toResult(item, parentId === null ? null : parentOf(parentId), query)
+      const result =
+        item.kind === 'translation'
+          ? translationOf(item, parentId)
+          : toResult(item, parentId === null ? null : parentOf(parentId), query)
       return result ? [result] : []
     })
     groups.push({ type, total, results })
@@ -72,6 +81,10 @@ function searchStory(index: Index, story: StoredItemOf<'story'>, query: SearchQu
     const result = toResult(story, null, query)
     if (result) results.push(result)
   }
+  const translation = index.translationOf(story.path)
+  if (translation)
+    for (const { part, text } of translationsOf(story, translation))
+      if (hasEveryWord(text, query)) results.push(translationResult(story, part, text, query))
   for (const note of index.notesOf(story.path)) {
     if (!hasEveryWord(plainText(note.value.text), query)) continue
     const result = toResult(note, { id, name: title }, query)
@@ -85,8 +98,35 @@ function partResult(story: StoredItemOf<'story'>, part: number, text: string, qu
   return { type: 'story', id, title: excerptOf(title, query), text: excerptOf(text, query), part }
 }
 
+/** As traduções das partes que existem, na ordem da leitura. */
+function translationsOf(story: StoredItemOf<'story'>, translation: StoredItemOf<'translation'>) {
+  const byPart = new Map(translation.value.parts.map(({ part, text }) => [part, text]))
+  return story.value.parts.flatMap(({ id }, part) => {
+    const text = id === null ? undefined : byPart.get(id)
+    return text ? [{ part, text: plainText(text) }] : []
+  })
+}
+
+/** A parte com mais palavras da busca. `null` se só uma tradução sem parte as tem. */
+function bestTranslation(
+  story: StoredItemOf<'story'>,
+  translation: StoredItemOf<'translation'>,
+  query: SearchQuery,
+): SearchResult | null {
+  const found = translationsOf(story, translation)
+  const counts = found.map(({ text }) => countWords(text, query))
+  const best = Math.max(0, ...counts)
+  const place = found[counts.indexOf(best)]
+  return best > 0 && place ? translationResult(story, place.part, place.text, query) : null
+}
+
+function translationResult(story: StoredItemOf<'story'>, part: number, text: string, query: SearchQuery): SearchResult {
+  const { id, title } = story.value
+  return { type: 'translation', id, title: excerptOf(title, query), text: excerptOf(text, query), part }
+}
+
 function toResult(
-  item: StoredItem,
+  item: Exclude<StoredItem, { kind: 'translation' }>,
   parent: { id: string; name: string } | null,
   query: SearchQuery,
 ): SearchResult | null {

@@ -157,6 +157,8 @@ describe('RN-52: refuses files that are not valid', () => {
     ['audio outside the vault', 'card', CARD.replace('audio/climb', 'audio/../../climb'), 'invalid-field: audio'],
     ['audio with a drive', 'card', CARD.replace('audio/climb', 'C:/climb'), 'invalid-field: audio'],
     ['broken part marker', 'story', STORY.replace('p3c5v7b9n2ms', 'x'), 'invalid-marker'],
+    ['translation without a marker', 'translation', '---\nstory: k3f9a1b2c3d4\n---\n\nSolta.\n', 'ambiguous-text'],
+    ['translation with audio', 'translation', '---\nstory: k3f9a1b2c3d4\n---\n\n<!-- part: p7x2m4k8q1za audio="audio/a.mp3" -->\n', 'invalid-marker'],
     ['repeated part', 'story', STORY.replace('p3c5v7b9n2ms', 'p7x2m4k8q1za'), 'duplicate-id'],
   ] as const)('%s', (_, kind, text, message) => {
     expect(() => parseItem(kind, text)).toThrow(message)

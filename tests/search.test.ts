@@ -146,7 +146,7 @@ it('follows an edit, a move and a deletion', async () => {
   expect(found('pular')).toEqual({})
   // As notas saem com a história.
   const { revision } = index.item(id('keeper'))!
-  await vaults.run((deps) => deleteStory(deps, { id: id('keeper'), revision, notes: 1 }))
+  await vaults.run((deps) => deleteStory(deps, { id: id('keeper'), revision, translationRevision: null, notes: 1 }))
   expect(found('climb')).toEqual({ deck: ['verbs'] })
 })
 
@@ -168,4 +168,26 @@ it('leaves out an item with a repeated id until only one is left', async () => {
   rmSync(join(root, 'decks', id('nouns'), 'cards', `${id('climb')}.md`))
   await vaults.refresh()
   expect(found('subir')).toEqual({ card: ['climb'] })
+})
+
+it('RN-63: finds words of a translation, in a group of its own, and shows the part', async () => {
+  const translate = (...parts: [string, string][]) =>
+    write(
+      `stories/${id('keeper')}/translation.md`,
+      `---\nstory: ${id('keeper')}\n---\n${parts.map(([part, text]) => `\n<!-- part: ${id(part)} -->\n\n${text}\n`).join('')}`,
+    )
+  translate(['keeperp1', 'Ele **sobe** de novo.'], ['gone', 'Órfã.'])
+  await vaults.refresh()
+  const result = {
+    type: 'translation',
+    id: id('keeper'),
+    title: { text: 'The Keeper', matches: [] },
+    text: { text: 'Ele sobe de novo.', matches: [{ start: 4, end: 8 }] },
+    part: 1,
+  }
+  expect(search('sobe')).toEqual([{ type: 'translation', total: 1, results: [result] }])
+  expect(search('sobe', 'keeper')).toEqual([{ type: 'open', total: 1, results: [result] }])
+  // A tradução de uma parte que não existe mais não aparece na tela.
+  expect(found('orfa')).toEqual({})
+  expect(found('orfa', 'keeper')).toEqual({})
 })

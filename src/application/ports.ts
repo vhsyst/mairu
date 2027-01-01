@@ -8,6 +8,7 @@ import type { Period } from '../domain/review/period'
 import type { Schedule } from '../domain/review/schedule'
 import type { SearchQuery } from '../domain/search/search-query'
 import type { Story } from '../domain/stories/story'
+import type { StoryTranslation } from '../domain/stories/translation'
 import type { LanguageChoice } from '../domain/language/language'
 import type { Theme } from '../domain/theme/theme'
 import type { RecentVault } from '../domain/vaults/recent-vaults'
@@ -15,6 +16,7 @@ import type { Vault } from '../domain/vaults/vault'
 
 export interface ItemByKind {
   story: Story
+  translation: StoryTranslation
   note: Note
   deck: Deck
   card: Card
@@ -34,7 +36,7 @@ export interface FileVersion {
 
 export type StoredItem = VaultItem &
   FileVersion & {
-    /** Arquivo da história de uma nota ou do deck de um card. */
+    /** Arquivo da história de uma nota ou tradução, ou do deck de um card. */
     parentPath: string | null
   }
 
@@ -91,7 +93,7 @@ export type WriteResult<T> =
 
 export type NewItem =
   | Extract<VaultItem, { kind: 'story' | 'deck' | 'listening' }>
-  | (Extract<VaultItem, { kind: 'note' | 'card' }> & { parentPath: string })
+  | (Extract<VaultItem, { kind: 'note' | 'card' | 'translation' }> & { parentPath: string })
 
 /** Só `removed` tocou no disco. Se a lixeira falhar, o erro é lançado e nada sai do lugar. */
 export type RemoveResult =
@@ -116,6 +118,8 @@ export interface VaultFilesPort {
   /** Cria o `mairu.json` e os arquivos do git em uma pasta que ainda não é um vault. */
   createVault(vault: Vault): Promise<WriteResult<StoredVault>>
   saveVault(revision: string, vault: Vault): Promise<WriteResult<StoredVault>>
+  /** Se o conteúdo seria lido de volta igual. Não confere o disco. */
+  canStore(item: VaultItem): boolean
   create(item: NewItem): Promise<WriteResult<StoredItem>>
   save(version: FileVersion, item: VaultItem): Promise<WriteResult<StoredItem>>
   /** Leva o arquivo do card para a pasta de outro deck, sem regravar o conteúdo. */
@@ -126,10 +130,12 @@ export interface VaultFilesPort {
   removeListening(session: FileVersion): Promise<RemoveResult>
   /** Move o arquivo do grifo ou post-it para a lixeira do sistema. */
   removeNote(note: FileVersion): Promise<RemoveResult>
+  /** Move o arquivo das traduções para a lixeira do sistema. */
+  removeTranslation(translation: FileVersion): Promise<RemoveResult>
   /** Move a pasta do deck para a lixeira. `cards` são todos os cards que devem estar nela. */
   removeDeck(deck: FileVersion, cards: readonly FileVersion[]): Promise<RemoveResult>
-  /** Move a pasta da história para a lixeira. `notes` são todas as notas que devem estar nela. */
-  removeStory(story: FileVersion, notes: readonly FileVersion[]): Promise<RemoveResult>
+  /** Move a pasta da história para a lixeira. `others` são as notas e a tradução que devem estar nela. */
+  removeStory(story: FileVersion, others: readonly FileVersion[]): Promise<RemoveResult>
 }
 
 export type AddAudioResult =
@@ -209,7 +215,7 @@ export type SearchMatches = Record<
   {
     /** Quantos existem, também os que passaram do limite. */
     total: number
-    /** `parentId` é o id do deck de um card ou da história de uma nota. */
+    /** `parentId` é o id do deck de um card ou da história de uma nota ou tradução. */
     matches: { item: StoredItem; parentId: string | null }[]
   }
 >
@@ -226,6 +232,8 @@ export interface VaultIndexPort {
   cardsOf(deckPath: string): StoredItemOf<'card'>[]
   /** Os grifos e post-its de uma história. */
   notesOf(storyPath: string): StoredItemOf<'note'>[]
+  /** As traduções de uma história. `null` se ela não tem nenhuma. */
+  translationOf(storyPath: string): StoredItemOf<'translation'> | null
   /** Quantos cards há em cada deck, pelo caminho do deck. Os vazios não aparecem. */
   cardCounts(): Map<string, number>
   /** Se algum card, história ou parte usa o áudio. */
